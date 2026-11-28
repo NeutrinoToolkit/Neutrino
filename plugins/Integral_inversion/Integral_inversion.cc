@@ -53,7 +53,7 @@ Integral_inversion::Integral_inversion(neutrino *nparent)
     connect(nparent, &neutrino::physDel, this, &Integral_inversion::physDel);
 
     invAlgo_cb->addItem("Abel", QVariant::fromValue(10));
-    invAlgo_cb->addItem("Abel-HF (experimental!)", QVariant::fromValue(20));
+    invAlgo_cb->addItem("Abel-HF", QVariant::fromValue(20));
 //	invAlgo_cb->addItem("Abel-derived (experimental!)", QVariant::fromValue(30));
     
     refphase_checkbChanged(refphase_checkb->checkState());

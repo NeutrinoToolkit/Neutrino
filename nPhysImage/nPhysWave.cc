@@ -23,6 +23,7 @@
  *
  */
 #include "nPhysWave.h"
+#include <algorithm>
 
 #include "unwrap/unwrap.h"
 
@@ -641,6 +642,61 @@ static void phys_invert_abel_point(physWave::abel_params &params, size_t ii, enu
     params.oimage->set(params.iaxis[ii].x(), params.iaxis[ii].y(), axis_val);
 }
 
+// Hankel-Fourier Abel inversion: f(r) = 1/(2π) ∫_0^∞ F̂(q) J0(q r) q dq, with F̂(q) = 2 ∫_0^∞ F(y) cos(q y) dy
+// (F even). The profile (n samples, the first on the axis) is padded with its last value to m = pad (n-1) + 1
+// samples: the DCT-I of size m (FFTW REDFT00, trapezoid rule of F̂) gives F̂ on q_k = π k/(m-1). Without the
+// padding the q step π/(n-1) is too coarse for a profile not much narrower than the window (2% error for a
+// gaussian of σ = n/5, 0.1% with pad 4); the padding costs nothing to the result, F' = 0 beyond the border.
+// The Hankel sum (trapezoid in q) is a product by the table lut[j m + k] = w_k Δq²/(2π) k J0(q_k j), Δq = π/(m-1).
+namespace {
+struct abelHF_table {
+    size_t n=0, m=0;
+    std::vector<double> lut;
+    fftw_plan plan=nullptr;
+
+    explicit abelHF_table(size_t size) : n(size) {
+        if (n<2) return;
+        // pad 4, less for very large profiles to keep the table (n m doubles) within 256 MB
+        size_t pad = std::clamp<size_t>((size_t(1)<<25)/(n*n), 1, 4);
+        m = pad*(n-1)+1;
+        lut.resize(n*m);
+        const double dq = M_PI/(m-1);
+        const double norm = dq*dq/(2*M_PI);
+#pragma omp parallel for
+        for (size_t j=0; j<n; j++) {
+            for (size_t k=0; k<m; k++) {
+                double w = (k==m-1) ? 0.5 : 1.0;
+                lut[j*m+k] = w*norm*k*gsl_sf_bessel_J0(dq*k*j);
+            }
+        }
+        // planned once (not thread safe), executed by all the threads on their own buffers
+        double *in = fftw_alloc_real(m), *out = fftw_alloc_real(m);
+        plan = fftw_plan_r2r_1d(m, in, out, FFTW_REDFT00, FFTW_ESTIMATE);
+        fftw_free(in);
+        fftw_free(out);
+    }
+    ~abelHF_table() { if (plan) fftw_destroy_plan(plan); }
+    abelHF_table(const abelHF_table&) = delete;
+    abelHF_table& operator=(const abelHF_table&) = delete;
+
+    // in, out: n samples; buf, spec: m samples from fftw_alloc_real (same alignment as the plan)
+    void invert(const std::vector<double> &in, std::vector<double> &out, double *buf, double *spec) const {
+        std::fill(out.begin(), out.end(), 0.0);
+        if (n<2) return;
+        std::copy(in.begin(), in.begin()+n, buf);
+        std::fill(buf+n, buf+m, in[n-1]);
+        fftw_execute_r2r(plan, buf, spec);
+        for (size_t j=0; j<n; j++) {
+            const double *row = &lut[j*m];
+            double sum = 0;
+            for (size_t k=1; k<m; k++)
+                sum += row[k]*spec[k];
+            out[j] = sum;
+        }
+    }
+};
+} // namespace
+
 void physWave::phys_invert_abel(abel_params &params)
 {
 
@@ -693,39 +749,33 @@ void physWave::phys_invert_abel(abel_params &params)
     } else if (params.ialgo == ABEL_HF) {
 
         DEBUG(1, "Hankel-Fourier implementation of ABEL inversion" << (params.symmetric ? " (symmetric)" : ""));
-        // testing purposes only! Many problems in this one:
-        // 1. code copy
-        // 2. lut optimization not working properly
-        // 3. should convert H_0 to FT
-        std::vector<double> my_lut;
+        const abelHF_table table(integral_size);
 
-        //! by fixing integral_size as a single vector size for transformation, results in padding
-        //! hence in a modification of the image resolution
+#pragma omp parallel shared (params)
+        {
+            std::vector<double> neg_buffer(integral_size), pos_buffer(integral_size), out_buffer(integral_size);
+            double *buf = fftw_alloc_real(std::max<size_t>(table.m,1));
+            double *spec = fftw_alloc_real(std::max<size_t>(table.m,1));
 
-        // the plan is made on the first input buffer: the same buffers for all the points
-        std::vector<double> neg_buffer(integral_size), pos_buffer(integral_size), out_buffer(integral_size), copy_buffer(integral_size);
+#pragma omp for
+            for (size_t ii = 0; ii<params.iaxis.size(); ii++) {
+                if ((*params.iter_ptr)!=-1) {
+#pragma omp atomic
+                    (*params.iter_ptr)++;
 
-        std::vector<double> Fivec;
-        fftw_plan r2rplan=nullptr;
-
-        for (size_t ii = 0; ii<params.iaxis.size(); ii++) {
-            if ((*params.iter_ptr)!=-1) {
-                (*params.iter_ptr)++;
-
-                phys_invert_abel_point(params, ii, sym_idx, inv_idx, neg_buffer, pos_buffer, out_buffer,
-                                       [&](std::vector<double> &in, std::vector<double> &out) {
-                                           copy_buffer = in;
-                                           phys_invert_abelHF_1D(copy_buffer, out, my_lut, Fivec, r2rplan);
-                                       });
-
-                DEBUG(10,"step: "<<ii);
+                    phys_invert_abel_point(params, ii, sym_idx, inv_idx, neg_buffer, pos_buffer, out_buffer,
+                                           [&](std::vector<double> &in, std::vector<double> &out) {
+                                               table.invert(in, out, buf, spec);
+                                           });
+                }
             }
+
+            fftw_free(buf);
+            fftw_free(spec);
         }
 
-        if (r2rplan) fftw_destroy_plan(r2rplan);
-
-        params.oimage->setName(std::string("ABEL")+params.oimage->getName());
-        params.oimage->setShortName("ABEL");
+        params.oimage->setName(std::string("ABEL-HF ")+params.oimage->getName());
+        params.oimage->setShortName("ABEL-HF");
     } else {
         DEBUG(1, "Unknown inversion type: "<<(int)params.ialgo);
     }

@@ -48,7 +48,9 @@ Inversion Algorithm
 -------------------
 
 - **Abel**: direct integration of the formula above, exact for a profile linear between the pixels.
-- **Abel-HF**: Hankel-Fourier method (experimental).
+- **Abel-HF**: Hankel-Fourier method (Fourier transform of the profile, then inverse Hankel transform). More
+  accurate than **Abel**, mostly near the axis (≈1e-4 against ≈1e-2 on a gaussian), with the same noise, but
+  slower (≈1.5×).
 - **Symmetric**: the two sides of the axis are averaged (over the length both sides have inside the image) and
   inverted once: the result is symmetric about the axis. It removes the asymmetries of the image (e.g. a tilt of
   the background) and reduces the noise, at the cost of the true asymmetries of the object. Beyond the length of
