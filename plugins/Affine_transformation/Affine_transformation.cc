@@ -199,10 +199,10 @@ void Affine_transformation::affine() {
         affinePhys.TscanBrightness();
 
         if (erasePrevious->isChecked()) {
-            affined=nparent->replacePhys(new nPhysD(affinePhys),affined,true);
+            affined=replacePhys(new nPhysD(affinePhys),affined,true);
         } else {
             affined=new nPhysD(affinePhys);
-            nparent->addShowPhys(affined);
+            addShowPhys(affined);
         }
 	}
 }

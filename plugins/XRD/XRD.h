@@ -65,6 +65,7 @@ class XRD : public nGenericPan, private Ui::XRD {
     
     using nGenericPan::nGenericPan;
     using nGenericPan::loadSettings;
+    using nGenericPan::saveSettings;
     using Ui::XRD::retranslateUi;
 public:
     
@@ -79,6 +80,7 @@ public slots:
     
     void setObjectVisibility(nPhysD*);
     void loadSettings(QSettings &settings) override;
+    void saveSettings(QSettings &settings) override; // + the ids of the IP images (a session finds them again)
 
     void cropImage(unsigned int, bool=true);
     void saveImage(unsigned int);

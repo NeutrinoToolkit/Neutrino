@@ -167,15 +167,17 @@ void Function::on_doIt_released() {
                     my_phys->set(static_cast<unsigned int>(x),static_cast<unsigned int>(y), my_exprtk.value());
                 }
             }
-            QString name="Function("+function_str.trimmed()+", "+QString::number(my_phys->getW())+", "+QString::number(my_phys->getH())+")";
+            // QString name="Function("+function_str.trimmed()+", "+QString::number(my_phys->getW())+", "+QString::number(my_phys->getH())+")";
 
             my_phys->TscanBrightness();
-            my_phys->setName(name.toStdString());
+            // my_phys->setName(name.toStdString());
+            my_phys->setFinalHistory("function", {}, {{"expression",function_str.trimmed().toStdString()},
+                                                 {"width",my_phys->getW()}, {"height",my_phys->getH()}});
             my_phys->setShortName("Function");
 
             created.push_back(my_phys);
             physFunction.push_back(my_phys);
-            nparent->addShowPhys(my_phys);
+            addShowPhys(my_phys);
             erasePrevious->setEnabled(true);
 
         } else {

@@ -144,8 +144,8 @@ void Integral_inversion::invert() {
                 statusBar()->showMessage("Problem in removing reference");
             }
         }
-        iimage.setFromName(iimage.getName());
-        iimage.setName("inverted");
+        // iimage.setFromName(iimage.getName()); (the long name is not a file: the copy keeps the file of the source)
+        // iimage.setName("inverted"); (the history of the result is set at the end)
 
         if (blurRadius_sb->value()>0) {	// blur (0: off)
             physMath::phys_fast_gaussian_blur(iimage, blurRadius_sb->value());
@@ -216,7 +216,6 @@ void Integral_inversion::invert() {
             default:
                 break;
             }
-            inv_image.setShortName(invAlgo_cb->currentText().toUtf8().constData());
 
             bool ok1,ok2;
             double mini=locale().toDouble(minCut->text(),&ok1);
@@ -227,14 +226,24 @@ void Integral_inversion::invert() {
                             ok2?maxi:inv_image.get_max());
             }
             
+            // how it was made (after the physics and the cutoff: the operations write their own history)
+            std::vector<phys_history_input> inputs={*my_phys};
+            nPhysD *refPhase=refphase_checkb->isChecked() ? getPhysFromCombo(refphase_cb) : nullptr;
+            if (refPhase) inputs.emplace_back(*refPhase);
+            inv_image.setFinalHistory("inversion", inputs,
+                {{"algorithm",invAlgo_cb->currentText().toStdString()}, {"physics",physTabs->tabText(physTabs->currentIndex()).toStdString()},
+                 {"symmetric",symmetric_checkb->isChecked() ? "true" : "false"}, {"blur",blurRadius_sb->value()},
+                 {"multiply",multiplyFactor->value()}, {"horizontal",isHorizontal ? "true" : "false"},
+                 {"min",minCut->text().toStdString()}, {"max",maxCut->text().toStdString()}});
+            inv_image.setShortName(invAlgo_cb->currentText().toUtf8().constData());
             nPhysD *invert = new nPhysD(inv_image);
             // never replace one of the inputs (the previous result chosen as image or reference)
             if (invertedPhys==my_phys || (refphase_checkb->isChecked() && invertedPhys==getPhysFromCombo(refphase_cb))) invertedPhys=nullptr;
             if (erasePrevious->isChecked()) {
-                invertedPhys=nparent->replacePhys(invert,invertedPhys);
+                invertedPhys=replacePhys(invert,invertedPhys);
 			} else {
                 invertedPhys=invert;
-                nparent->addPhys(invert);
+                addPhys(invert);
 			}
         } else {
             statusBar()->showMessage("Problem in inversion");

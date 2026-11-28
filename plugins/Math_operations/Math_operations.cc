@@ -157,8 +157,9 @@ void Math_operations::doOperation () {
             }
 
             myresult=new nPhysD(rTot.width(),rTot.height(), 1.0);
-            myresult->setName(operation->currentText().toStdString()+" "+operand1->getName()+" "+operand2->getName());
-            myresult->setFromName(operand1->getFromName()+" "+operand2->getFromName());
+            // myresult->setName(operation->currentText().toStdString()+" "+operand1->getName()+" "+operand2->getName());
+            // myresult->setFromName(operand1->getFromName()+" "+operand2->getFromName()); (two paths: not a file)
+            // (the history is set at the end)
             myresult->set_origin(-rTot.left(),-rTot.top());
             vec2f shift1=-(myresult->get_origin() - operand1->get_origin());
             vec2f shift2=-(myresult->get_origin() - operand2->get_origin());
@@ -372,7 +373,7 @@ void Math_operations::doOperation () {
                 return;
             }
             myresult=new nPhysD(*my_phys1);
-            myresult->setName(my_phys1->getName());
+            // myresult->setName(my_phys1->getName()); (the history is set at the end)
             if (operation->currentIndex()==separator[1]+1) {
                 physMath::phys_transpose(*myresult);
             } else if (operation->currentIndex()==separator[1]+2) {
@@ -438,13 +439,26 @@ void Math_operations::doOperation () {
         if (myresult) {
             myresult->reset_display();
             myresult->TscanBrightness();
+            // how it was made: the operation, the images used and the numbers typed
+            std::vector<phys_history_input> inputs;
+            std::vector<phys_history_param> params;
+            if (operation->currentIndex() < separator[0]) { // two operands, an image or a number each
+                if (radioImage1->isChecked() && my_phys1) inputs.emplace_back(*my_phys1);
+                else params.emplace_back("operand1", num1->text().toStdString());
+                if (radioImage2->isChecked() && my_phys2) inputs.emplace_back(*my_phys2);
+                else params.emplace_back("operand2", num2->text().toStdString());
+            } else {
+                if (my_phys1) inputs.emplace_back(*my_phys1);
+                if (num2->isEnabled() && !num2->text().trimmed().isEmpty()) params.emplace_back("value", num2->text().toStdString());
+            }
+            myresult->setFinalHistory(operation->currentText().toStdString(), inputs, params);
             myresult->setShortName(operation->currentText().toStdString());
             if (myresult->getSurf()>0) {
                 erasePrevious->setEnabled(true);
                 if (erasePrevious->isChecked()) {
-                    operatorResult=nparent->replacePhys(myresult,operatorResult, true);
+                    operatorResult=replacePhys(myresult,operatorResult, true);
                 } else {
-                    nparent->addShowPhys(myresult);
+                    addShowPhys(myresult);
                     operatorResult=myresult;
                 }
 

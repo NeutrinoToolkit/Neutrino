@@ -29,6 +29,7 @@
 #include <queue>
 #include <numeric>
 #include <algorithm>
+#include <set>
 
 // physWavelets
 
@@ -363,7 +364,7 @@ void Interferometry::doWavelet (int iimage) {
         for(auto & itr : retList) {
             if (itr.second) {
                 itr.second->setShortName(itr.second->getShortName()+suffix);
-                localPhys[itr.first+suffix]=nparent->replacePhys(itr.second,getLocal(itr.first+suffix),false);
+                localPhys[itr.first+suffix]=replacePhys(itr.second,getLocal(itr.first+suffix),false);
             }
         }
         my_params.data=nullptr;
@@ -395,7 +396,7 @@ void Interferometry::doUnwrap () {
         }
         physMath::phys_remainder(diff,1.0);
         diff.setShortName("phase_2pi_wrap"); // before replacePhys: pans and Image_list read it there
-        localPhys["phase_2pi_wrap"]=nparent->replacePhys(new nPhysD(diff),getLocal("phase_2pi_wrap"));
+        localPhys["phase_2pi_wrap"]=replacePhys(new nPhysD(diff),getLocal("phase_2pi_wrap"));
     }
     // qDebug() << "here";
 
@@ -407,7 +408,7 @@ void Interferometry::doUnwrap () {
             physMath::phys_sqrt(quality_loc);
         }
         quality_loc.setShortName("phase_quality");
-        localPhys["phase_quality"]=nparent->replacePhys(new nPhysD(quality_loc),getLocal("phase_quality"));
+        localPhys["phase_quality"]=replacePhys(new nPhysD(quality_loc),getLocal("phase_quality"));
     }
 
     if (nPhysExists(getLocal("phase_2pi_wrap")) && nPhysExists(getLocal("phase_quality"))) {
@@ -686,7 +687,7 @@ void Interferometry::doUnwrap () {
                     physMath::phys_add(a,offset);
                     a.TscanBrightness();
                     a.setShortName(name);
-                    localPhys[name]=nparent->replacePhys(new nPhysD(a),getLocal(name));
+                    localPhys[name]=replacePhys(new nPhysD(a),getLocal(name));
                 };
                 showAngleUnwrap(angleUnwrapShot, minus ? 0.0 : 180.0, "angle_shot_unwrap");
                 if (refAngles) showAngleUnwrap(angleUnwrapRef, 0.0, "angle_ref_unwrap");
@@ -694,20 +695,20 @@ void Interferometry::doUnwrap () {
                 phase2.TscanBrightness();
                 unwrapAngle.TscanBrightness();
                 unwrapAngle.setShortName("unwrap angles");
-                localPhys["unwrap_angles"]=nparent->replacePhys(new nPhysD(unwrapAngle),getLocal("unwrap_angles"));
+                localPhys["unwrap_angles"]=replacePhys(new nPhysD(unwrapAngle),getLocal("unwrap_angles"));
                 phase2.setShortName(minus ? "phase2 (shot-ref)" : "phase2 (shot+ref)");
-                localPhys["phase2"]=nparent->replacePhys(new nPhysD(phase2),getLocal("phase2"));
+                localPhys["phase2"]=replacePhys(new nPhysD(phase2),getLocal("phase2"));
                 // the phases of the wavelets with the sign flipped (phase_2pi_shot and phase_2pi_ref are not changed)
                 shotFlipped.TscanBrightness();
                 shotFlipped.setShortName("phase_2pi_shot_flipped");
-                localPhys["phase_2pi_shot_flipped"]=nparent->replacePhys(new nPhysD(shotFlipped),getLocal("phase_2pi_shot_flipped"));
+                localPhys["phase_2pi_shot_flipped"]=replacePhys(new nPhysD(shotFlipped),getLocal("phase_2pi_shot_flipped"));
                 if (refAngles) {
                     refPhase.TscanBrightness();
                     refPhase.setShortName("phase_2pi_ref_flipped");
-                    localPhys["phase_2pi_ref_flipped"]=nparent->replacePhys(new nPhysD(refPhase),getLocal("phase_2pi_ref_flipped"));
+                    localPhys["phase_2pi_ref_flipped"]=replacePhys(new nPhysD(refPhase),getLocal("phase_2pi_ref_flipped"));
                     unwrapAngleRef.TscanBrightness();
                     unwrapAngleRef.setShortName("unwrap angles_ref");
-                    localPhys["unwrap_angles_ref"]=nparent->replacePhys(new nPhysD(unwrapAngleRef),getLocal("unwrap_angles_ref"));
+                    localPhys["unwrap_angles_ref"]=replacePhys(new nPhysD(unwrapAngleRef),getLocal("unwrap_angles_ref"));
                 }
             } else {
                 doPhaseUnwrap(phase2, unwrap);
@@ -738,24 +739,25 @@ void Interferometry::doUnwrap () {
 //                phase2.TscanBrightness();
 //                unwrapAngle.TscanBrightness();
 //                unwrapAngle.setShortName("unwrap angles");
-//                localPhys["unwrap_angles"]=nparent->replacePhys(new nPhysD(unwrapAngle),localPhys["unwrap_angles"]);
+//                localPhys["unwrap_angles"]=replacePhys(new nPhysD(unwrapAngle),localPhys["unwrap_angles"]);
 //                phase2.setShortName("phase2");
-//                localPhys["phase2"]=nparent->replacePhys(new nPhysD(phase2),localPhys["phase2"]);
+//                localPhys["phase2"]=replacePhys(new nPhysD(phase2),localPhys["phase2"]);
 //            }
 
 //            doPhaseUnwrap(phase2, unwrap);
 #ifdef __phys_debug
             if (useBarrier->isChecked()) {
-                localPhys["barrier"]=nparent->replacePhys(new nPhysD(barrierPhys),getLocal("barrier"));
+                localPhys["barrier"]=replacePhys(new nPhysD(barrierPhys),getLocal("barrier"));
             }
 #endif
 
+            // unwrap.setName(unwrap.getShortName()+"(\""+methodName.toStdString()+"\") "+QFileInfo(QString::fromUtf8(phase->getFromName().c_str())).fileName().toStdString());
+            // unwrap.setFromName(phase->getFromName()); (setHistory: the file of the first input)
+            unwrap.setFinalHistory("unwrap", {*phase, *qual}, {{"method",methodName.toStdString()}});
             unwrap.setShortName("phase_2pi_unwrap");
-            unwrap.setName(unwrap.getShortName()+"(\""+methodName.toStdString()+"\") "+QFileInfo(QString::fromUtf8(phase->getFromName().c_str())).fileName().toStdString());
-            unwrap.setFromName(phase->getFromName());
 
             nPhysD *unwrapcopy= new nPhysD(unwrap);
-            localPhys["phase_2pi_unwrap"]=nparent->replacePhys(unwrapcopy,getLocal("phase_2pi_unwrap"));
+            localPhys["phase_2pi_unwrap"]=replacePhys(unwrapcopy,getLocal("phase_2pi_unwrap"));
 
         }
     }
@@ -774,7 +776,7 @@ void Interferometry::doSubtract () {
         contrast_loc.TscanBrightness();
         nPhysD *contrast_rot=new nPhysD(contrast_loc.fast_rotated(rotAngle->value()));
         contrast_rot->setShortName("contrast");
-        localPhys["contrast"]=nparent->replacePhys(contrast_rot,getLocal("contrast"));
+        localPhys["contrast"]=replacePhys(contrast_rot,getLocal("contrast"));
     }
 
     if (getLocal("angle_ref") && getLocal("angle_shot")) {
@@ -782,7 +784,7 @@ void Interferometry::doSubtract () {
         angle_loc.TscanBrightness();
         nPhysD *angle_rot=new nPhysD(angle_loc.fast_rotated(rotAngle->value()));
         angle_rot->setShortName("angle");
-        localPhys["angle"]=nparent->replacePhys(angle_rot,getLocal("angle"));
+        localPhys["angle"]=replacePhys(angle_rot,getLocal("angle"));
     }
 
     if (getLocal("lambda_ref") && getLocal("lambda_shot")) {
@@ -790,13 +792,13 @@ void Interferometry::doSubtract () {
         lambda_loc.TscanBrightness();
         nPhysD *lambda_rot=new nPhysD(lambda_loc.fast_rotated(rotAngle->value()));
         lambda_rot->setShortName("lambda");
-        localPhys["lambda"]=nparent->replacePhys(lambda_rot,getLocal("lambda"));
+        localPhys["lambda"]=replacePhys(lambda_rot,getLocal("lambda"));
     }
 
     if (getLocal("phase_quality")) {
         nPhysD *quality_rot=new nPhysD(getLocal("phase_quality")->fast_rotated(rotAngle->value()));
         quality_rot->setShortName("quality");
-        localPhys["quality"]=nparent->replacePhys(quality_rot,getLocal("quality"));
+        localPhys["quality"]=replacePhys(quality_rot,getLocal("quality"));
     }
 
     if (getLocal("phase_2pi_unwrap")) {
@@ -821,7 +823,7 @@ void Interferometry::doSubtract () {
 
         nPhysD *phase_rot=new nPhysD(phase.fast_rotated(rotAngle->value()));
         phase_rot->setShortName("phase_2pi");
-        localPhys["phase_2pi"]=nparent->replacePhys(phase_rot,getLocal("phase_2pi"));
+        localPhys["phase_2pi"]=replacePhys(phase_rot,getLocal("phase_2pi"));
 
     }
     statusbar->clearMessage();
@@ -887,7 +889,7 @@ void Interferometry::doMaskCutoff() {
         phaseMask->TscanBrightness();
         // its own colour range: the display_range of the phase came with the copy of prop
         phaseMask->prop.erase("display_range");
-        localPhys["phaseMask"]=nparent->replacePhys(phaseMask,getLocal("phaseMask"));
+        localPhys["phaseMask"]=replacePhys(phaseMask,getLocal("phaseMask"));
     }
     statusbar->clearMessage();
 
@@ -1004,7 +1006,7 @@ void Interferometry::doShape(){
             }
             // the copy of the mask carried its min/max, cached display and histogram (stopped or no shapes too)
             regionPath->TscanBrightness();
-            localPhys["interpPhase_2piMask"]=nparent->replacePhys(regionPath,getLocal("interpPhase_2piMask"));
+            localPhys["interpPhase_2piMask"]=replacePhys(regionPath,getLocal("interpPhase_2piMask"));
         }
         // without interpolation doCutoff uses phaseMask directly (no alias: replacePhys would overwrite the mask)
     }
@@ -1113,7 +1115,7 @@ void Interferometry::doCutoff(){
         intNe->prop.erase("display_range");
         // after physMath::cutoff, which renames it "IntensityCutoff" (the pan finds its results by name)
         intNe->setShortName("interpPhase_2piMaskCutoff");
-        localPhys["interpPhase_2piMaskCutoff"]=nparent->replacePhys(intNe,getLocal("interpPhase_2piMaskCutoff"),true);
+        localPhys["interpPhase_2piMaskCutoff"]=replacePhys(intNe,getLocal("interpPhase_2piMaskCutoff"),true);
     }
     statusbar->clearMessage();
 }
@@ -1147,9 +1149,15 @@ void Interferometry::loadSettings(QSettings &settings){
     }
 
     settings.beginGroup("localPhys");
+    std::set<std::string> foundById; // (the names below must not replace them)
     foreach (const QString &childKey, settings.childKeys()) {
         QStringList qstr = settings.value(childKey).toStringList();
-        if (qstr.size()==2) {
+        // short name, long name, id: by id (unique); by the names (not unique) for the sessions saved before the ids
+        nPhysD *byId = qstr.size()>2 ? nparent->getBufferById(qstr.at(2)) : nullptr;
+        if (byId) {
+            localPhys[childKey.toStdString()]=byId;
+            foundById.insert(childKey.toStdString());
+        } else if (qstr.size()>=2) {
             std::string str0=qstr.at(0).toStdString();
             std::string str1=qstr.at(1).toStdString();
             for(auto & img : nparent->getBufferList()) {
@@ -1170,6 +1178,7 @@ void Interferometry::loadSettings(QSettings &settings){
 
     for (const auto& one : property("NeuSave-localPhysNames").toStringList()) {
         std::string onestring=one.toStdString();
+        if (foundById.count(onestring)) continue;
         for (const auto& img: nparent->getBufferList()) {
             if (img->getShortName() == onestring) {
                 localPhys[onestring]=img;
@@ -1190,7 +1199,8 @@ void Interferometry::saveSettings(QSettings &settings){
         //        qDebug() << itr->first;
         if (itr->second && nPhysExists(itr->second)) {
             QStringList value;
-            value << QString::fromStdString(itr->second->getShortName()) << QString::fromStdString(itr->second->getName());
+            value << QString::fromStdString(itr->second->getShortName()) << QString::fromStdString(itr->second->getName())
+                  << QString::fromStdString(itr->second->getId());
             settings.setValue(QString::fromStdString(itr->first), value);
             DEBUG(itr->first << " " <<  nparent->indexOf(itr->second));
         }

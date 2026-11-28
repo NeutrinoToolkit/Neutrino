@@ -240,9 +240,10 @@ nPhysImageF<T> phys_resample(nPhysImageF<T> &iimg, vec2i new_size)
             oimg.set(jj, ii, iimg.getPoint(fcol, frow));
         }
     }
-    std::ostringstream ostr;
-    ostr << "resize(" << iimg.getName() << "," << new_size.x() << "," << new_size.y() << ")";
-    oimg.setName(ostr.str());
+    // std::ostringstream ostr;
+    // ostr << "resize(" << iimg.getName() << "," << new_size.x() << "," << new_size.y() << ")";
+    // oimg.setName(ostr.str());
+    oimg.setHistory("resize", {iimg}, {{"width",new_size.x()}, {"height",new_size.y()}});
     oimg.setShortName("scaled("+iimg.getShortName()+")");
 
     return oimg;
@@ -345,6 +346,7 @@ template <class T> bidimvec<T> getColorPrecentPixels(nPhysImageF<T>& my_phys, do
 }
 
 template <class T> void cutoff(nPhysImageF<T>& iimage, T minval, T maxval) {
+    iimage.setHistory("cutoff", {iimage}, {{"min",minval}, {"max",maxval}}); // (the input: before the short name)
     iimage.setShortName("IntensityCutoff");
 #pragma omp parallel for
     for (size_t ii=0; ii<iimage.getSurf(); ii++) {
@@ -352,9 +354,9 @@ template <class T> void cutoff(nPhysImageF<T>& iimage, T minval, T maxval) {
         if (std::isfinite(val)) iimage.set(ii,std::min(std::max(val,minval),maxval));
     }
     iimage.TscanBrightness();
-    std::ostringstream ostr;
-    ostr << "min_max(" << iimage.getName() << "," << minval << "," << maxval << ")";
-    iimage.setName(ostr.str());
+    // std::ostringstream ostr;
+    // ostr << "min_max(" << iimage.getName() << "," << minval << "," << maxval << ")";
+    // iimage.setName(ostr.str());
 }
 
 template <class T> void cutoff(nPhysImageF<T>& iimage, bidimvec<T> minmax) {
@@ -379,9 +381,10 @@ template <class T> void padded(nPhysImageF<T>& iimage, vec2u newSize) {
             iimage.set(i+offset.x(),j+offset.y(),oldmatr.getPoint(i,j));
         }
     }
-    std::ostringstream ostr;
-    ostr << "padded(" << iimage.getName() << "," << newSize.x() << "," << newSize.y() << ")";
-    iimage.setName(ostr.str());
+    // std::ostringstream ostr;
+    // ostr << "padded(" << iimage.getName() << "," << newSize.x() << "," << newSize.y() << ")";
+    // iimage.setName(ostr.str());
+    iimage.setHistory("pad", {oldmatr}, {{"width",newSize.x()}, {"height",newSize.y()}});
     iimage.TscanBrightness();
 }
 

@@ -58,6 +58,7 @@ void nOpenRAW::add(QStringList fnames) {
 void nOpenRAW::doOpen () {
 	foreach (QString fname, fileList) {
         nPhysD *datamatrix = new nPhysD(widthSB->value(), heightSB->value(), 0.0,fname.toLocal8Bit().constData());
+        datamatrix->setFromName(fname.toLocal8Bit().constData()); // the file read by phys_open_RAW
         // physFormat::phys_open_RAW(datamatrix,kind->currentIndex(), skipSB->value(), endian->isChecked());
         try {
             physFormat::phys_open_RAW(datamatrix,kind->currentIndex(), skipSB->value(), endian->isChecked());

@@ -77,9 +77,9 @@ void Rotate::doRotateLive () {
             }
             erasePrevious->setEnabled(true);
             if (erasePrevious->isChecked()) {
-                rotated=nparent->replacePhys(my_rot,rotated, true);
+                rotated=replacePhys(my_rot,rotated, true);
             } else {
-                nparent->addShowPhys(my_rot);
+                addShowPhys(my_rot);
                 rotated=my_rot;
             }
             lastSource=my_phys;

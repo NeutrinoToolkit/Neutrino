@@ -188,9 +188,9 @@ void Wavelet::doWavelet () {
                 !(itr.first=="lambda" && my_params.n_lambdas==1)) {
                 nPhysD *this_phys = new nPhysD(*itr.second);
                 if (erasePrevious->isChecked()) {
-                    waveletPhys[itr.first]=nparent->replacePhys(this_phys,waveletPhys[itr.first],false);
+                    waveletPhys[itr.first]=replacePhys(this_phys,waveletPhys[itr.first],false);
                 } else {
-                    nparent->addPhys(this_phys);
+                    addPhys(this_phys);
                     waveletPhys[itr.first]=this_phys;
                 }
             }
@@ -208,9 +208,9 @@ void Wavelet::doWavelet () {
 			datamatrix.setShortName("wavelet source");
             nPhysD *deepcopy=new nPhysD(datamatrix);
             if (erasePrevious->isChecked()) {
-				origSubmatrix=nparent->replacePhys(deepcopy,origSubmatrix,false);
+				origSubmatrix=replacePhys(deepcopy,origSubmatrix,false);
 			} else {
-				nparent->addPhys(deepcopy);
+				addPhys(deepcopy);
 				origSubmatrix=deepcopy;
 			}
 		}
@@ -218,9 +218,9 @@ void Wavelet::doWavelet () {
             // nPhysD *tmpSynthetic = new nPhysD(physWave::phys_synthetic_interferogram(waveletPhys["phase_2pi"],waveletPhys["contrast"]));
             nPhysD *tmpSynthetic = new nPhysD(physWave::phys_synthetic_interferogram(waveletPhys["phase_2pi"],waveletPhys["contrast"],waveletPhys["intensity"]));
             if (erasePrevious->isChecked()) {
-                syntheticPhys=nparent->replacePhys(tmpSynthetic,syntheticPhys,false);
+                syntheticPhys=replacePhys(tmpSynthetic,syntheticPhys,false);
             } else {
-                nparent->addPhys(tmpSynthetic);
+                addPhys(tmpSynthetic);
                 syntheticPhys=tmpSynthetic;
             }
         }
@@ -375,9 +375,11 @@ void Wavelet::doUnwrap () {
 //			}
 //		}
 
+        // uphase.setName(uphase.getShortName()+"-"+methodName.toStdString()+" "+QFileInfo(QString::fromUtf8(phase->getFromName().c_str())).fileName().toStdString());
+        // uphase.setFromName(phase->getFromName()); (setHistory: the file of the first input)
+        uphase.setFinalHistory("unwrap", {*phase, *qual}, {{"method",methodName.toStdString()},
+                          {"remove_carrier",removeCarrierAfterUnwrap->isChecked() ? "true" : "false"}});
         uphase.setShortName("unwrap");
-        uphase.setName(uphase.getShortName()+"-"+methodName.toStdString()+" "+QFileInfo(QString::fromUtf8(phase->getFromName().c_str())).fileName().toStdString());
-        uphase.setFromName(phase->getFromName());
         erasePreviousUnwrap->setEnabled(true);
 
         if (removeCarrierAfterUnwrap->isChecked()) {
@@ -385,10 +387,10 @@ void Wavelet::doUnwrap () {
         }
 
         if (erasePreviousUnwrap->isChecked()) {
-            unwrapPhys=nparent->replacePhys(new nPhysD(uphase),unwrapPhys);
+            unwrapPhys=replacePhys(new nPhysD(uphase),unwrapPhys);
         } else {
             unwrapPhys=new nPhysD(uphase);
-            nparent->addShowPhys(unwrapPhys);
+            addShowPhys(unwrapPhys);
         }
         unwrapped->setCurrentIndex(unwrapped->findData(QVariant::fromValue(unwrapPhys)));
 
@@ -426,19 +428,23 @@ void Wavelet::doRemoveCarrier () {
         double alpha=angleCarrier->value();
         double lambda=widthCarrier->value();
 
-		unwrappedSubtracted->setName("No carrier ("+QLocale().toString(lambda).toStdString()+","+
-																 QLocale().toString(alpha).toStdString()+") "+
-                                                                 QFileInfo(QString::fromUtf8(my_phys->getFromName().c_str())).fileName().toStdString());
-		unwrappedSubtracted->setShortName("No carrier");
-        unwrappedSubtracted->setFromName(my_phys->getFromName());
+		// unwrappedSubtracted->setName("No carrier ("+QLocale().toString(lambda).toStdString()+","+
+		// 														 QLocale().toString(alpha).toStdString()+") "+
+        //                                                          QFileInfo(QString::fromUtf8(my_phys->getFromName().c_str())).fileName().toStdString());
+		// unwrappedSubtracted->setShortName("No carrier");
+        // unwrappedSubtracted->setFromName(my_phys->getFromName());
 
         physWave::phys_subtract_carrier(*unwrappedSubtracted, alpha, lambda);
         physMath::phys_subtract(*unwrappedSubtracted, phaseOffset->value());
+        // after the operations (phys_subtract writes its own history)
+        unwrappedSubtracted->setFinalHistory("remove_carrier", {*my_phys}, {{"interfringe",lambda}, {"angle",alpha},
+                                                                       {"offset",phaseOffset->value()}});
+		unwrappedSubtracted->setShortName("No carrier");
         erasePreviuos->setEnabled(true);
         if (erasePreviuos->isChecked()) {
-			carrierPhys=nparent->replacePhys(unwrappedSubtracted,carrierPhys);
+			carrierPhys=replacePhys(unwrappedSubtracted,carrierPhys);
 		} else {
-			nparent->addShowPhys(unwrappedSubtracted);
+			addShowPhys(unwrappedSubtracted);
 		}
 	}
 }
@@ -453,19 +459,20 @@ void Wavelet::doRemoveReference () {
 			unwrappedSubtracted = new nPhysD();
             *unwrappedSubtracted=(*my_phys)-(*ref);
             physMath::phys_subtract(*unwrappedSubtracted, phaseOffset->value());
-            unwrappedSubtracted->setName(my_phys->getName()+" - "+ref->getName());
-			unwrappedSubtracted->setName("Reference removed : "+ref->getName());
+            // unwrappedSubtracted->setName(my_phys->getName()+" - "+ref->getName()); (replaced by the next line)
+			// unwrappedSubtracted->setName("Reference removed : "+ref->getName());
+            // if (my_phys->getFromName()==ref->getFromName()) {
+            //     unwrappedSubtracted->setFromName(my_phys->getFromName());
+			// } else {
+            //     unwrappedSubtracted->setFromName(my_phys->getFromName()+" "+ref->getFromName()); (two paths: not a file)
+			// }
+            unwrappedSubtracted->setFinalHistory("remove_reference", {*my_phys, *ref}, {{"offset",phaseOffset->value()}});
 			unwrappedSubtracted->setShortName("Ref removed");
-            if (my_phys->getFromName()==ref->getFromName()) {
-                unwrappedSubtracted->setFromName(my_phys->getFromName());
-			} else {
-                unwrappedSubtracted->setFromName(my_phys->getFromName()+" "+ref->getFromName());
-			}
             erasePreviuos->setEnabled(true);
             if (erasePreviuos->isChecked()) {
-				referencePhys=nparent->replacePhys(unwrappedSubtracted,referencePhys);
+				referencePhys=replacePhys(unwrappedSubtracted,referencePhys);
 			} else {
-				nparent->addShowPhys(unwrappedSubtracted);
+				addShowPhys(unwrappedSubtracted);
 			}
 		}
 	}

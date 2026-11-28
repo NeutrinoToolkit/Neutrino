@@ -28,6 +28,7 @@
 #include <QMetaObject>
 #include <QtSvg>
 #include <QDirIterator>
+#include <QUuid>
 #include <QToolButton>
 #include <QPrintDialog>
 #include <QVector>
@@ -430,6 +431,14 @@ nPhysD* neutrino::getBuffer(QString name) {
     for(auto &phys : getBufferList()) {
         if (phys->getShortName() == name.toStdString() || phys->getName() == name.toStdString() )
             return phys;
+    }
+    return nullptr;
+}
+
+nPhysD* neutrino::getBufferById(QString id) {
+    if (id.isEmpty()) return nullptr;
+    for(auto &phys : getBufferList()) {
+        if (QString::fromStdString(phys->getId()) == id) return phys;
     }
     return nullptr;
 }
@@ -1198,6 +1207,14 @@ void neutrino::addShowPhys(nPhysD* datamatrix) {
 
 void neutrino::addPhys(nPhysD* datamatrix) {
     if ((!nPhysExists(datamatrix)) && datamatrix->getSurf()>0)	{
+        // the id: an image of a session keeps its own (the pans saved it), a copy (same id as its source) or an
+        // image without id gets a new one
+        QString id=QString::fromStdString(datamatrix->getId());
+        if (id.isEmpty() || usedIds.contains(id)) {
+            id=QUuid::createUuid().toString(QUuid::WithoutBraces);
+            datamatrix->setId(id.toStdString());
+        }
+        usedIds.insert(id);
         physList << datamatrix;
         addMenuBuffers(datamatrix);
         emit physAdd(datamatrix);
@@ -1208,7 +1225,8 @@ void neutrino::addPhys(nPhysD* datamatrix) {
 QString neutrino::menuBufferText(nPhysD* datamatrix) {
     QString name=QString::fromUtf8(datamatrix->getName().c_str());
     if (datamatrix->getType()==PHYS_FILE || datamatrix->getType()==PHYS_RFILE) {
-        return QFileInfo(name).fileName()+QString(": ")+name;
+        // return QFileInfo(name).fileName()+QString(": ")+name; (the long name is not always the path)
+        return QFileInfo(QString::fromUtf8(datamatrix->getFromName().c_str())).fileName()+QString(": ")+name;
     }
     return name;
 }
@@ -1226,7 +1244,9 @@ nPhysD* neutrino:: replacePhys(nPhysD* newPhys, nPhysD* oldPhys, bool show) { //
         bool redisplay = (currentBuffer==oldPhys);
         if (oldPhys && nPhysExists(oldPhys)) {
 //            *oldPhys=*newPhys;
+            const std::string id=oldPhys->getId(); // the same image, updated: the references to it stay valid
             *oldPhys=std::move(*newPhys);
+            oldPhys->setId(id);
             delete newPhys;
             newPhys=oldPhys;
         } else {
@@ -1670,7 +1690,8 @@ bool neutrino::fileSave(nPhysD* phys, QString fname) {
         }
         phys->setType(PHYS_FILE);
         phys->setShortName(QFileInfo(fname).fileName().toStdString());
-        phys->setName(phys->getShortName());
+        // phys->setName(phys->getShortName()); (the long name says how it was made: kept; the file is the from name)
+        if (phys->getName().empty()) phys->setName(fname.toStdString());
         phys->setFromName(fname.toStdString());
         emitPhysChanged(phys);
         return true;

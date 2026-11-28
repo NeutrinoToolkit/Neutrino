@@ -97,8 +97,9 @@ void Interpolate_path::doIt() {
         
         double ex=weight->value();
         
+        // regionPath->setName("path");
+        regionPath->setFinalHistory("interpolate_path", {*my_phys}, {{"method",method->currentText().toStdString()}, {"weight",ex}});
         regionPath->setShortName("Region path");
-        regionPath->setName("path");
 
         if (method->currentText()=="Laplace") {
             // harmonic interpolation: the pixels around the region are the boundary conditions
@@ -127,9 +128,9 @@ void Interpolate_path::doIt() {
             regionPath->TscanBrightness();
             erasePrevious->setEnabled(true);
             if (erasePrevious->isChecked()) {
-                interpolatePhys=nparent->replacePhys(regionPath,interpolatePhys,true);
+                interpolatePhys=replacePhys(regionPath,interpolatePhys,true);
             } else {
-                nparent->addShowPhys(regionPath);
+                addShowPhys(regionPath);
                 interpolatePhys=regionPath;
             }
             return;
@@ -179,9 +180,9 @@ void Interpolate_path::doIt() {
 
         erasePrevious->setEnabled(true);
         if (erasePrevious->isChecked()) {
-            interpolatePhys=nparent->replacePhys(regionPath,interpolatePhys,true);
+            interpolatePhys=replacePhys(regionPath,interpolatePhys,true);
         } else {
-            nparent->addShowPhys(regionPath);
+            addShowPhys(regionPath);
             interpolatePhys=regionPath;
         }
 

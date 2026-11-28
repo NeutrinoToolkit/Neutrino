@@ -159,6 +159,18 @@ public slots:
 
     bool nPhysExists(nPhysD*);
 
+    // the images made by the pan go to the window through these (not nparent->...): they get the pan in their
+    // history (stampHistory) and then go to neutrino::addPhys, addShowPhys, replacePhys
+    void addPhys(nPhysD*);
+    void addShowPhys(nPhysD*);
+    nPhysD* replacePhys(nPhysD*, nPhysD*, bool=true);
+    // the history of an image made by the pan: op = the pan, inputs = the images of its image combos, output = the
+    // short name (the long name: Pan(input, ..., output=name)); its state (the values of the widgets and objects, as
+    // get gives them, the images by id) in the property phys_pan_state. The source file is kept
+    void stampHistory(nPhysD*, nPhysD *replaced=nullptr); // (replaced: the image it replaces, not an input)
+    // the values of the pan, a line "name = value" each (stampHistory)
+    QString stateText();
+
     // script stuff
     void set(QString, QVariant, int=1);
     QVariant get(QString, int=1);

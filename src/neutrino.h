@@ -30,6 +30,7 @@
 
 #include <QVector>
 #include <QList>
+#include <QSet>
 
 #include <QClipboard>
 #include <QMainWindow>
@@ -72,6 +73,10 @@ public:
     nPhysD* currentBuffer;
 
     QList<nPhysD*> physList;
+
+    // the ids given to the images of this window (also of those closed since): a copy of a closed image (the
+    // operations copy the properties, the id too) gets a new id, so a reference to the closed one doesn't find it
+    QSet<QString> usedIds;
 
     // false: closing an image or the window doesn't ask to save the images not saved (e.g. the python module:
     // a script must not wait for a dialog)
@@ -133,6 +138,8 @@ public slots:
     nPhysD* getBuffer(int);
 
     nPhysD* getBuffer(QString);
+    // the image with this id (nPhysImageF::getId), nullptr if none
+    nPhysD* getBufferById(QString);
 
     inline nPhysD* getCurrentBuffer() {
         return (physList.size() ? (nPhysExists(currentBuffer)? currentBuffer : nullptr) : nullptr);

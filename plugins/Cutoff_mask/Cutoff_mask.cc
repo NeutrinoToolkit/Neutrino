@@ -131,16 +131,17 @@ void Cutoff_mask::doOperation () {
                         masked->Timg_buffer[k]=my_phys1->Timg_buffer[k];
             }
 
-            std::ostringstream my_name;
-            my_name << "mask(" << my_phys2->getName() << "," << val << ")";
-            masked->setName(my_name.str());
+            // std::ostringstream my_name;
+            // my_name << "mask(" << my_phys2->getName() << "," << val << ")";
+            // masked->setName(my_name.str());
+            // masked->setFromName(my_phys1->getFromName()); (setHistory: the file of the first input)
+            masked->setFinalHistory("mask", {*my_phys1, *my_phys2}, {{"threshold",val}, {"opposite",opposite->isChecked() ? "true" : "false"}, {"replace",replaceDbl}});
             masked->setShortName("mask");
-            masked->setFromName(my_phys1->getFromName());
             masked->TscanBrightness();
 
             // never overwrite one of the inputs (the previous result used as source or mask)
             if (cutoffPhys==my_phys1 || cutoffPhys==my_phys2) cutoffPhys=nullptr;
-            cutoffPhys=nparent->replacePhys(masked,cutoffPhys);
+            cutoffPhys=replacePhys(masked,cutoffPhys);
         } else {
             statusBar()->showMessage("Error image size do not match");
         }

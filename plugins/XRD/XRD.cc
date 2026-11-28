@@ -148,12 +148,33 @@ void XRD::loadSettings(QSettings &my_settings) {
         ips[k]->rect->changeToolTip(labels[k]);
     }
 
+    // the IP images of a session: the crops below update them in place instead of adding new ones. The pan opened
+    // by a session has already cropped with the preferences (new images): those are replaced by the saved ones
+    QStringList ids=my_settings.value("ipImageIds").toStringList();
+    for (int k=0; k<kMax && k<ids.size(); k++) {
+        nPhysD *saved=nparent->getBufferById(ids[k]);
+        if (saved && saved!=ips[k]->phys) {
+            nPhysD *made=ips[k]->phys;
+            ips[k]->phys=saved;
+            if (made) nparent->removePhys(made); // (forgetPhys: no longer the one of the channel)
+        }
+    }
+
     nGenericPan::loadSettings(my_settings); // widgets (angle, flips, image...), regions, properties
 
     on_cropAll_triggered();
     showSource();
 }
 
+
+void XRD::saveSettings(QSettings &my_settings) {
+    QStringList ids;
+    for (auto &ch : ips) {
+        ids << (ch->phys && nPhysExists(ch->phys) ? QString::fromStdString(ch->phys->getId()) : QString());
+    }
+    my_settings.setValue("ipImageIds",ids);
+    nGenericPan::saveSettings(my_settings);
+}
 
 void XRD::showSource() {
     nPhysD *img=getPhysFromCombo(image);
@@ -228,7 +249,7 @@ void XRD::cropImage(unsigned int k, bool show) {
                 delete my_phys;
                 return;
             }
-            ch.phys=nparent->replacePhys(my_phys,ch.phys,false);
+            ch.phys=replacePhys(my_phys,ch.phys,false);
             if(show) {
                 nparent->showPhys(ch.phys);
             }

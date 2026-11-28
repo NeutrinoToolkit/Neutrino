@@ -89,14 +89,17 @@ void Reflectivity::doIt () {
         physMath::cutoff(*shot,min_val->value(),max_val->value());
 
         shot->prop["display_range"]=shot->get_min_max();
-        shot->setName("Reflectivity("+imageShot->getName()+" / "+imageRef->getName()+")");
+        // shot->setName("Reflectivity("+imageShot->getName()+" / "+imageRef->getName()+")");
+        shot->setFinalHistory("reflectivity", {*imageShot, *imageRef},
+                         {{"blur",blur->value()}, {"offset",offset->value()}, {"multiplier",multiplier->value()},
+                          {"min",min_val->value()}, {"max",max_val->value()}});
         shot->setShortName("Reflectivity");
         statusbar->clearMessage();
 
         if (erasePrevious->isChecked()) {
-            Refle=nparent->replacePhys(shot,Refle,true);
+            Refle=replacePhys(shot,Refle,true);
         } else {
-            nparent->addShowPhys(shot);
+            addShowPhys(shot);
             Refle=shot;
         }
         erasePrevious->setEnabled(true);

@@ -23,6 +23,7 @@
  *
  */
 #include "nTreeWidget.h"
+#include <QFileInfo>
 #include "Image_list.h"
 #include "neutrino.h"
 
@@ -62,10 +63,14 @@ void nTreeWidget::mouseMoveEvent(QMouseEvent *e) {
                 nPhysD *my_phys=imParent->getPhys(item);
                 if (imParent->nPhysExists(my_phys)) {
                     dragPhysPointers+=QByteArray::number((qlonglong) my_phys)+ " ";
-                    lista << QUrl(QString::fromUtf8(my_phys->getName().c_str()));
+                    // lista << QUrl(QString::fromUtf8(my_phys->getName().c_str()));
+                    // (the long name is a label, not a path): the file of the image, for the other programs
+                    QString path=QString::fromUtf8(my_phys->getFromName().c_str());
+                    if (QFileInfo(path).isFile()) lista << QUrl::fromLocalFile(path);
                 }
             }
-            if (lista.size()) {
+            // if (lista.size()) { (the images without file could not be dragged to another window)
+            if (dragPhysPointers.size()) {
                 QMimeData *mymimeData=new QMimeData;
                 mymimeData->setUrls(lista);
                 mymimeData->setData(QString("data/neutrino"), dragPhysPointers);

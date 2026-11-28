@@ -1665,7 +1665,7 @@ void Visar::doWave(unsigned int k) {
 
             if (physDeghost){
                 if (visars[k]->settingsUi->DeghostCheck->checkState()==1) {
-                    visars[k]->ghostPhys=nparent->replacePhys(physDeghost,visars[k]->ghostPhys,false);
+                    visars[k]->ghostPhys=replacePhys(physDeghost,visars[k]->ghostPhys,false);
                 } else if (visars[k]->settingsUi->DeghostCheck->checkState()==2) {
                     delete physDeghost;
                     if (nPhysExists(visars[k]->ghostPhys)) {

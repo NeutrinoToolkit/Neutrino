@@ -362,8 +362,13 @@ void physWave::phys_wavelet_field_2D_morlet(wavelet_params &params)
                 itr->second->set_origin(params.data->get_origin());
                 itr->second->set_scale(params.data->get_scale());
                 itr->second->setFromName(params.data->getFromName());
+                // itr->second->setName(itr->first+ " "+params.data->getName());
+                itr->second->setHistory("wavelet", {*params.data},
+                    {{"output",itr->first}, {"lambda_min",params.init_lambda}, {"lambda_max",params.end_lambda},
+                     {"lambdas",params.n_lambdas}, {"log_lambda",params.log_lambda ? "true" : "false"},
+                     {"angle_min",params.init_angle}, {"angle_max",params.end_angle}, {"angles",params.n_angles},
+                     {"thick",params.thick}, {"damp",params.damp}});
                 itr->second->setShortName(itr->first);
-                itr->second->setName(itr->first+ " "+params.data->getName());
 #pragma omp parallel for
                 for (size_t k=0; k<params.data->getSurf(); k++) {
                     if(!std::isfinite(params.data->Timg_buffer[k])){
@@ -393,8 +398,11 @@ void physWave::phys_phase_unwrap(physD &wphase, physD &quality, enum unwrap_stra
     if (wphase.getSurf()) {
         uphase.set_origin(wphase.get_origin());
         uphase.set_scale(wphase.get_scale());
-        uphase.setName("Unwrap "+wphase.getName());
+        // uphase.setName("Unwrap "+wphase.getName());
         uphase.setFromName(wphase.getFromName());
+        static const char *strategyNames[]={"goldstein","quality","simple_hv","simple_vh","miguel","miguel_quality"};
+        const int st=static_cast<int>(strategy);
+        uphase.setHistory("unwrap", {wphase, quality}, {{"method", st>=0 && st<6 ? strategyNames[st] : "?"}});
 
         switch (strategy) {
             case SIMPLE_HV : // rows, then the columns starting from the unwrapped first row
@@ -444,8 +452,11 @@ physD physWave::phys_synthetic_interferogram (physD *phase_over_2pi, physD *qual
                 synthetic.set(ii, (intensity ? intensity->point(ii) : 2.0*quality->point(ii)) + fringes);
             }
             synthetic.prop=phase_over_2pi->prop;
+            // synthetic.setName("synthetic("+phase_over_2pi->getName()+","+quality->getName()+")");
+            std::vector<phys_history_input> inputs={*phase_over_2pi, *quality};
+            if (intensity) inputs.emplace_back(*intensity);
+            synthetic.setHistory("synthetic", inputs, {});
             synthetic.setShortName("synthetic");
-            synthetic.setName("synthetic("+phase_over_2pi->getName()+","+quality->getName()+")");
             synthetic.TscanBrightness();
         }
     }
@@ -743,7 +754,8 @@ void physWave::phys_invert_abel(abel_params &params)
             }
         }
 
-        params.oimage->setName(std::string("ABEL ")+params.oimage->getName());
+        // params.oimage->setName(std::string("ABEL ")+params.oimage->getName());
+        params.oimage->setHistory("abel", {*params.oimage}, {{"symmetric",params.symmetric ? "true" : "false"}});
         params.oimage->setShortName("ABEL");
 
     } else if (params.ialgo == ABEL_HF) {
@@ -774,7 +786,8 @@ void physWave::phys_invert_abel(abel_params &params)
             fftw_free(spec);
         }
 
-        params.oimage->setName(std::string("ABEL-HF ")+params.oimage->getName());
+        // params.oimage->setName(std::string("ABEL-HF ")+params.oimage->getName());
+        params.oimage->setHistory("abel_hf", {*params.oimage}, {{"symmetric",params.symmetric ? "true" : "false"}});
         params.oimage->setShortName("ABEL-HF");
     } else {
         DEBUG(1, "Unknown inversion type: "<<(int)params.ialgo);

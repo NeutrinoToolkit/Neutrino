@@ -148,16 +148,16 @@ void Ghost_fringes::guessCarrier() {
 //         deepcopy->TscanBrightness();
         
 //         if (erasePrevious->isChecked()) {
-//             filter=nparent->replacePhys(myfilter,filter,true);
-//             spectrum=nparent->replacePhys(myspectrum,spectrum,true);
-//             ghostBusted=nparent->replacePhys(deepcopy,ghostBusted,true);
+//             filter=replacePhys(myfilter,filter,true);
+//             spectrum=replacePhys(myspectrum,spectrum,true);
+//             ghostBusted=replacePhys(deepcopy,ghostBusted,true);
 //         } else {
 //             filter=myfilter;
-//             nparent->addShowPhys(filter);
+//             addShowPhys(filter);
 //             spectrum=myspectrum;
-//             nparent->addShowPhys(spectrum);
+//             addShowPhys(spectrum);
 //             ghostBusted=deepcopy;
-//             nparent->addShowPhys(ghostBusted);
+//             addShowPhys(ghostBusted);
 //         }
 
 //         erasePrevious->setEnabled(true);
@@ -216,8 +216,9 @@ void Ghost_fringes::doGhost () {
         imageFFT = imageFFT.ft2(PHYS_BACKWARD);
 
         nPhysD *deepcopy=new nPhysD(*imageShot);
+        // deepcopy->setName("deghost("+imageShot->getName()+","+filter_model->currentText().toStdString()+","+QString::number(resolution->value()).toStdString()+")");
+        deepcopy->setFinalHistory("deghost", {*imageShot}, {{"filter",filter_model->currentText().toStdString()}, {"resolution",resolution->value()}});
         deepcopy->setShortName("deghost");
-        deepcopy->setName("deghost("+imageShot->getName()+","+filter_model->currentText().toStdString()+","+QString::number(resolution->value()).toStdString()+")");
 
         // line points are relative to the image origin: pixels of the shot image = points + its origin
         // (the bounding box must be shifted too, not only the polygon)
@@ -240,9 +241,9 @@ void Ghost_fringes::doGhost () {
         deepcopy->TscanBrightness();
 
         if (erasePrevious->isChecked()) {
-            ghostBusted=nparent->replacePhys(deepcopy,ghostBusted,true);
+            ghostBusted=replacePhys(deepcopy,ghostBusted,true);
         } else {
-            nparent->addShowPhys(deepcopy);
+            addShowPhys(deepcopy);
             ghostBusted=deepcopy;
         }
 

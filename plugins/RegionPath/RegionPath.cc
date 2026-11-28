@@ -76,8 +76,13 @@ void RegionPath::doIt() {
         
         // regPath->setShortName("Region path");
         // regPath->setName("path");
-        regPath->setShortName("Region path");
-        regPath->setName("RegionPath("+my_phys->getName()+")");
+        // regPath->setName("RegionPath("+my_phys->getName()+")");
+        auto setRegionHistory=[&]() {
+            regPath->setFinalHistory("region_path", {*my_phys}, {{"inverse",inv ? "true" : "false"}, {"replace",replaceVal},
+                                                            {"crop",crop->isChecked() ? "true" : "false"}});
+            regPath->setShortName("Region path");
+        };
+        setRegionHistory();
         // QProgressDialog progress("Extracting", "Stop", 0, regRect.width(), this);
         // progress.setWindowModality(Qt::WindowModal);
         // progress.show();
@@ -131,15 +136,16 @@ void RegionPath::doIt() {
                 return;
             }
             *regPath=regPath->sub(regRect);
-            regPath->setShortName("Region path");
-            regPath->setName("RegionPath("+my_phys->getName()+")");
+            // regPath->setShortName("Region path");
+            // regPath->setName("RegionPath("+my_phys->getName()+")");
+            setRegionHistory(); // (sub made it "submatrix")
         }
         regPath->TscanBrightness();
         erasePrevious->setEnabled(true);
         if (erasePrevious->isChecked()) {
-            regionPhys=nparent->replacePhys(regPath,regionPhys, true);
+            regionPhys=replacePhys(regPath,regionPhys, true);
         } else {
-            nparent->addShowPhys(regPath);
+            addShowPhys(regPath);
             regionPhys=regPath;
         }
 

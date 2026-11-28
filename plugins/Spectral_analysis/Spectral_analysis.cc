@@ -160,14 +160,16 @@ void Spectral_analysis::on_calculate_clicked() {
             perm->TscanBrightness();
             // perm->setShortName(itr.first);
             // perm->setName(itr.first);
+            // perm->setName((label+"("+QString::fromStdString(my_phys->getName())+") "+QString::fromStdString(itr.first)).toStdString());
+            // perm->setFromName(my_phys->getFromName());
+            perm->setFinalHistory(label.toStdString(), {*my_phys}, {{"output",itr.first}, {"format",output_format->currentText().toStdString()},
+                                                                {"shift",doshift_cb->isChecked() ? "true" : "false"}});
             perm->setShortName((label+" "+QString::fromStdString(itr.first)).toStdString());
-            perm->setName((label+"("+QString::fromStdString(my_phys->getName())+") "+QString::fromStdString(itr.first)).toStdString());
-            perm->setFromName(my_phys->getFromName());
             if (freqAxes) {
                 perm->set_origin(fOrigin);
                 perm->set_scale(fScale);
             }
-            nparent->addShowPhys( perm );
+            addShowPhys( perm );
         }
 
         // the filtered image, with the origin and scale of the source (real part; also the imaginary one for a complex input)
@@ -178,12 +180,13 @@ void Spectral_analysis::on_calculate_clicked() {
                 nPhysD *perm = new nPhysD(itr.second);
                 perm->TscanBrightness();
                 QString part = useImaginary->isChecked() ? " "+QString::fromStdString(itr.first) : QString();
+                // perm->setName(("Filtered "+label+"("+QString::fromStdString(my_phys->getName())+")"+part).toStdString());
+                // perm->setFromName(my_phys->getFromName());
+                perm->setFinalHistory("filtered", {*my_phys}, {{"transform",label.toStdString()}, {"part",itr.first}});
                 perm->setShortName(("Filtered"+part).toStdString());
-                perm->setName(("Filtered "+label+"("+QString::fromStdString(my_phys->getName())+")"+part).toStdString());
-                perm->setFromName(my_phys->getFromName());
                 perm->set_origin(my_phys->get_origin());
                 perm->set_scale(my_phys->get_scale());
-                nparent->addShowPhys( perm );
+                addShowPhys( perm );
             }
         }
     }

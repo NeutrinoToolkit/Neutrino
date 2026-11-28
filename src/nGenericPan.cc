@@ -571,14 +571,20 @@ nGenericPan::loadUi(QSettings &settings) {
         }
         DEBUG("here " << widget->objectName().toStdString());
         if (widget->property("neutrinoImage").isValid() && widget->property("neutrinoImage").toBool()) {
-            std::string imageName=settings.value(widget->objectName()).toString().toStdString();
-            foreach (nPhysD *physAperto,nparent->getBufferList()) {
-                if (physAperto->getName()==imageName) {
-                    for (int i=0; i<widget->count();i++) {
-                        if (physAperto==(nPhysD*) (widget->itemData(i).value<nPhysD*>())) {
-                            widget->setCurrentIndex(i);
-                            break;
-                        }
+            // by id (unique); by long name (the last image with that name, as before: names are not unique) only
+            // for the settings saved before the ids, or if that image is not open (e.g. the preferences of last time)
+            nPhysD *found=nparent->getBufferById(settings.value(widget->objectName()+"-Id").toString());
+            if (!found) {
+                std::string imageName=settings.value(widget->objectName()).toString().toStdString();
+                foreach (nPhysD *physAperto,nparent->getBufferList()) {
+                    if (physAperto->getName()==imageName) found=physAperto;
+                }
+            }
+            if (found) {
+                for (int i=0; i<widget->count();i++) {
+                    if (found==(nPhysD*) (widget->itemData(i).value<nPhysD*>())) {
+                        widget->setCurrentIndex(i);
+                        break;
                     }
                 }
             }
@@ -680,12 +686,13 @@ nGenericPan::saveUi(QSettings &settings) {
         }
 
         if (widget->property("neutrinoImage").isValid() && widget->property("neutrinoImage").toBool()) {
-            for (int i=0; i< widget->count(); i++) {
-                nPhysD *phys=(nPhysD*) (widget->itemData(widget->currentIndex()).value<nPhysD*>());
-                if (nparent && nparent->nPhysExists(phys)) {
-                    settings.setValue(widget->objectName(),QString::fromUtf8(phys->getName().c_str()));
-                    settings.setValue(widget->objectName()+"-From",QString::fromUtf8(phys->getFromName().c_str()));
-                }
+            // for (int i=0; i< widget->count(); i++) { (the same image, count times)
+            nPhysD *phys=(nPhysD*) (widget->itemData(widget->currentIndex()).value<nPhysD*>());
+            if (nparent && nparent->nPhysExists(phys)) {
+                // the id finds it again (sessions); the name only for the settings saved before the ids
+                settings.setValue(widget->objectName()+"-Id",QString::fromStdString(phys->getId()));
+                settings.setValue(widget->objectName(),QString::fromUtf8(phys->getName().c_str()));
+                settings.setValue(widget->objectName()+"-From",QString::fromUtf8(phys->getFromName().c_str()));
             }
         }
     }
@@ -1191,6 +1198,74 @@ void nGenericPan::print() {
     QApplication::clipboard()->setText(out);
     nparent->statusBar()->showMessage("Copied to clipboard");
     qWarning().noquote() << out;
+}
+
+void nGenericPan::addPhys(nPhysD *phys) {
+    stampHistory(phys);
+    nparent->addPhys(phys);
+}
+
+void nGenericPan::addShowPhys(nPhysD *phys) {
+    stampHistory(phys);
+    nparent->addShowPhys(phys);
+}
+
+nPhysD* nGenericPan::replacePhys(nPhysD *newPhys, nPhysD *oldPhys, bool show) {
+    stampHistory(newPhys, oldPhys);
+    return nparent->replacePhys(newPhys, oldPhys, show);
+}
+
+QString nGenericPan::stateText() {
+    QStringList lines;
+    QSet<QString> done;
+    for (auto &[name, kind] : entries()) {
+        if (done.contains(name)) continue; // (get gives the first of a name)
+        done.insert(name);
+        QString value;
+        QComboBox *combo=findChild<QComboBox *>(name);
+        if (combo && combo->property("neutrinoImage").isValid()) {
+            nPhysD *img=getPhysFromCombo(combo);
+            value = nPhysExists(img) ? "image "+QString::fromStdString(img->getId())+" "+QString::fromStdString(img->getShortName()) : "none";
+        } else {
+            QVariant v=get(name);
+            if (v.metaType().id()==QMetaType::QVariantList) { // the points of a line
+                QStringList pts;
+                for (auto &p : v.toList()) pts << QString("(%1, %2)").arg(p.toPointF().x()).arg(p.toPointF().y());
+                value="["+pts.join(", ")+"]";
+            } else if (v.metaType().id()==QMetaType::QRectF) {
+                QRectF r=v.toRectF();
+                value=QString("(%1, %2, %3, %4)").arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height());
+            } else if (v.metaType().id()==QMetaType::QPointF) {
+                value=QString("(%1, %2)").arg(v.toPointF().x()).arg(v.toPointF().y());
+            } else {
+                value=v.toString();
+            }
+        }
+        lines << name+" = "+value.replace("\n"," ");
+    }
+    return lines.join("\n");
+}
+
+void nGenericPan::stampHistory(nPhysD *phys, nPhysD *replaced) {
+    if (!phys) return;
+    std::vector<phys_history_input> inputs;
+    for (QComboBox *combo : findChildren<QComboBox *>()) {
+        if (combo->property("neutrinoImage").isValid() && combo->property("neutrinoImage").toBool()) {
+            nPhysD *img=getPhysFromCombo(combo);
+            if (nPhysExists(img) && img!=phys && img!=replaced) inputs.emplace_back(*img);
+        }
+    }
+    // a history written by the pan for this result (setFinalHistory) is kept; otherwise the last library step
+    // (e.g. the rotation at the end of Interferometry) would name the result
+    if (phys->prop.have("phys_history_final")) {
+        phys->prop.erase("phys_history_final"); // (not on the copies made later from this image)
+    } else {
+        const std::string from=phys->getFromName(); // (setHistory would take the one of the first combo)
+        phys->setHistory(panName().toStdString(), inputs, {{"output", phys->getShortName()}});
+        phys->setFromName(from);
+    }
+    phys->prop["phys_pan"]=panName().toStdString();
+    phys->prop["phys_pan_state"]=stateText().toStdString();
 }
 
 QList<std::pair<QString,QString>> nGenericPan::entries() {

@@ -257,7 +257,7 @@ void Colorscale::cutOff() {
         // the exact range (the line edits show it rounded)
         vec2f range=currentBuffer->displayRange();
         physMath::cutoff(*cut,range.first(),range.second());
-        cutOffPhys=nparent->replacePhys(cut,cutOffPhys);
+        cutOffPhys=replacePhys(cut,cutOffPhys);
     }
 }
 

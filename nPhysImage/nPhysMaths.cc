@@ -152,9 +152,10 @@ physMath::phys_add(physD &iimage, double val) {
             iimage.set(ii, iimage.point(ii)+val);
         iimage.TscanBrightness();
     }
-    std::ostringstream ostr;
-    ostr << val;
-    iimage.setName("("+iimage.getName()+")+"+ostr.str());
+    // std::ostringstream ostr;
+    // ostr << val;
+    // iimage.setName("("+iimage.getName()+")+"+ostr.str());
+    iimage.setHistory("add", {iimage}, {{"value",val}});
 }
 
 void 
@@ -165,9 +166,10 @@ physMath::phys_subtract(physD &iimage, double val) {
             iimage.set(ii, iimage.point(ii)-val);
         iimage.TscanBrightness();
     }
-    std::ostringstream ostr;
-    ostr << val;
-    iimage.setName("("+iimage.getName()+")-"+ostr.str());
+    // std::ostringstream ostr;
+    // ostr << val;
+    // iimage.setName("("+iimage.getName()+")-"+ostr.str());
+    iimage.setHistory("subtract", {iimage}, {{"value",val}});
 }
 
 void 
@@ -178,9 +180,10 @@ physMath::phys_multiply(physD &iimage, double val) {
             iimage.set(ii, iimage.point(ii)*val);
         iimage.TscanBrightness();
     }
-    std::ostringstream ostr;
-    ostr << val;
-    iimage.setName("("+iimage.getName()+")*"+ostr.str());
+    // std::ostringstream ostr;
+    // ostr << val;
+    // iimage.setName("("+iimage.getName()+")*"+ostr.str());
+    iimage.setHistory("multiply", {iimage}, {{"value",val}});
 }
 
 void 
@@ -191,9 +194,10 @@ physMath::phys_divide(physD &iimage, double val) {
             iimage.set(ii, iimage.point(ii)/val);
         iimage.TscanBrightness();
     }
-    std::ostringstream ostr;
-    ostr << val;
-    iimage.setName("("+iimage.getName()+")/"+ostr.str());
+    // std::ostringstream ostr;
+    // ostr << val;
+    // iimage.setName("("+iimage.getName()+")/"+ostr.str());
+    iimage.setHistory("divide", {iimage}, {{"value",val}});
 
 }
 
@@ -205,9 +209,10 @@ physMath::phys_divide(physC &iimage, double val) {
             iimage.set(ii, iimage.point(ii)/val);
         iimage.TscanBrightness();
     }
-    std::ostringstream ostr;
-    ostr << val;
-    iimage.setName("("+iimage.getName()+")/"+ostr.str());
+    // std::ostringstream ostr;
+    // ostr << val;
+    // iimage.setName("("+iimage.getName()+")/"+ostr.str());
+    iimage.setHistory("divide", {iimage}, {{"value",val}});
 
 }
 
@@ -218,9 +223,10 @@ void physMath::phys_remainder(physD &iimage, double val) {
         iimage.set(ii, (rem < 0) ? rem+1: rem );
     }
     iimage.TscanBrightness();
-    std::ostringstream ostr;
-    ostr << val;
-    iimage.setName("remainder("+iimage.getName()+","+ostr.str()+")");
+    // std::ostringstream ostr;
+    // ostr << val;
+    // iimage.setName("remainder("+iimage.getName()+","+ostr.str()+")");
+    iimage.setHistory("remainder", {iimage}, {{"value",val}});
 }
 
 void 
@@ -232,7 +238,8 @@ physMath::phys_point_add(physD &iimage, physD &iimage2) {
         for (size_t ii=0; ii<iimage.getSurf(); ii++)
             iimage.set(ii, iimage.point(ii)+iimage2.point(ii));
         iimage.TscanBrightness();
-        iimage.setName("("+iimage.getName()+")+("+iimage2.getName()+")");
+        // iimage.setName("("+iimage.getName()+")+("+iimage2.getName()+")");
+        iimage.setHistory("add", {iimage, iimage2});
     }
 }
 
@@ -245,7 +252,8 @@ physMath::phys_point_subtract(physD &iimage, physD &iimage2) {
         for (size_t ii=0; ii<iimage.getSurf(); ii++)
             iimage.set(ii, iimage.point(ii)-iimage2.point(ii));
         iimage.TscanBrightness();
-        iimage.setName("("+iimage.getName()+")-("+iimage2.getName()+")");
+        // iimage.setName("("+iimage.getName()+")-("+iimage2.getName()+")");
+        iimage.setHistory("subtract", {iimage, iimage2});
     }
 }
 
@@ -258,7 +266,8 @@ physMath::phys_point_multiply(physD &iimage, physD &iimage2) {
         for (size_t ii=0; ii<iimage.getSurf(); ii++)
             iimage.set(ii, iimage.point(ii)*iimage2.point(ii));
         iimage.TscanBrightness();
-        iimage.setName("("+iimage.getName()+")*("+iimage2.getName()+")");
+        // iimage.setName("("+iimage.getName()+")*("+iimage2.getName()+")");
+        iimage.setHistory("multiply", {iimage, iimage2});
     }
 }
 
@@ -271,7 +280,8 @@ physMath::phys_point_divide(physD &iimage, physD &iimage2) {
         for (size_t ii=0; ii<iimage.getSurf(); ii++)
             iimage.set(ii, iimage.point(ii)/iimage2.point(ii));
         iimage.TscanBrightness();
-        iimage.setName("("+iimage.getName()+")/("+iimage2.getName()+")");
+        // iimage.setName("("+iimage.getName()+")/("+iimage2.getName()+")");
+        iimage.setHistory("divide", {iimage, iimage2});
     }
 }
 
@@ -299,7 +309,8 @@ void physMath::phys_opposite(physD &iimage) {
         iimage.set(ii,-iimage.point(ii));
     }
     iimage.TscanBrightness();
-    iimage.setName("-("+iimage.getName()+")");
+    // iimage.setName("-("+iimage.getName()+")");
+    iimage.setHistory("opposite", {iimage});
 }
 
 
@@ -309,7 +320,8 @@ void physMath::phys_inverse(physD &iimage) {
         iimage.set(ii,1.0/iimage.point(ii));
     }
     iimage.TscanBrightness();
-    iimage.setName("1/("+iimage.getName()+")");
+    // iimage.setName("1/("+iimage.getName()+")");
+    iimage.setHistory("inverse", {iimage});
 }
 
 void physMath::phys_replace(physD &iimage, double oldval, double newval) {
@@ -318,9 +330,10 @@ void physMath::phys_replace(physD &iimage, double oldval, double newval) {
         if (iimage.point(ii)==oldval) iimage.set(ii,newval);
     }
     iimage.TscanBrightness();
-    std::ostringstream ostr;
-    ostr << "replace(" << iimage.getName() << "," << oldval << "," << newval << ")";
-    iimage.setName(ostr.str());
+    // std::ostringstream ostr;
+    // ostr << "replace(" << iimage.getName() << "," << oldval << "," << newval << ")";
+    // iimage.setName(ostr.str());
+    iimage.setHistory("replace", {iimage}, {{"old",oldval}, {"new",newval}});
 }
 
 void physMath::phys_replace_NaN(physD &iimage, double newval) {
@@ -330,9 +343,10 @@ void physMath::phys_replace_NaN(physD &iimage, double newval) {
     }
     iimage.TscanBrightness();
 
-    std::ostringstream ostr;
-    ostr << "replaceNaN(" << iimage.getName() << "," << newval << ")";
-    iimage.setName(ostr.str());
+    // std::ostringstream ostr;
+    // ostr << "replaceNaN(" << iimage.getName() << "," << newval << ")";
+    // iimage.setName(ostr.str());
+    iimage.setHistory("replace_nan", {iimage}, {{"value",newval}});
 }
 
 void
@@ -344,9 +358,10 @@ physMath::add_noise(physD &iimage, double vMax=1.0)
         iimage.set(ii, iimage.point(ii) + vMax * dist(rng));
     }
     iimage.TscanBrightness();
-    std::ostringstream ostr;
-    ostr << vMax;
-    iimage.setName("("+iimage.getName()+")+rand("+ostr.str()+")");
+    // std::ostringstream ostr;
+    // ostr << vMax;
+    // iimage.setName("("+iimage.getName()+")+rand("+ostr.str()+")");
+    iimage.setHistory("add_noise", {iimage}, {{"amplitude",vMax}});
 }
 
 void
@@ -357,7 +372,8 @@ physMath::phys_sin(physD &m1)
         m1.set(i,sin(m1.point(i)));
     }
     m1.TscanBrightness();
-    m1.setName("sin("+m1.getName()+")");
+    // m1.setName("sin("+m1.getName()+")");
+    m1.setHistory("sin", {m1});
 }
 
 void
@@ -368,7 +384,8 @@ physMath::phys_cos(physD &m1)
         m1.set(i,cos(m1.point(i)));
     }
     m1.TscanBrightness();
-    m1.setName("cos("+m1.getName()+")");
+    // m1.setName("cos("+m1.getName()+")");
+    m1.setHistory("cos", {m1});
 }
 
 void
@@ -379,7 +396,8 @@ physMath::phys_tan(physD &m1)
         m1.set(i,tan(m1.point(i)));
     }
     m1.TscanBrightness();
-    m1.setName("tan("+m1.getName()+")");
+    // m1.setName("tan("+m1.getName()+")");
+    m1.setHistory("tan", {m1});
 }
 
 void
@@ -390,9 +408,10 @@ physMath::phys_pow(physD &m1, double exponent)
         m1.set(i,pow(m1.point(i),exponent));
     }
     m1.TscanBrightness();
-    std::ostringstream ostr;
-    ostr << exponent;
-    m1.setName("("+m1.getName()+")^"+ostr.str());
+    // std::ostringstream ostr;
+    // ostr << exponent;
+    // m1.setName("("+m1.getName()+")^"+ostr.str());
+    m1.setHistory("pow", {m1}, {{"exponent",exponent}});
 }
 
 void
@@ -403,7 +422,8 @@ physMath::phys_square(physD &m1)
         m1.set(i,pow(m1.point(i),2));
     }
     m1.TscanBrightness();
-    m1.setName("("+m1.getName()+")^2");
+    // m1.setName("("+m1.getName()+")^2");
+    m1.setHistory("square", {m1});
 }
 
 void
@@ -414,7 +434,8 @@ physMath::phys_sqrt(physD &m1)
         m1.set(i,sqrt(m1.point(i)));
     }
     m1.TscanBrightness();
-    m1.setName("sqrt("+m1.getName()+")");
+    // m1.setName("sqrt("+m1.getName()+")");
+    m1.setHistory("sqrt", {m1});
 }
 
 void
@@ -425,7 +446,8 @@ physMath::phys_abs(physD &m1)
         m1.set(i,std::abs(m1.point(i)));
     }
     m1.TscanBrightness();
-    m1.setName("abs("+m1.getName()+")");
+    // m1.setName("abs("+m1.getName()+")");
+    m1.setHistory("abs", {m1});
 }
 
 void
@@ -436,7 +458,8 @@ physMath::phys_log(physD &m1)
         m1.set(i,log(m1.point(i)));
     }
     m1.TscanBrightness();
-    m1.setName("ln("+m1.getName()+")");
+    // m1.setName("ln("+m1.getName()+")");
+    m1.setHistory("ln", {m1});
 }
 
 void
@@ -447,7 +470,8 @@ physMath::phys_log10(physD &m1)
         m1.set(i,log10(m1.point(i)));
     }
     m1.TscanBrightness();
-    m1.setName("log("+m1.getName()+")");
+    // m1.setName("log("+m1.getName()+")");
+    m1.setHistory("log10", {m1});
 }
 
 void
@@ -464,7 +488,8 @@ physMath::phys_transpose(physD &m1)
     m2.copy_scale_poly(m1, 0, 1, 0, 1, true);
 
     m1.TscanBrightness();
-    m1.setName("Traspose("+m1.getName()+")");
+    // m1.setName("Traspose("+m1.getName()+")");
+    m1.setHistory("transpose", {m1});
 }
 
 void
@@ -475,9 +500,11 @@ physMath::phys_fast_gaussian_blur(physD &m1, double radius)
 
 void physMath::phys_laplace(physD &image) {
     physD my_copy=image;
+    // image.setShortName("Laplace");
+    // image.setName("Laplace "+image.getName());
+    // image.setFromName(image.getFromName());
+    image.setHistory("laplace", {image}); // (before the short name: the input is the image as it was)
     image.setShortName("Laplace");
-    image.setName("Laplace "+image.getName());
-    image.setFromName(image.getFromName());
     double Lap[9];
     Lap[0] = 1.0; Lap[1] = 1.0; Lap[2] = 1.0;
     Lap[3] = 1.0; Lap[4] =-8.0; Lap[5] = 1.0;
@@ -506,9 +533,11 @@ void physMath::phys_gauss_laplace(physD &image, double radius) {
 // get sobel matrix
 void physMath::phys_sobel(physD &image) {
     physD my_copy=image;
+    // image.setShortName("Sobel");
+    // image.setName("Sobel "+image.getName());
+    // image.setFromName(image.getFromName());
+    image.setHistory("sobel", {image}); // (before the short name: the input is the image as it was)
     image.setShortName("Sobel");
-    image.setName("Sobel "+image.getName());
-    image.setFromName(image.getFromName());
     double Gx[9];
     Gx[0] = 1.0; Gx[1] = 0.0; Gx[2] = -1.0;
     Gx[3] = 2.0; Gx[4] = 0.0; Gx[5] = -2.0;
@@ -537,9 +566,11 @@ void physMath::phys_sobel(physD &image) {
 
 void physMath::phys_sobel_dir(physD &image) {
     physD my_copy=image;
+    // image.setShortName("SobelDir");
+    // image.setName("SobelDir "+image.getName());
+    // image.setFromName(image.getFromName());
+    image.setHistory("sobel_direction", {image}); // (before the short name: the input is the image as it was)
     image.setShortName("SobelDir");
-    image.setName("SobelDir "+image.getName());
-    image.setFromName(image.getFromName());
     double Gx[9];
     Gx[0] = 1.0; Gx[1] = 0.0; Gx[2] = -1.0;
     Gx[3] = 2.0; Gx[4] = 0.0; Gx[5] = -2.0;
@@ -568,9 +599,11 @@ void physMath::phys_sobel_dir(physD &image) {
 
 void physMath::phys_scharr(physD &image) {
     physD my_copy=image;
+    // image.setShortName("Scharr");
+    // image.setName("Scharr "+image.getName());
+    // image.setFromName(image.getFromName());
+    image.setHistory("scharr", {image}); // (before the short name: the input is the image as it was)
     image.setShortName("Scharr");
-    image.setName("Scharr "+image.getName());
-    image.setFromName(image.getFromName());
     double Gx[9];
     Gx[0] = 3.0; Gx[1] = 0.0; Gx[2] = -3.0;
     Gx[3] =10.0; Gx[4] = 0.0; Gx[5] =-10.0;
@@ -646,8 +679,10 @@ void physMath::phys_median_filter(physD& image, unsigned int N){
             image.set(i+N/2,j+N/2,my_copy.point(i,j));
         }
     }
+    // image.setShortName("median");
+    // image.setName("median("+image.getName()+")");
+    image.setHistory("median", {image}, {{"size",N}});
     image.setShortName("median");
-    image.setName("median("+image.getName()+")");
     image.TscanBrightness();
 }
 
@@ -824,6 +859,7 @@ physMath::phys_integratedNe(physD &image, double lambda_m)
     WARNING("toNe" << toNe);
 
     phys_multiply(image, toNe/lambda_m);
+    image.setHistory("integrated_ne", {image}, {{"lambda_m",lambda_m}});
     image.setShortName("integratedNePlasma");
     image.prop["intergratedNe_lambda_m"]=lambda_m;
     image.prop["unitsCB"]="m-2";

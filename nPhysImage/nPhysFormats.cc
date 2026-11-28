@@ -1305,6 +1305,7 @@ std::vector <physD> physFormat::phys_open_inf(std::string ifilename) {
             linearized.setType(PHYS_FILE);
             physD original(w,h,0.0,ifilenameimg.c_str());
             original.setType(PHYS_FILE);
+            original.setFromName(ifilenameimg); // (read by phys_open_RAW)
             original.setShortName("original");
 
             switch (bit) {
@@ -1811,7 +1812,11 @@ void physFormat::phys_inflate_binary(physD& my_phys, const binary_block &block) 
 // }
 
 void physFormat::phys_open_RAW(physD * my_phys, int kind, int skipbyte, bool endian){
-    std::ifstream ifile(my_phys->getName().c_str(), std::ios::in | std::ios::binary);
+    // std::ifstream ifile(my_phys->getName().c_str(), std::ios::in | std::ios::binary);
+    // the file is the source of the image (the long name is a label); the name for the callers that don't set it
+    std::string fname=my_phys->getFromName();
+    if (fname.empty() || fname=="(undefined)") fname=my_phys->getName();
+    std::ifstream ifile(fname.c_str(), std::ios::in | std::ios::binary);
     if (!ifile.fail()) {
         my_phys->prop["raw-skip"]=skipbyte;
         my_phys->prop["raw-endian"]= endian? 1:0;
@@ -1895,7 +1900,7 @@ void physFormat::phys_open_RAW(physD * my_phys, int kind, int skipbyte, bool end
         }
     } else {
         my_phys->resize(0,0);
-        throw phys_fileerror("Can't open file "+my_phys->getName());
+        throw phys_fileerror("Can't open file "+fname);
     }
     DEBUG("exit phys_open_RAW");
 }

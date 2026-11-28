@@ -58,6 +58,8 @@
 #include <limits>
 #include <functional>
 #include <array>
+#include <type_traits>
+#include <initializer_list>
 
 #include <assert.h>
 #include <fftw3.h>
@@ -192,6 +194,31 @@ typedef std::string phys_type;
 #define PHYS_FILE "phys_file"
 #define PHYS_RFILE "phys_rfile"
 #define PHYS_DYN "phys_dyn"
+
+template<class T> class nPhysImageF;
+
+// how an image was made (nPhysImageF::setHistory): an input image of the operation, as it was then (its id, its
+// short name, its source file)
+struct phys_history_input {
+    std::string id, name, from;
+    phys_history_input(std::string i, std::string n, std::string f=std::string())
+        : id(std::move(i)), name(std::move(n)), from(std::move(f)) {}
+    template<class U> phys_history_input(const nPhysImageF<U> &img);
+};
+
+// a parameter of the operation, as text (the numbers with 10 digits)
+struct phys_history_param {
+    std::string key, value;
+    phys_history_param(std::string k, std::string v) : key(std::move(k)), value(std::move(v)) {}
+    phys_history_param(std::string k, const char *v) : key(std::move(k)), value(v ? v : "") {}
+    template<class V, std::enable_if_t<std::is_arithmetic_v<V>, int> = 0>
+    phys_history_param(std::string k, V v) : key(std::move(k)) {
+        std::ostringstream ss;
+        ss.precision(10);
+        ss << v;
+        value=ss.str();
+    }
+};
 
 // phys_properties should be initialised accordingly
 class phys_properties : public anymap {
@@ -420,12 +447,12 @@ public:
             std::copy(Timg_matrix[i]+begin_w, Timg_matrix[i]+end_w, subphys.Timg_matrix[i-begin_h-pad_h]-pad_w);
         }
 
-        std::ostringstream my_name;
-
-        my_name << "submatrix(" << getName() << "," << x << "," << y << "," << Dx << "," << Dy << ")";
-        subphys.setName(my_name.str());
-        subphys.setShortName("submatrix("+getShortName()+")");
+        // std::ostringstream my_name;
+        // my_name << "submatrix(" << getName() << "," << x << "," << y << "," << Dx << "," << Dy << ")";
+        // subphys.setName(my_name.str());
         subphys.setFromName(getFromName());
+        subphys.setHistory("submatrix", {*this}, {{"x",x}, {"y",y}, {"width",Dx}, {"height",Dy}});
+        subphys.setShortName("submatrix("+getShortName()+")");
         copy_scale_poly(subphys, x, 1, y, 1); // pixel p of the crop is x+p here
 
         subphys.TscanBrightness();
@@ -540,11 +567,12 @@ public:
 		else if (alphaNorm==180.0) copy_scale_poly(rotated, getW(), -1, getH(), -1);
 		else if (alphaNorm==270.0) copy_scale_poly(rotated, getH(), -1, 0, 1, true);  // new (i,j) = old (j, H-1-i)
 
-		std::ostringstream my_name;
-		my_name << getName() << ".rotate(" << alphaDeg << ")";
-        rotated.setName(my_name.str());
-        rotated.setShortName("rotated");
+		// std::ostringstream my_name;
+		// my_name << getName() << ".rotate(" << alphaDeg << ")";
+        // rotated.setName(my_name.str());
         rotated.setFromName(getFromName());
+        rotated.setHistory("rotate", {*this}, {{"angle",alphaDeg}});
+        rotated.setShortName("rotated");
 
         rotated.TscanBrightness();
 		return rotated;
@@ -575,11 +603,12 @@ public:
             rotated.set_origin(dx_2+ox*cosa+oy*sina, dy_2-ox*sina+oy*cosa);
         }
         rotated.set_scale(get_scale());
-		std::ostringstream my_name;
-        my_name << "(" << getName() << ").fast_rotated(" << alphaDeg << ")";
-        rotated.setName(my_name.str());
-        rotated.setShortName("rotated");
+		// std::ostringstream my_name;
+        // my_name << "(" << getName() << ").fast_rotated(" << alphaDeg << ")";
+        // rotated.setName(my_name.str());
         rotated.setFromName(getFromName());
+        rotated.setHistory("fast_rotate", {*this}, {{"angle",alphaDeg}});
+        rotated.setShortName("rotated");
 
         rotated.TscanBrightness();
 		return rotated;	
@@ -787,6 +816,94 @@ public:
 	inline void setFromName(std::string name)
     { prop["phys_from_name"] = name; }
 
+    // the identity of the image: unique among the images of a Neutrino window (given by neutrino::addPhys) and kept
+    // by the sessions (they save the properties). The names are labels (editable, not unique, copied by the
+    // operations with the properties): to find an image again use this. Empty if the image never entered a window
+    inline std::string getId() const {
+        auto it=prop.find("phys_id");
+        return it!=prop.end() ? it->second.get_str() : std::string();
+    }
+
+    inline void setId(std::string id)
+    { prop["phys_id"] = id; }
+
+    // how the image was made: the operation, its input images and its parameters, in the properties phys_op,
+    // phys_inputs (a line "id short_name" per input, id "-" if none) and phys_params (a line "key=value" per
+    // parameter), kept by the sessions. The long name is made from them, op(input, ..., key=value, ...), the inputs
+    // by their short name: it no longer contains the long names of the inputs (they made it grow at every step);
+    // they are found through the ids. The source file is the one of the first input (if it has one)
+    void setHistory(const std::string &op, std::initializer_list<phys_history_input> inputs={},
+                    std::initializer_list<phys_history_param> params={}) {
+        setHistory(op, std::vector<phys_history_input>(inputs), std::vector<phys_history_param>(params));
+    }
+    void setHistory(const std::string &op, const std::vector<phys_history_input> &inputs,
+                    const std::vector<phys_history_param> &params) {
+        std::string ins, pars, name=op+"(";
+        bool first=true;
+        for (auto &in : inputs) {
+            ins += (in.id.empty() ? std::string("-") : in.id)+" "+in.name+"\n";
+            name += (first ? "" : ", ")+in.name;
+            first=false;
+        }
+        for (auto &par : params) {
+            pars += par.key+"="+par.value+"\n";
+            name += (first ? "" : ", ")+par.key+"="+par.value;
+            first=false;
+        }
+        prop["phys_op"]=op;
+        prop["phys_inputs"]=ins;
+        prop["phys_params"]=pars;
+        setName(name+")");
+        if (inputs.size() && !inputs.front().from.empty() && inputs.front().from!="(undefined)") {
+            setFromName(inputs.front().from);
+        }
+    }
+
+    // setHistory written by a pan for its result: complete, the pan does not replace it with its generic one
+    // (nGenericPan::stampHistory: Pan(images of its combos, output=name)), it only adds the pan and its state
+    void setFinalHistory(const std::string &op, const std::vector<phys_history_input> &inputs,
+                         const std::vector<phys_history_param> &params) {
+        setHistory(op, inputs, params);
+        prop["phys_history_final"]=1;
+    }
+    void setFinalHistory(const std::string &op, std::initializer_list<phys_history_input> inputs={},
+                         std::initializer_list<phys_history_param> params={}) {
+        setHistory(op, inputs, params);
+        prop["phys_history_final"]=1;
+    }
+
+    // the parts of setHistory (empty if the image has none: files, or made before)
+    std::string getHistoryOp() const {
+        auto it=prop.find("phys_op");
+        return it!=prop.end() ? it->second.get_str() : std::string();
+    }
+    std::vector<phys_history_input> getHistoryInputs() const {
+        std::vector<phys_history_input> ret;
+        auto it=prop.find("phys_inputs");
+        if (it==prop.end()) return ret;
+        std::istringstream ss(it->second.get_str());
+        std::string line;
+        while (std::getline(ss, line)) {
+            if (line.empty()) continue;
+            size_t sp=line.find(' ');
+            std::string id=line.substr(0, sp);
+            ret.emplace_back(id=="-" ? std::string() : id, sp==std::string::npos ? std::string() : line.substr(sp+1));
+        }
+        return ret;
+    }
+    std::vector<phys_history_param> getHistoryParams() const {
+        std::vector<phys_history_param> ret;
+        auto it=prop.find("phys_params");
+        if (it==prop.end()) return ret;
+        std::istringstream ss(it->second.get_str());
+        std::string line;
+        while (std::getline(ss, line)) {
+            size_t eq=line.find('=');
+            if (eq!=std::string::npos) ret.emplace_back(line.substr(0, eq), line.substr(eq+1));
+        }
+        return ret;
+    }
+
 	inline vec2f get_origin()
     { return prop["origin"]; }
 
@@ -939,6 +1056,13 @@ std::ostream& operator<<(std::ostream& os, nPhysImageF<U> &phys) {
 
 
 // --------------------------------------------------------------------------------------------
+
+template<class U> phys_history_input::phys_history_input(const nPhysImageF<U> &img) : id(img.getId()) {
+    auto it=img.prop.find("phys_short_name");
+    if (it!=img.prop.end()) name=it->second.get_str();
+    it=img.prop.find("phys_from_name");
+    if (it!=img.prop.end()) from=it->second.get_str();
+}
 
 template<class T> nPhysImageF<T>::nPhysImageF() {
     init_Tvariables();
@@ -1418,7 +1542,8 @@ nPhysImageF<T>::operator+ (const nPhysImageF<T> &other) const {
     new_img.set_origin(prop.at("origin"));
     new_img.set_scale(prop.at("scale"));
     for (const char *key : {"scale_poly_x","scale_poly_y"}) if (prop.count(key)) new_img.prop[key]=prop.at(key); // same pixels
-    new_img.setName("("+prop.at("phys_name").get_str()+")+("+other.prop.at("phys_name").get_str()+")");
+    // new_img.setName("("+prop.at("phys_name").get_str()+")+("+other.prop.at("phys_name").get_str()+")");
+    new_img.setHistory("add", {*this, other});
 	new_img.setShortName("Add");
     for (unsigned int i=0; i<height*width; i++)
         new_img.Timg_buffer[i] = static_cast<T>(Timg_buffer[i]) + static_cast<T>(other.Timg_buffer[i]);
@@ -1433,7 +1558,8 @@ nPhysImageF<T>::operator+ (T &val) const {
 	std::stringstream ss;
 	ss<<val;
 	
-    new_img.setName("("+prop.at("phys_name").get_str()+")+("+ss.str()+")");
+    // new_img.setName("("+prop.at("phys_name").get_str()+")+("+ss.str()+")");
+    new_img.setHistory("add", {*this}, {{"value",ss.str()}});
 	new_img.setShortName("Add "+ss.str());
     for (unsigned int i=0; i<getSurf(); i++)
 		new_img.Timg_buffer[i] += val;
@@ -1454,7 +1580,8 @@ nPhysImageF<T>::operator- (const nPhysImageF<T> &other) const {
     new_img.set_origin(prop.at("origin"));
     new_img.set_scale(prop.at("scale"));
     for (const char *key : {"scale_poly_x","scale_poly_y"}) if (prop.count(key)) new_img.prop[key]=prop.at(key); // same pixels
-    new_img.setName("("+prop.at("phys_name").get_str()+")-("+other.prop.at("phys_name").get_str()+")");
+    // new_img.setName("("+prop.at("phys_name").get_str()+")-("+other.prop.at("phys_name").get_str()+")");
+    new_img.setHistory("subtract", {*this, other});
 	new_img.setShortName("Subtract");
 	
     for (unsigned int i=0; i<height*width; i++)
@@ -1470,8 +1597,10 @@ nPhysImageF<T>::operator- (T &val) const {
 	std::stringstream ss;
 	ss<<val;
 	
-    new_img.setName("("+prop.at("phys_name").get_str()+")+("+ss.str()+")");
-	new_img.setShortName("Add "+ss.str());
+    // new_img.setName("("+prop.at("phys_name").get_str()+")+("+ss.str()+")");
+	// new_img.setShortName("Add "+ss.str()); (it subtracts)
+    new_img.setHistory("subtract", {*this}, {{"value",ss.str()}});
+	new_img.setShortName("Subtract "+ss.str());
     for (unsigned int i=0; i<getSurf(); i++)
 		new_img.Timg_buffer[i] -= val;
 		
@@ -1490,7 +1619,8 @@ nPhysImageF<T>::operator* (const nPhysImageF<T> &other) const {
     new_img.set_scale(prop.at("scale"));
     for (const char *key : {"scale_poly_x","scale_poly_y"}) if (prop.count(key)) new_img.prop[key]=prop.at(key); // same pixels
 	new_img.resize(width, height);
-    new_img.setName("("+prop.at("phys_name").get_str()+")*("+other.prop.at("phys_name").get_str()+")");
+    // new_img.setName("("+prop.at("phys_name").get_str()+")*("+other.prop.at("phys_name").get_str()+")");
+    new_img.setHistory("multiply", {*this, other});
 	new_img.setShortName("Multiply");
 
     for (unsigned int i=0; i<height*width; i++)
@@ -1514,7 +1644,8 @@ nPhysImageF<T>::operator/ (const nPhysImageF<T> &other) const {
     new_img.set_scale(prop.at("scale"));
     for (const char *key : {"scale_poly_x","scale_poly_y"}) if (prop.count(key)) new_img.prop[key]=prop.at(key); // same pixels
     new_img.resize(width, height);
-    new_img.setName("("+prop.at("phys_name").get_str()+")/("+other.prop.at("phys_name").get_str()+")");
+    // new_img.setName("("+prop.at("phys_name").get_str()+")/("+other.prop.at("phys_name").get_str()+")");
+    new_img.setHistory("divide", {*this, other});
 	new_img.setShortName("Divide");
 	
     for (unsigned int i=0; i<height*width; i++)

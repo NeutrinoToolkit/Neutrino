@@ -325,7 +325,7 @@ void MUSE::showImagePlane(int z) {
 		} else {
 			cube_prop["display_range"]=my_phys->prop["display_range"];
 		}
-		cubeSlice=nparent->replacePhys(my_phys,cubeSlice);
+		cubeSlice=replacePhys(my_phys,cubeSlice);
 		plot->setMousePosition(xvals[z]);
 		setstatusbar();
 	}
@@ -619,7 +619,7 @@ void MUSE::openCube() {
 
 					meanSlice->TscanBrightness();
                     meanSlice->prop["display_range"]=physMath::getColorPrecentPixels(*meanSlice,percent->value());
-					nparent->addShowPhys(meanSlice);
+					addShowPhys(meanSlice);
 
 					plot->graph(0)->setName("Mean spectrum");
 					plot->graph(0)->setData(xvals,ymean,true);

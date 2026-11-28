@@ -644,6 +644,8 @@ NB_MODULE(_neutrino, m) {
         }, "(height, width): the shape of the array")
         .def_prop_rw("name", [](const PyImage &img) { return img.get()->getName(); },
             [](PyImage &img, const std::string &name) { img.get()->setName(name); img.neu->emitPhysChanged(img.phys); })
+        .def_prop_ro("id", [](const PyImage &img) { return img.get()->getId(); },
+            "The identity of the image in its window (unique, kept by the sessions); the names are labels")
         .def_prop_rw("shortName", [](const PyImage &img) { return img.get()->getShortName(); },
             [](PyImage &img, const std::string &name) { img.get()->setShortName(name); img.neu->emitPhysChanged(img.phys); })
         .def_prop_rw("origin", [](const PyImage &img) {
