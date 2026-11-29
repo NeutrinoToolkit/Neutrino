@@ -46,11 +46,6 @@
     </property>
     <item row="0" column="0" colspan="2">
      <widget class="QGroupBox" name="first">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="title">
        <string>1st operand</string>
       </property>
@@ -69,11 +64,6 @@
        </property>
        <item row="1" column="0">
         <widget class="QRadioButton" name="radioNumber1">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string/>
          </property>
@@ -91,11 +81,6 @@
        </item>
        <item row="0" column="0">
         <widget class="QRadioButton" name="radioImage1">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string/>
          </property>
@@ -106,11 +91,6 @@
        </item>
        <item row="0" column="1">
         <widget class="QComboBox" name="image1">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -121,11 +101,6 @@
     </item>
     <item row="1" column="0" colspan="2">
      <widget class="QGroupBox" name="groupBox_2">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="title">
        <string>Operation</string>
       </property>
@@ -144,11 +119,6 @@
        </property>
        <item row="0" column="0">
         <widget class="QComboBox" name="operation">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoSave" stdset="0">
           <bool>false</bool>
          </property>
@@ -334,11 +304,6 @@
     </item>
     <item row="2" column="0" colspan="2">
      <widget class="QGroupBox" name="second">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="title">
        <string>2nd operand</string>
       </property>
@@ -357,11 +322,6 @@
        </property>
        <item row="0" column="1">
         <widget class="QComboBox" name="image2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -369,11 +329,6 @@
        </item>
        <item row="1" column="0">
         <widget class="QRadioButton" name="radioNumber2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string/>
          </property>
@@ -384,11 +339,6 @@
        </item>
        <item row="0" column="0">
         <widget class="QRadioButton" name="radioImage2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string/>
          </property>
@@ -409,11 +359,6 @@
     </item>
     <item row="5" column="0">
      <widget class="QPushButton" name="calculate">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Do operation</string>
       </property>
@@ -437,11 +382,6 @@
       <property name="enabled">
        <bool>false</bool>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>erase previous</string>
       </property>
@@ -453,11 +393,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
  </widget>
  <resources/>

@@ -61,11 +61,6 @@
        </property>
        <item row="1" column="0">
         <widget class="QComboBox" name="image">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -73,11 +68,6 @@
        </item>
        <item row="1" column="1">
         <widget class="QToolButton" name="source">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Show source image</string>
          </property>
@@ -92,11 +82,6 @@
        </item>
        <item row="3" column="0">
         <widget class="QCheckBox" name="createDir">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>dir</string>
          </property>
@@ -131,11 +116,6 @@
        </property>
        <item>
         <widget class="QLabel" name="label">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>IP model:</string>
          </property>
@@ -143,11 +123,6 @@
        </item>
        <item>
         <widget class="QComboBox" name="IPmodel">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>IP model</string>
          </property>
@@ -183,11 +158,6 @@
        </item>
        <item>
         <widget class="QLabel" name="label_2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Scan delay:</string>
          </property>
@@ -195,11 +165,6 @@
        </item>
        <item>
         <widget class="QSpinBox" name="fadeMin">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Minutes between exposure and scan</string>
          </property>
@@ -219,11 +184,6 @@
     </item>
     <item>
      <widget class="QTabWidget" name="tabIPs">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="tabPosition">
        <enum>QTabWidget::North</enum>
       </property>
@@ -251,11 +211,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">

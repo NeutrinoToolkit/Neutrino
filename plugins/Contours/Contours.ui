@@ -52,11 +52,6 @@
        </property>
        <item row="1" column="0">
         <widget class="QLabel" name="label_2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Blur</string>
          </property>
@@ -64,11 +59,6 @@
        </item>
        <item row="1" column="1">
         <widget class="QSpinBox" name="blur_radius_sb">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="maximum">
           <number>9999</number>
          </property>
@@ -82,11 +72,6 @@
        </item>
        <item row="2" column="0" colspan="2">
         <widget class="QCheckBox" name="moveOrigin">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Move the origin of the image to the centre used for the contour</string>
          </property>
@@ -105,11 +90,6 @@
         <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,0">
          <item>
           <widget class="QDoubleSpinBox" name="level_dsb">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="minimum">
             <double>-999999999.000000000000000</double>
            </property>
@@ -123,11 +103,6 @@
          </item>
          <item>
           <widget class="QCheckBox" name="percent">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="toolTip">
             <string>Absolute/percentage</string>
            </property>
@@ -146,11 +121,6 @@
        </item>
        <item row="0" column="0">
         <widget class="QLabel" name="label">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Level</string>
          </property>
@@ -174,11 +144,6 @@
     </item>
     <item>
      <widget class="QPushButton" name="draw_pb">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Draw</string>
       </property>
@@ -212,11 +177,6 @@
    <addaction name="actionLine"/>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <action name="actionLine">
    <property name="icon">

@@ -37,11 +37,6 @@
     </property>
     <item row="2" column="0" colspan="3">
      <widget class="QTabWidget" name="physTabs">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="currentIndex">
        <number>0</number>
       </property>
@@ -67,11 +62,6 @@
         </property>
         <item row="0" column="0">
          <widget class="QPlainTextEdit" name="plainTextEdit">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="plainText">
            <string>No physics is applied to the inverted quantity</string>
           </property>
@@ -108,11 +98,6 @@
         </item>
         <item row="1" column="0">
          <widget class="QLabel" name="label_2">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Molar Refractivity</string>
           </property>
@@ -151,11 +136,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         </property>
         <item row="0" column="0">
          <widget class="QPlainTextEdit" name="plainTextEdit_3">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="frameShape">
            <enum>QFrame::Shape::Panel</enum>
           </property>
@@ -188,11 +168,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         </property>
         <item row="1" column="1">
          <widget class="QDoubleSpinBox" name="distance">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="suffix">
            <string> [cm]</string>
           </property>
@@ -209,11 +184,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         </item>
         <item row="2" column="1">
          <widget class="QDoubleSpinBox" name="magnificaton">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="decimals">
            <number>3</number>
           </property>
@@ -227,11 +197,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         </item>
         <item row="0" column="1">
          <widget class="QDoubleSpinBox" name="energy">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="suffix">
            <string> [MeV]</string>
           </property>
@@ -248,11 +213,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         </item>
         <item row="1" column="0">
          <widget class="QLabel" name="label_5">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Distance</string>
           </property>
@@ -263,11 +223,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         </item>
         <item row="2" column="0">
          <widget class="QLabel" name="label_6">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Magnification</string>
           </property>
@@ -278,11 +233,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         </item>
         <item row="0" column="0">
          <widget class="QLabel" name="label_4">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Energy</string>
           </property>
@@ -310,11 +260,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
     </item>
     <item row="5" column="0">
      <widget class="QPushButton" name="doInversionB">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Calculate</string>
       </property>
@@ -322,11 +267,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
     </item>
     <item row="5" column="1">
      <widget class="QCheckBox" name="autoUpdate">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>AutoUpdate</string>
       </property>
@@ -337,11 +277,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
     </item>
     <item row="5" column="2">
      <widget class="QCheckBox" name="erasePrevious">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Erase previous</string>
       </property>
@@ -355,11 +290,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
     </item>
     <item row="0" column="0" colspan="3">
      <widget class="QGroupBox" name="groupBox_14">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="title">
        <string>Image</string>
       </property>
@@ -381,11 +311,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
          <property name="enabled">
           <bool>false</bool>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -393,11 +318,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item row="0" column="0" colspan="3">
         <widget class="QComboBox" name="image">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -407,11 +327,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         <widget class="QCheckBox" name="refphase_checkb">
          <property name="enabled">
           <bool>true</bool>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
          </property>
          <property name="text">
           <string>Subtract</string>
@@ -423,11 +338,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item row="3" column="2">
         <widget class="QCheckBox" name="phaseFringes_checkb">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Input phase is in fringes (as from Interferometry): multiply by 2π before applying Neutral/Plasma physics</string>
          </property>
@@ -446,11 +356,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
         <widget class="QDoubleSpinBox" name="blurRadius_sb">
          <property name="enabled">
           <bool>true</bool>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
          </property>
          <property name="prefix">
           <string>Blur: </string>
@@ -471,11 +376,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item row="3" column="1">
         <widget class="QDoubleSpinBox" name="multiplyFactor">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="prefix">
           <string>Multiply: </string>
          </property>
@@ -501,11 +401,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
     </item>
     <item row="3" column="0" colspan="3">
      <widget class="QWidget" name="widget" native="true">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,0,0,0,0">
        <property name="leftMargin">
         <number>0</number>
@@ -521,11 +416,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </property>
        <item>
         <widget class="QLabel" name="label_8">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Min:</string>
          </property>
@@ -533,11 +423,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item>
         <widget class="QLineEdit" name="minCut">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoSave" stdset="0">
           <bool>true</bool>
          </property>
@@ -545,11 +430,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item>
         <widget class="Line" name="line">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>
          </property>
@@ -557,11 +437,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item>
         <widget class="QLabel" name="label_7">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Max:</string>
          </property>
@@ -569,11 +444,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item>
         <widget class="QLineEdit" name="maxCut">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoSave" stdset="0">
           <bool>true</bool>
          </property>
@@ -584,11 +454,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
     </item>
     <item row="1" column="0" colspan="3">
      <widget class="QGroupBox" name="groupBox_2">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="title">
        <string>Inversion Algorithm</string>
       </property>
@@ -607,11 +472,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </property>
        <item row="1" column="3">
         <widget class="QDoubleSpinBox" name="probeLambda_sb">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="suffix">
           <string> [nm]</string>
          </property>
@@ -634,11 +494,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="suffix">
           <string> [um/px]</string>
          </property>
@@ -658,11 +513,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item row="1" column="0">
         <widget class="QLabel" name="label_3">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Scale</string>
          </property>
@@ -673,11 +523,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item row="1" column="2">
         <widget class="QLabel" name="label">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Probe</string>
          </property>
@@ -688,11 +533,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item row="0" column="0" colspan="3">
         <widget class="QComboBox" name="invAlgo_cb">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoSave" stdset="0">
           <bool>false</bool>
          </property>
@@ -700,11 +540,6 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </item>
        <item row="0" column="3">
         <widget class="QCheckBox" name="symmetric_checkb">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Invert the average of the two sides of the axis (over the length both sides have inside the image) and write it on both sides</string>
          </property>

@@ -77,11 +77,6 @@
            </property>
            <item>
             <widget class="QCheckBox" name="separateRGB">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Separate RGB images</string>
              </property>
@@ -140,11 +135,6 @@
            </item>
            <item row="4" column="0">
             <widget class="QLabel" name="label_8">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Origin</string>
              </property>
@@ -155,11 +145,6 @@
            </item>
            <item row="5" column="0">
             <widget class="QLabel" name="label_9">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Scale</string>
              </property>
@@ -395,11 +380,6 @@
            </item>
            <item row="1" column="0">
             <widget class="QLabel" name="label_rotate">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Rotate</string>
              </property>
@@ -510,11 +490,6 @@
            </item>
            <item row="3" column="0">
             <widget class="QLabel" name="label_flip">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Flip</string>
              </property>
@@ -932,7 +907,7 @@
         <property name="bottomMargin">
          <number>0</number>
         </property>
-        <item row="15" column="0">
+        <item row="16" column="0">
          <widget class="QCheckBox" name="checkUpdates">
           <property name="text">
            <string>Check for updates</string>
@@ -942,7 +917,7 @@
           </property>
          </widget>
         </item>
-        <item row="3" column="0">
+        <item row="4" column="0">
          <widget class="QLabel" name="label_22">
           <property name="text">
            <string>Number of last files</string>
@@ -952,13 +927,8 @@
           </property>
          </widget>
         </item>
-        <item row="12" column="0">
+        <item row="13" column="0">
          <widget class="QCheckBox" name="showColorbar">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Show colorbar</string>
           </property>
@@ -970,7 +940,7 @@
           </property>
          </widget>
         </item>
-        <item row="13" column="0" colspan="2">
+        <item row="14" column="0" colspan="2">
          <widget class="QCheckBox" name="showColorbarValues">
           <property name="text">
            <string>Show image and colorbar extremes values</string>
@@ -983,13 +953,8 @@
           </property>
          </widget>
         </item>
-        <item row="6" column="1">
+        <item row="7" column="1">
          <widget class="QCheckBox" name="askCloseUnsaved">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Ask before closing unsaved images</string>
           </property>
@@ -1001,7 +966,7 @@
           </property>
          </widget>
         </item>
-        <item row="9" column="0" colspan="2">
+        <item row="10" column="0" colspan="2">
          <widget class="QWidget" name="widget_6" native="true">
           <layout class="QGridLayout" name="gridLayout_9" columnstretch="0,1,0,0,0,1,0">
            <item row="0" column="1">
@@ -1019,11 +984,6 @@
            </item>
            <item row="0" column="6">
             <widget class="QPushButton" name="gridColor">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Color</string>
              </property>
@@ -1031,11 +991,6 @@
            </item>
            <item row="0" column="0">
             <widget class="QLabel" name="label_10">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Mouse:</string>
              </property>
@@ -1043,11 +998,6 @@
            </item>
            <item row="0" column="2">
             <widget class="QPushButton" name="mouseColor">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Color</string>
              </property>
@@ -1055,11 +1005,6 @@
            </item>
            <item row="0" column="4">
             <widget class="QLabel" name="label_11">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Grid:</string>
              </property>
@@ -1088,13 +1033,8 @@
           </layout>
          </widget>
         </item>
-        <item row="10" column="0">
+        <item row="11" column="0">
          <widget class="QCheckBox" name="showDimPixel">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Show image size in pixels</string>
           </property>
@@ -1109,13 +1049,8 @@
           </property>
          </widget>
         </item>
-        <item row="11" column="0">
+        <item row="12" column="0">
          <widget class="QCheckBox" name="showXYaxes">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Show x-y axes</string>
           </property>
@@ -1127,7 +1062,7 @@
           </property>
          </widget>
         </item>
-        <item row="4" column="1">
+        <item row="5" column="1">
          <widget class="QSpinBox" name="currentStepScaleFactor">
           <property name="suffix">
            <string>%</string>
@@ -1146,14 +1081,14 @@
           </property>
          </widget>
         </item>
-        <item row="15" column="1">
+        <item row="16" column="1">
          <widget class="QPushButton" name="checkUpdatesNow">
           <property name="text">
            <string>Check now</string>
           </property>
          </widget>
         </item>
-        <item row="8" column="1">
+        <item row="9" column="1">
          <widget class="QCheckBox" name="forceDecimalDot">
           <property name="text">
            <string>Force use of dot decimal separator</string>
@@ -1196,11 +1131,6 @@
         </item>
         <item row="1" column="0">
          <widget class="QLabel" name="label_5">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Global font</string>
           </property>
@@ -1209,20 +1139,15 @@
           </property>
          </widget>
         </item>
-        <item row="14" column="0" colspan="2">
+        <item row="15" column="0" colspan="2">
          <widget class="Line" name="line_3">
           <property name="orientation">
            <enum>Qt::Orientation::Horizontal</enum>
           </property>
          </widget>
         </item>
-        <item row="2" column="0">
+        <item row="3" column="0">
          <widget class="QLabel" name="label">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Image name length</string>
           </property>
@@ -1231,13 +1156,8 @@
           </property>
          </widget>
         </item>
-        <item row="4" column="0">
+        <item row="5" column="0">
          <widget class="QLabel" name="label_2">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Zoom increment</string>
           </property>
@@ -1248,11 +1168,6 @@
         </item>
         <item row="0" column="0">
          <widget class="QLabel" name="label_3">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Icons</string>
           </property>
@@ -1277,42 +1192,26 @@
             <number>0</number>
            </property>
            <item>
-            <widget class="QComboBox" name="comboIconSize">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
+            <widget class="QSpinBox" name="iconSizePx">
+             <property name="toolTip">
+              <string>Size of the icons of the toolbars, in pixels</string>
              </property>
-             <property name="currentIndex">
-              <number>1</number>
+             <property name="suffix">
+              <string> px</string>
              </property>
-             <property name="neutrinoSave" stdset="0">
-              <bool>true</bool>
+             <property name="minimum">
+              <number>8</number>
              </property>
-             <item>
-              <property name="text">
-               <string>Small</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Normal</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Large</string>
-              </property>
-             </item>
+             <property name="maximum">
+              <number>64</number>
+             </property>
+             <property name="value">
+              <number>20</number>
+             </property>
             </widget>
            </item>
            <item>
             <widget class="QComboBox" name="iconTheme">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Icon colors: Automatic follows the dark/light mode of the system (applied at the next start)</string>
              </property>
@@ -1339,7 +1238,7 @@
           </layout>
          </widget>
         </item>
-        <item row="3" column="1">
+        <item row="4" column="1">
          <widget class="QSpinBox" name="MaxRecentFiles">
           <property name="maximum">
            <number>990</number>
@@ -1352,7 +1251,7 @@
           </property>
          </widget>
         </item>
-        <item row="5" column="0">
+        <item row="6" column="0">
          <widget class="QWidget" name="widget_21" native="true">
           <layout class="QHBoxLayout" name="horizontalLayout_2">
            <property name="leftMargin">
@@ -1370,7 +1269,7 @@
           </layout>
          </widget>
         </item>
-        <item row="2" column="1">
+        <item row="3" column="1">
          <widget class="QSpinBox" name="physNameLength">
           <property name="minimum">
            <number>5</number>
@@ -1383,7 +1282,7 @@
           </property>
          </widget>
         </item>
-        <item row="16" column="1">
+        <item row="17" column="1">
          <spacer name="verticalSpacer_2">
           <property name="orientation">
            <enum>Qt::Orientation::Vertical</enum>
@@ -1396,7 +1295,7 @@
           </property>
          </spacer>
         </item>
-        <item row="7" column="1">
+        <item row="8" column="1">
          <widget class="QCheckBox" name="dont_save_phys_dyn">
           <property name="text">
            <string>Do not save dynamical images</string>
@@ -1404,6 +1303,60 @@
           <property name="neutrinoSave" stdset="0">
            <bool>true</bool>
           </property>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="label_panFont">
+          <property name="text">
+           <string>Panels font</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QWidget" name="widgetPanFont" native="true">
+          <layout class="QGridLayout" name="gridLayoutPanFont">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item row="0" column="1">
+            <widget class="QFontComboBox" name="panFontFace">
+             <property name="toolTip">
+              <string>Font of the panels (the tool windows), applied to those open and to those opened later</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QSpinBox" name="panFontSize">
+             <property name="toolTip">
+              <string>Size of the font of the panels</string>
+             </property>
+             <property name="suffix">
+              <string> pt</string>
+             </property>
+             <property name="minimum">
+              <number>6</number>
+             </property>
+             <property name="maximum">
+              <number>30</number>
+             </property>
+             <property name="value">
+              <number>10</number>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </widget>
         </item>
        </layout>
@@ -1446,11 +1399,6 @@
             </property>
             <item row="0" column="1">
              <widget class="QSpinBox" name="threads">
-              <property name="font">
-               <font>
-                <pointsize>10</pointsize>
-               </font>
-              </property>
               <property name="minimum">
                <number>1</number>
               </property>
@@ -1461,11 +1409,6 @@
             </item>
             <item row="0" column="0">
              <widget class="QLabel" name="labelThreads">
-              <property name="font">
-               <font>
-                <pointsize>10</pointsize>
-               </font>
-              </property>
               <property name="text">
                <string>Threads</string>
               </property>
@@ -1510,11 +1453,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">

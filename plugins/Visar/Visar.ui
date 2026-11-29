@@ -43,11 +43,6 @@
     </property>
     <item row="1" column="0">
      <widget class="QComboBox" name="comboShot">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
      </widget>
     </item>
     <item row="0" column="0">
@@ -57,11 +52,6 @@
         <width>0</width>
         <height>0</height>
        </size>
-      </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
       </property>
       <property name="tabPosition">
        <enum>QTabWidget::TabPosition::West</enum>
@@ -165,11 +155,6 @@
         </property>
         <item row="2" column="0" colspan="2">
          <widget class="QGroupBox" name="groupBox_2">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Time zero and delta t</string>
           </property>
@@ -188,11 +173,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QSpinBox" name="sopOrigin">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Temporal zero pixel</string>
              </property>
@@ -212,11 +192,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QDoubleSpinBox" name="sopTimeOffset">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Shot delay</string>
              </property>
@@ -248,11 +223,6 @@
         </item>
         <item row="1" column="2">
          <widget class="QGroupBox" name="groupBox_7">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Refl.</string>
           </property>
@@ -271,11 +241,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QComboBox" name="whichRefl">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Reflectivity correction</string>
              </property>
@@ -296,11 +261,6 @@
         </item>
         <item row="2" column="2" colspan="3">
          <widget class="QGroupBox" name="groupBox_4">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Sweep time Polynome and direction</string>
           </property>
@@ -319,11 +279,6 @@
            </property>
            <item>
             <widget class="QLineEdit" name="sopScale">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Sweep time: &lt;/p&gt;&lt;p&gt;Hamamatsu polynomial expansion A1 A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt; A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt; ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n &lt;/span&gt; meaning T(X)=A&lt;span style=&quot; vertical-align:sub;&quot;&gt;1&lt;/span&gt;X +A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;2&lt;/span&gt;/2+A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;3&lt;/span&gt;/3 ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;n&lt;/span&gt;/n&lt;/p&gt;&lt;p&gt;Normal polynomial expansion A1 A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt; A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt; ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n &lt;/span&gt; meaning T(X)=A&lt;span style=&quot; vertical-align:sub;&quot;&gt;1&lt;/span&gt;X +A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;2&lt;/span&gt;+A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;3&lt;/span&gt; ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;n&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
@@ -351,11 +306,6 @@
            </item>
            <item>
             <widget class="QComboBox" name="sopDirection">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Time direction</string>
              </property>
@@ -376,11 +326,6 @@
            </item>
            <item>
             <widget class="QToolButton" name="sopToImage">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>The sweep, the time zero and the offset of the SOP as the time axis of its reference and shot images: the rulers, the mouse and the lineouts show the time</string>
              </property>
@@ -394,11 +339,6 @@
         </item>
         <item row="1" column="0" colspan="2">
          <widget class="QGroupBox" name="groupBox_8">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>SOP calibration T0 A</string>
           </property>
@@ -417,11 +357,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QDoubleSpinBox" name="sopCalibT0">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Color temperature of the SOP filters</string>
              </property>
@@ -438,11 +373,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QDoubleSpinBox" name="sopCalibA">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Photon calibration parameter</string>
              </property>
@@ -465,11 +395,6 @@
         </item>
         <item row="1" column="4">
          <widget class="QGroupBox" name="groupBox_10">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Center &amp;&amp; magnification</string>
           </property>
@@ -488,11 +413,6 @@
            </property>
            <item>
             <widget class="QSpinBox" name="physOriginSpace">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>TCC central pixel</string>
              </property>
@@ -512,11 +432,6 @@
            </item>
            <item>
             <widget class="QDoubleSpinBox" name="magnification">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Image magnification</string>
              </property>
@@ -542,11 +457,6 @@
         </item>
         <item row="3" column="0" colspan="5">
          <widget class="nSOPPlot" name="sopPlot" native="true">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="mouseTracking">
            <bool>true</bool>
           </property>
@@ -564,11 +474,6 @@
         </item>
         <item row="1" column="3">
          <widget class="QGroupBox" name="groupBox_3">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Offset</string>
           </property>
@@ -587,11 +492,6 @@
            </property>
            <item>
             <widget class="QDoubleSpinBox" name="sopOffset">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Background value</string>
              </property>
@@ -614,11 +514,6 @@
         </item>
         <item row="0" column="0" colspan="5">
          <widget class="QGroupBox" name="groupBox">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Reference and Shot</string>
           </property>
@@ -637,11 +532,6 @@
            </property>
            <item row="0" column="2">
             <widget class="QComboBox" name="sopShot">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>SOP shot image</string>
              </property>
@@ -652,11 +542,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QComboBox" name="sopRef">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>SOP reference image (maybe the same as the shot)</string>
              </property>
@@ -773,11 +658,6 @@
            </item>
            <item row="0" column="0">
             <widget class="QCheckBox" name="enableSOP">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Enable SOP</string>
              </property>
@@ -794,11 +674,6 @@
            </item>
            <item row="0" column="3">
             <widget class="QToolButton" name="sopRegion">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Show/edit the SOP region</string>
              </property>
@@ -908,11 +783,6 @@
            </item>
            <item row="0" column="8">
             <widget class="QLabel" name="label">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Sensitivity:</string>
              </property>
@@ -1037,11 +907,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">

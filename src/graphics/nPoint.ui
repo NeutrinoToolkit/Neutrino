@@ -22,11 +22,6 @@
    <bool>true</bool>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
    <layout class="QGridLayout" name="gridLayout_2" columnstretch="0,1,0,1">
     <property name="leftMargin">
      <number>4</number>
@@ -42,11 +37,6 @@
     </property>
     <item row="0" column="0">
      <widget class="QLabel" name="label_3">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Name</string>
       </property>
@@ -57,11 +47,6 @@
     </item>
     <item row="0" column="2">
      <widget class="QLabel" name="label">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Depth</string>
       </property>
@@ -75,11 +60,6 @@
     </item>
     <item row="1" column="0">
      <widget class="QLabel" name="label_2">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Node size</string>
       </property>
@@ -103,11 +83,6 @@
     </item>
     <item row="1" column="2">
      <widget class="QPushButton" name="colorHolderButton">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Color</string>
       </property>
@@ -115,11 +90,6 @@
     </item>
     <item row="1" column="3">
      <widget class="QLabel" name="colorHolderLabel">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="autoFillBackground">
        <bool>true</bool>
       </property>
@@ -157,11 +127,6 @@
        </item>
        <item row="0" column="2">
         <widget class="QPushButton" name="center">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>center</string>
          </property>

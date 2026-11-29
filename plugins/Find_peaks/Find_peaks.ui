@@ -46,11 +46,6 @@
     </property>
     <item>
      <widget class="QFrame" name="frame">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="frameShape">
        <enum>QFrame::Shape::NoFrame</enum>
       </property>
@@ -189,11 +184,6 @@
        </item>
        <item row="3" column="1">
         <widget class="QDoubleSpinBox" name="prominence">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Minimum prominence of a peak (height above its surrounding valleys), in % of the profile range</string>
          </property>
@@ -216,11 +206,6 @@
        </item>
        <item row="3" column="2">
         <widget class="QDoubleSpinBox" name="param">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Smoothing before the peak search: sigma of the gaussian blur [px] (0: none). The plot shows the smoothed profile (dotted). A large blur shifts the peaks toward their higher neighbours</string>
          </property>
@@ -243,11 +228,6 @@
     </item>
     <item>
      <widget class="QTabWidget" name="tabWidget">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="currentIndex">
        <number>0</number>
       </property>
@@ -292,11 +272,6 @@
         </property>
         <item row="0" column="0">
          <widget class="QTableWidget" name="points">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="alternatingRowColors">
            <bool>true</bool>
           </property>
@@ -329,11 +304,6 @@
      <layout class="QHBoxLayout" name="fitLayout">
       <item>
             <widget class="QSpinBox" name="order">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Order of the polynomial fit of the peaks (coefficients on the right, from the order 0)</string>
              </property>
@@ -347,11 +317,6 @@
       </item>
       <item>
          <widget class="QLineEdit" name="coeff">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="readOnly">
            <bool>true</bool>
           </property>
@@ -384,11 +349,6 @@
     </item>
     <item>
      <widget class="QLineEdit" name="fourier">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="toolTip">
        <string>Period and origin from the dominant frequency of the profile (independent of the peak list)</string>
       </property>
@@ -421,11 +381,6 @@
    <addaction name="actionTxt"/>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <action name="actionClipboard">
    <property name="icon">

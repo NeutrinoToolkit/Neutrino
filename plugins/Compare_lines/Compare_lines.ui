@@ -61,11 +61,6 @@
        </property>
        <item>
         <widget class="QComboBox" name="image">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -107,11 +102,6 @@
        </item>
        <item>
         <widget class="QCheckBox" name="current">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Show current image lineout</string>
          </property>
@@ -154,11 +144,6 @@
    <addaction name="actionLine"/>
   </widget>
   <widget class="QStatusBar" name="statusBar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <action name="actionSaveClipboard">
    <property name="icon">

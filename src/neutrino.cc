@@ -1910,7 +1910,8 @@ void neutrino::saveDefaults() {
 //    qDebug() << my_set.fileName();
     my_set.beginGroup("nPreferences");
     my_set.setValue("geometry", pos());
-    my_set.setValue("comboIconSizeDefault", toolBar->iconSize().width()/10-1);
+    // my_set.setValue("comboIconSizeDefault", toolBar->iconSize().width()/10-1);
+    my_set.setValue("iconSizePx", toolBar->iconSize().width());
 
     my_set.beginGroup("Properties");
     foreach(QByteArray ba, dynamicPropertyNames()) {
@@ -1928,9 +1929,14 @@ void neutrino::loadDefaults(){
     move(my_set.value("geometry",pos()).toPoint());
     qDebug() << "Reading defaults from" <<   my_set.fileName();
     qDebug() << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>" << toolBar->iconSize();
-    int comboIconSizeDefault=my_set.value("comboIconSizeDefault", toolBar->iconSize().width()/10-1).toInt();
-
-    QSize mysize=QSize(10*(comboIconSizeDefault+1),10*(comboIconSizeDefault+1));
+    // int comboIconSizeDefault=my_set.value("comboIconSizeDefault", toolBar->iconSize().width()/10-1).toInt();
+    // QSize mysize=QSize(10*(comboIconSizeDefault+1),10*(comboIconSizeDefault+1));
+    // the size of the icons in pixels; the old setting was the index of a combo Small/Normal/Large (10*(index+1) px)
+    int iconPx=toolBar->iconSize().width();
+    if (my_set.contains("iconSizePx")) iconPx=my_set.value("iconSizePx").toInt();
+    else if (my_set.contains("comboIconSizeDefault")) iconPx=10*(my_set.value("comboIconSizeDefault").toInt()+1);
+    iconPx=std::clamp(iconPx,8,64);
+    QSize mysize=QSize(iconPx,iconPx);
     foreach (QToolBar *obj, findChildren<QToolBar *>()) {
         if (obj->iconSize()!=mysize) {
             obj->hide();

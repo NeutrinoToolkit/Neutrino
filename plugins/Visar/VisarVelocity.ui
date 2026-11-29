@@ -10,11 +10,6 @@
     <height>83</height>
    </rect>
   </property>
-  <property name="font">
-   <font>
-    <pointsize>10</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -49,11 +44,6 @@
    </item>
    <item>
     <widget class="QGroupBox" name="groupBox">
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
      <property name="title">
       <string>Delay &amp;&amp; t0</string>
      </property>
@@ -72,11 +62,6 @@
       </property>
       <item>
        <widget class="QDoubleSpinBox" name="offsetTime">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>Shot delay</string>
         </property>
@@ -105,11 +90,6 @@
       </item>
       <item>
        <widget class="QDoubleSpinBox" name="physOrigin">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>Temporal zero pixel</string>
         </property>
@@ -132,11 +112,6 @@
    </item>
    <item>
     <widget class="QGroupBox" name="offset">
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
      <property name="title">
       <string>Fringe offset</string>
      </property>
@@ -158,11 +133,6 @@
       </property>
       <item row="0" column="0">
        <widget class="QDoubleSpinBox" name="offsetShift">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>Phase offset (in fraction of fringe)</string>
         </property>
@@ -185,11 +155,6 @@
    </item>
    <item>
     <widget class="QGroupBox" name="groupBox_2">
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
      <property name="toolTip">
       <string>Tweak the reflectivity: R= ratio*Ishot/Iref+offset</string>
      </property>
@@ -214,11 +179,6 @@
       </property>
       <item row="0" column="0">
        <widget class="QDoubleSpinBox" name="reflOffset">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>Offset of the reflectivity</string>
         </property>
@@ -244,11 +204,6 @@
       </item>
       <item row="0" column="1">
        <widget class="QDoubleSpinBox" name="reflRef">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>Multiplication correction for the intensity ratio</string>
         </property>
@@ -277,11 +232,6 @@
    </item>
    <item>
     <widget class="QGroupBox" name="groupBox_3">
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
      <property name="title">
       <string>Jumps: t i [n0]; </string>
      </property>
@@ -300,11 +250,6 @@
       </property>
       <item row="0" column="0">
        <widget class="QLineEdit" name="jumpst">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string notr="true">Semicolon separated pairs of time/number[/refractive index] e.g. [3.1 1 1.5; 4.2 2; 5.3 -1]</string>
         </property>
@@ -318,11 +263,6 @@
       </item>
       <item row="0" column="1">
        <widget class="QSpinBox" name="jump">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>show jumps</string>
         </property>
@@ -342,11 +282,6 @@
    </item>
    <item>
     <widget class="QCheckBox" name="plotR">
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
      <property name="toolTip">
       <string>Hide/Show reflectivity</string>
      </property>
@@ -363,11 +298,6 @@
    </item>
    <item>
     <widget class="QCheckBox" name="plotQ">
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
      <property name="toolTip">
       <string>Hide/Show quality</string>
      </property>

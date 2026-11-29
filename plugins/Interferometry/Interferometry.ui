@@ -107,11 +107,6 @@
           </property>
           <item>
            <widget class="QLabel" name="label_2">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Thick</string>
             </property>
@@ -150,11 +145,6 @@
           </item>
           <item>
            <widget class="QLabel" name="label">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Correlation</string>
             </property>
@@ -193,11 +183,6 @@
           </item>
           <item>
            <widget class="QCheckBox" name="padding">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>Use the image around the region (2 analysis windows on each side, inside the image) for the computation: less error at the borders of the region</string>
             </property>
@@ -325,12 +310,6 @@
        </property>
        <item>
         <widget class="QCheckBox" name="unwrapAngles">
-         <property name="font">
-          <font>
-           <family>.AppleSystemUIFont</family>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>angle</string>
          </property>
@@ -408,11 +387,6 @@
        </item>
        <item>
         <widget class="QToolButton" name="doUnwrapB">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>...</string>
          </property>
@@ -558,11 +532,6 @@
        </item>
        <item>
         <widget class="QToolButton" name="doSubtractB">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>...</string>
          </property>
@@ -677,11 +646,6 @@
        </item>
        <item>
         <widget class="QToolButton" name="doMaskCutoffB">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>...</string>
          </property>
@@ -762,11 +726,6 @@
        </item>
        <item>
         <widget class="QToolButton" name="doInterpolate">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Interpolation over shapes</string>
          </property>
@@ -802,11 +761,6 @@
        </property>
        <item>
         <widget class="QCheckBox" name="display99">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Cutoff image to show 99% of pixels</string>
          </property>
@@ -820,11 +774,6 @@
        </item>
        <item>
         <widget class="QLineEdit" name="cutoffMin">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Minimum cutoff</string>
          </property>
@@ -835,11 +784,6 @@
        </item>
        <item>
         <widget class="QLabel" name="label_4">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>:</string>
          </property>
@@ -847,11 +791,6 @@
        </item>
        <item>
         <widget class="QLineEdit" name="cutoffMax">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Maximum cutoff</string>
          </property>
@@ -903,11 +842,6 @@
        </item>
        <item>
         <widget class="QToolButton" name="doCutoffB">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="toolTip">
           <string>Interpolation over shapes</string>
          </property>
@@ -926,11 +860,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">

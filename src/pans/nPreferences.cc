@@ -94,13 +94,17 @@ nPreferences::nPreferences(neutrino *nparent) : nGenericPan(nparent) {
 
     show(true);
 
-    comboIconSize->setCurrentIndex(nparent->toolBar->iconSize().width()/10-1);
+    // comboIconSize->setCurrentIndex(nparent->toolBar->iconSize().width()/10-1);
+    iconSizePx->setValue(nparent->toolBar->iconSize().width());
 
 	changeFont();
+	changePanFont();
 
-    connect(comboIconSize, &QComboBox::currentIndexChanged, this, &nPreferences::changeIconSize);
+    // connect(comboIconSize, &QComboBox::currentIndexChanged, this, &nPreferences::changeIconSize);
     connect(fontFace, &QFontComboBox::activated, this, &nPreferences::changeFont);
     connect(fontSize, &QSpinBox::valueChanged, this, &nPreferences::changeFont);
+    connect(panFontFace, &QFontComboBox::activated, this, &nPreferences::changePanFont);
+    connect(panFontSize, &QSpinBox::valueChanged, this, &nPreferences::changePanFont);
     connect(showDimPixel, &QCheckBox::released, this, &nPreferences::changeDecorations);
     connect(showXYaxes, &QCheckBox::released, this, &nPreferences::changeDecorations);
     connect(showColorbar, &QCheckBox::released, this, &nPreferences::changeDecorations);
@@ -245,8 +249,35 @@ void nPreferences::changeFont() {
     nparent->my_view->setSize();
 }
 
+// the font of the panels: on all the open ones, and saved for those opened later (nGenericPan::show). The .ui of the
+// panels set it only on their top-level widget (the rest inherits it): a font set on a single widget would not follow
+void nPreferences::changePanFont() {
+    if (sender()) {
+        QFont font=panFontFace->currentFont();
+        font.setPointSize(panFontSize->value());
+        QSettings settings("neutrino","");
+        settings.beginGroup("nPreferences");
+        settings.setValue("panFont",font.toString());
+        settings.endGroup();
+        foreach (nGenericPan* pan, nparent->getPanList()) pan->setFont(font);
+    } else {
+        // this panel already has it (or the one of its .ui)
+        const QSignalBlocker b1(panFontFace), b2(panFontSize);
+        panFontFace->setCurrentFont(font());
+        panFontSize->setValue(font().pointSize());
+    }
+}
+
+// the size of the icons of the toolbars in pixels (was a combo Small/Normal/Large: 10*(index+1))
 void nPreferences::changeIconSize(int val) {
-	QSize mysize=QSize(10*(val+1),10*(val+1));
+	// QSize mysize=QSize(10*(val+1),10*(val+1));
+	QSize mysize=QSize(val,val);
+	{ // read by neutrino::loadDefaults (the new windows)
+		QSettings settings("neutrino","");
+		settings.beginGroup("nPreferences");
+		settings.setValue("iconSizePx",val);
+		settings.endGroup();
+	}
 	
 	foreach (QToolBar *obj, nparent->findChildren<QToolBar *>()) {
 		if (obj->iconSize()!=mysize) {
@@ -268,12 +299,12 @@ void nPreferences::changeIconSize(int val) {
 }
 
 void nPreferences::hideEvent(QHideEvent*e){
-    disconnect(comboIconSize, &QComboBox::currentIndexChanged, this, &nPreferences::changeIconSize);
+    disconnect(iconSizePx, &QSpinBox::valueChanged, this, &nPreferences::changeIconSize);
 	nGenericPan::hideEvent(e);
 }
 
 void nPreferences::showEvent(QShowEvent*e){
-    connect(comboIconSize, &QComboBox::currentIndexChanged, this, &nPreferences::changeIconSize);
+    connect(iconSizePx, &QSpinBox::valueChanged, this, &nPreferences::changeIconSize, Qt::UniqueConnection);
 	nGenericPan::showEvent(e);
 }
 

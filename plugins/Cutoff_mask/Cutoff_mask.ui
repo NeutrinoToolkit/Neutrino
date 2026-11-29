@@ -64,11 +64,6 @@
        </property>
        <item row="1" column="1" colspan="3">
         <widget class="QSlider" name="slider">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="maximum">
           <number>1000</number>
          </property>
@@ -79,20 +74,10 @@
        </item>
        <item row="2" column="1">
         <widget class="QLineEdit" name="cutValue">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
         </widget>
        </item>
        <item row="2" column="3">
         <widget class="QPushButton" name="doIt">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Cutoff</string>
          </property>
@@ -100,11 +85,6 @@
        </item>
        <item row="3" column="1" colspan="3">
         <widget class="QComboBox" name="replaceVal">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoSave" stdset="0">
           <bool>true</bool>
          </property>
@@ -137,11 +117,6 @@
        </item>
        <item row="2" column="2">
         <widget class="QCheckBox" name="opposite">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>inv.</string>
          </property>
@@ -155,11 +130,6 @@
     </item>
     <item row="0" column="0">
      <widget class="QWidget" name="widget" native="true">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <layout class="QGridLayout" name="gridLayout" columnstretch="0,1,1">
        <property name="leftMargin">
         <number>0</number>
@@ -175,11 +145,6 @@
        </property>
        <item row="1" column="0">
         <widget class="QLabel" name="label_2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Mask</string>
          </property>
@@ -190,11 +155,6 @@
        </item>
        <item row="0" column="0">
         <widget class="QLabel" name="label">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Source</string>
          </property>
@@ -205,11 +165,6 @@
        </item>
        <item row="1" column="1" colspan="2">
         <widget class="QComboBox" name="image2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -224,11 +179,6 @@
        </item>
        <item row="2" column="2">
         <widget class="QLabel" name="maxi">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Maximum</string>
          </property>
@@ -239,11 +189,6 @@
        </item>
        <item row="2" column="1">
         <widget class="QLabel" name="mini">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Minimum</string>
          </property>

@@ -37,11 +37,6 @@
     </property>
     <item row="0" column="0">
      <widget class="QTabWidget" name="tabWidget">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="tabPosition">
        <enum>QTabWidget::North</enum>
       </property>
@@ -72,11 +67,6 @@
          <layout class="QGridLayout" name="gridLayout_6" columnstretch="0,0,0,0">
           <item row="2" column="2">
            <widget class="QPushButton" name="colorButton">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Color</string>
             </property>
@@ -84,11 +74,6 @@
           </item>
           <item row="3" column="3">
            <widget class="QLabel" name="colorHolderLabel">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="autoFillBackground">
              <bool>true</bool>
             </property>
@@ -102,11 +87,6 @@
           </item>
           <item row="3" column="2">
            <widget class="QPushButton" name="colorHolderButton">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Color</string>
             </property>
@@ -114,11 +94,6 @@
           </item>
           <item row="0" column="0">
            <widget class="QLabel" name="label_3">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Name</string>
             </property>
@@ -126,11 +101,6 @@
           </item>
           <item row="1" column="2">
            <widget class="QLabel" name="label_7">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Graph samples</string>
             </property>
@@ -138,11 +108,6 @@
           </item>
           <item row="1" column="0">
            <widget class="QLabel" name="label">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Depth</string>
             </property>
@@ -153,20 +118,10 @@
           </item>
           <item row="0" column="1" colspan="3">
            <widget class="QLineEdit" name="name">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
            </widget>
           </item>
           <item row="3" column="1">
            <widget class="QDoubleSpinBox" name="spinSizeHolder">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="suffix">
              <string> [px]</string>
             </property>
@@ -183,11 +138,6 @@
           </item>
           <item row="3" column="0">
            <widget class="QLabel" name="label_2">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Node size</string>
             </property>
@@ -195,20 +145,10 @@
           </item>
           <item row="1" column="1">
            <widget class="QDoubleSpinBox" name="spinDepth">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
            </widget>
           </item>
           <item row="1" column="3">
            <widget class="QSpinBox" name="cutPoints">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="minimum">
              <number>1</number>
             </property>
@@ -222,11 +162,6 @@
           </item>
           <item row="2" column="1">
            <widget class="QDoubleSpinBox" name="spinWidth">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="suffix">
              <string> [px]</string>
             </property>
@@ -240,11 +175,6 @@
           </item>
           <item row="2" column="0">
            <widget class="QLabel" name="label_4">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Width</string>
             </property>
@@ -255,11 +185,6 @@
           </item>
           <item row="2" column="3">
            <widget class="QLabel" name="colorLabel">
-            <property name="font">
-             <font>
-              <pointsize>10</pointsize>
-             </font>
-            </property>
             <property name="autoFillBackground">
              <bool>true</bool>
             </property>
@@ -343,11 +268,6 @@
         </item>
         <item row="0" column="2" rowspan="8">
          <widget class="QTableWidget" name="points">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="editTriggers">
            <set>QAbstractItemView::AnyKeyPressed|QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed|QAbstractItemView::SelectedClicked</set>
           </property>
@@ -565,11 +485,6 @@
    <addaction name="actionExtract"/>
   </widget>
   <widget class="QStatusBar" name="statusBar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <action name="actionClosedLine">
    <property name="icon">

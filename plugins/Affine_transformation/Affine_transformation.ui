@@ -43,11 +43,6 @@
     </property>
     <item row="1" column="0" colspan="2">
      <widget class="QTabWidget" name="tabWidget">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="currentIndex">
        <number>0</number>
       </property>
@@ -180,11 +175,6 @@
     </item>
     <item row="4" column="1">
      <widget class="QPushButton" name="second">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>second to first</string>
       </property>
@@ -192,11 +182,6 @@
     </item>
     <item row="4" column="0">
      <widget class="QPushButton" name="first">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>first to second</string>
       </property>
@@ -222,11 +207,6 @@
        </property>
        <item row="0" column="0">
         <widget class="QComboBox" name="image1">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -234,11 +214,6 @@
        </item>
        <item row="1" column="0">
         <widget class="QComboBox" name="image2">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoImage" stdset="0">
           <bool>true</bool>
          </property>
@@ -286,11 +261,6 @@
        </property>
        <item row="0" column="0">
         <widget class="QComboBox" name="defaultValue">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="neutrinoSave" stdset="0">
           <bool>true</bool>
          </property>
@@ -323,11 +293,6 @@
        </item>
        <item row="0" column="1">
         <widget class="QCheckBox" name="erasePrevious">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>erase previous</string>
          </property>
@@ -338,11 +303,6 @@
        </item>
        <item row="0" column="2">
         <widget class="QCheckBox" name="crop">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>crop</string>
          </property>

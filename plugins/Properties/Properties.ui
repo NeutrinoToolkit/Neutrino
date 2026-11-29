@@ -43,11 +43,6 @@
     </property>
     <item row="1" column="0">
      <widget class="QPushButton" name="changePhysProperty">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>Change property</string>
       </property>
@@ -55,11 +50,6 @@
     </item>
     <item row="1" column="1">
      <widget class="QCheckBox" name="applyToAll">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="text">
        <string>apply to all images</string>
       </property>
@@ -71,11 +61,6 @@
        <enum>Qt::Vertical</enum>
       </property>
       <widget class="QListWidget" name="propertyList">
-       <property name="font">
-        <font>
-         <pointsize>10</pointsize>
-        </font>
-       </property>
        <property name="alternatingRowColors">
         <bool>true</bool>
        </property>
@@ -84,11 +69,6 @@
        </property>
       </widget>
       <widget class="QPlainTextEdit" name="propertyValue">
-       <property name="font">
-        <font>
-         <pointsize>10</pointsize>
-        </font>
-       </property>
       </widget>
      </widget>
     </item>

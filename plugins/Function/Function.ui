@@ -43,11 +43,6 @@
     </property>
     <item>
      <widget class="QSpinBox" name="sb_width">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="prefix">
        <string>w: </string>
       </property>
@@ -64,11 +59,6 @@
     </item>
     <item>
      <widget class="QSpinBox" name="sb_height">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="prefix">
        <string>h: </string>
       </property>
@@ -85,11 +75,6 @@
     </item>
     <item>
      <widget class="QPlainTextEdit" name="function">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="toolTip">
        <string>: phys(x,y) the shown image, physN(x,y) or n_phys(N,x,y) the image N (see the help)</string>
       </property>
@@ -118,11 +103,6 @@
        </property>
        <item>
         <widget class="QPushButton" name="doIt">
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
          <property name="text">
           <string>Create</string>
          </property>
@@ -132,11 +112,6 @@
         <widget class="QCheckBox" name="erasePrevious">
          <property name="enabled">
           <bool>false</bool>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
          </property>
          <property name="text">
           <string>Erase previous</string>
@@ -170,11 +145,6 @@
    <addaction name="actionCopy_Size"/>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <action name="actionCopy_Size">
    <property name="icon">

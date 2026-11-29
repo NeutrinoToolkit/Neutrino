@@ -43,11 +43,6 @@
     </property>
     <item row="1" column="0">
      <widget class="QTabWidget" name="colorbarTabs">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="tabPosition">
        <enum>QTabWidget::TabPosition::North</enum>
       </property>
@@ -82,11 +77,6 @@
             <height>140</height>
            </size>
           </property>
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="cursor">
            <cursorShape>SplitHCursor</cursorShape>
           </property>
@@ -115,11 +105,6 @@
            </property>
            <item row="0" column="2">
             <widget class="QPushButton" name="setToMin">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Min</string>
              </property>
@@ -127,11 +112,6 @@
            </item>
            <item row="1" column="1">
             <widget class="QLineEdit" name="lineMax">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>1.0</string>
              </property>
@@ -142,11 +122,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLineEdit" name="lineMin">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>0.0</string>
              </property>
@@ -179,11 +154,6 @@
            </item>
            <item row="1" column="2">
             <widget class="QPushButton" name="setToMax">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Max</string>
              </property>
@@ -191,11 +161,6 @@
            </item>
            <item row="1" column="0">
             <widget class="QSlider" name="sliderMax">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="maximum">
               <number>100</number>
              </property>
@@ -215,11 +180,6 @@
            </item>
            <item row="0" column="0">
             <widget class="QSlider" name="sliderMin">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="maximum">
               <number>100</number>
              </property>
@@ -236,11 +196,6 @@
            </item>
            <item row="0" column="6">
             <widget class="QDoubleSpinBox" name="percent">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Percent of pixels to show in the colorbar</string>
              </property>
@@ -276,11 +231,6 @@
         </property>
         <item row="2" column="1">
          <widget class="QPushButton" name="removePaletteFile">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Hide File</string>
           </property>
@@ -288,11 +238,6 @@
         </item>
         <item row="2" column="0">
          <widget class="QPushButton" name="addPaletteFile">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Add plaette from file</string>
           </property>
@@ -300,11 +245,6 @@
         </item>
         <item row="2" column="2">
          <widget class="QPushButton" name="resetPalettes">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Reset</string>
           </property>
@@ -312,11 +252,6 @@
         </item>
         <item row="1" column="0" colspan="3">
          <widget class="QListWidget" name="fileList">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="alternatingRowColors">
            <bool>true</bool>
           </property>
@@ -331,21 +266,11 @@
     </item>
     <item row="0" column="0">
      <widget class="QComboBox" name="palettes">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
      </widget>
     </item>
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">

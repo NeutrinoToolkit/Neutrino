@@ -10,11 +10,6 @@
     <height>34</height>
    </rect>
   </property>
-  <property name="font">
-   <font>
-    <pointsize>10</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -162,11 +157,6 @@
       </item>
       <item>
        <widget class="QToolButton" name="crop">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>Show cropped image</string>
         </property>

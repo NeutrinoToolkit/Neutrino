@@ -46,6 +46,7 @@ public slots:
 
     // void updatePlugindirs(QListWidgetItem*);
     void changeFont();
+    void changePanFont();
     void hideEvent (QHideEvent*) override;
     void showEvent(QShowEvent*) override;
 

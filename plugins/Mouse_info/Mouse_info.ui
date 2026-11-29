@@ -37,11 +37,6 @@
     </property>
     <item row="0" column="0">
      <widget class="QTabWidget" name="tabWidget">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="currentIndex">
        <number>0</number>
       </property>
@@ -67,11 +62,6 @@
         </property>
         <item row="0" column="0">
          <widget class="QGroupBox" name="groupBox_2">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Mouse [px]</string>
           </property>
@@ -93,11 +83,6 @@
              <property name="enabled">
               <bool>true</bool>
              </property>
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="readOnly">
               <bool>true</bool>
              </property>
@@ -105,11 +90,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLineEdit" name="iy">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="readOnly">
               <bool>true</bool>
              </property>
@@ -120,11 +100,6 @@
         </item>
         <item row="0" column="1">
          <widget class="QGroupBox" name="groupBox">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Origin [px]</string>
           </property>
@@ -143,11 +118,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QLineEdit" name="rx">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="readOnly">
               <bool>false</bool>
              </property>
@@ -155,11 +125,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLineEdit" name="ry">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="readOnly">
               <bool>false</bool>
              </property>
@@ -170,11 +135,6 @@
         </item>
         <item row="1" column="0">
          <widget class="QGroupBox" name="groupBox_3">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Real position</string>
           </property>
@@ -193,11 +153,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QLineEdit" name="px">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="readOnly">
               <bool>true</bool>
              </property>
@@ -205,11 +160,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLineEdit" name="py">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="readOnly">
               <bool>true</bool>
              </property>
@@ -255,11 +205,6 @@
         </item>
         <item row="2" column="0">
          <widget class="QGroupBox" name="groupBox_6">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Distance px and real</string>
           </property>
@@ -278,11 +223,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QLineEdit" name="dist_px">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string comment="Distance in pixel" extracomment="Distance in pixel"/>
              </property>
@@ -293,11 +233,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLineEdit" name="dist_real">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string extracomment="Distance in real world coordinates"/>
              </property>
@@ -338,11 +273,6 @@
         </item>
         <item row="3" column="0">
          <widget class="QGroupBox" name="groupBox_5">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Angle to x and to y</string>
           </property>
@@ -361,11 +291,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QLineEdit" name="atan_dx_dy">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string extracomment="Angle with horizontal"/>
              </property>
@@ -376,11 +301,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLineEdit" name="atan_dy_dx">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string extracomment="Angle with vertical"/>
              </property>
@@ -394,11 +314,6 @@
         </item>
         <item row="3" column="1">
          <widget class="QGroupBox" name="groupBox_4">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="title">
            <string>Increment: dx/dy and dy/dx</string>
           </property>
@@ -417,11 +332,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QLineEdit" name="dx_dy">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string extracomment="dx/dy"/>
              </property>
@@ -432,11 +342,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLineEdit" name="dy_dx">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string extracomment="dy/dx"/>
              </property>
@@ -469,11 +374,6 @@
         </property>
         <item row="0" column="0">
          <widget class="QCheckBox" name="getpoints">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Enable logging</string>
           </property>
@@ -532,11 +432,6 @@
         </item>
         <item row="1" column="0" colspan="4">
          <widget class="QTableWidget" name="points">
-          <property name="font">
-           <font>
-            <pointsize>10</pointsize>
-           </font>
-          </property>
           <property name="locale">
            <locale language="English" country="UnitedStates"/>
           </property>
@@ -589,11 +484,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
  </widget>
  <tabstops>

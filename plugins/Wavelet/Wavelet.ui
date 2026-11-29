@@ -49,11 +49,6 @@
         <height>0</height>
        </size>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="currentIndex">
        <number>0</number>
       </property>
@@ -141,11 +136,6 @@
            </item>
            <item row="0" column="0">
             <widget class="QLabel" name="label">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Min</string>
              </property>
@@ -200,11 +190,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QLabel" name="label_2">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Max</string>
              </property>
@@ -265,11 +250,6 @@
               </property>
               <item row="0" column="2">
                <widget class="QLabel" name="angleCarrierLabel">
-                <property name="font">
-                 <font>
-                  <pointsize>10</pointsize>
-                 </font>
-                </property>
                 <property name="text">
                  <string/>
                 </property>
@@ -277,11 +257,6 @@
               </item>
               <item row="0" column="0">
                <widget class="QCheckBox" name="relative">
-                <property name="font">
-                 <font>
-                  <pointsize>10</pointsize>
-                 </font>
-                </property>
                 <property name="text">
                  <string>Rel. to carrier</string>
                 </property>
@@ -295,11 +270,6 @@
               </item>
               <item row="0" column="1">
                <widget class="QLabel" name="widthCarrierLabel">
-                <property name="font">
-                 <font>
-                  <pointsize>10</pointsize>
-                 </font>
-                </property>
                 <property name="text">
                  <string/>
                 </property>
@@ -313,11 +283,6 @@
            </item>
            <item row="0" column="2">
             <widget class="QLabel" name="label_3">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>number</string>
              </property>
@@ -378,11 +343,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QCheckBox" name="showSource">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>crop region</string>
              </property>
@@ -393,11 +353,6 @@
            </item>
            <item row="0" column="1">
             <widget class="QCheckBox" name="synthetic">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>synthetic</string>
              </property>
@@ -426,11 +381,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QPushButton" name="doWaveletB">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Calculate</string>
              </property>
@@ -440,11 +390,6 @@
             <widget class="QCheckBox" name="erasePrevious">
              <property name="enabled">
               <bool>false</bool>
-             </property>
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
              </property>
              <property name="text">
               <string>Erase previous</string>
@@ -672,11 +617,6 @@
            </item>
            <item row="1" column="0" colspan="3">
             <widget class="QCheckBox" name="unwrapAngles">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="toolTip">
               <string>Fringes rotating by more than 90 degrees: unwrap the angle map of the wavelet and flip the phase where the filter points the opposite way (needs an angle scan)</string>
              </property>
@@ -719,11 +659,6 @@
            </property>
            <item row="1" column="0">
             <widget class="QPushButton" name="doUnwrapB">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Unwrap</string>
              </property>
@@ -733,11 +668,6 @@
             <widget class="QCheckBox" name="erasePreviousUnwrap">
              <property name="enabled">
               <bool>false</bool>
-             </property>
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
              </property>
              <property name="text">
               <string>Erase previous</string>
@@ -752,11 +682,6 @@
            </item>
            <item row="0" column="0">
             <widget class="QCheckBox" name="removeCarrierAfterUnwrap">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>remove carrier</string>
              </property>
@@ -823,11 +748,6 @@
            </item>
            <item row="1" column="0">
             <widget class="QLabel" name="label_4">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Offset</string>
              </property>
@@ -1047,11 +967,6 @@
            </property>
            <item row="0" column="0">
             <widget class="QPushButton" name="doRemoveB">
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
-             </property>
              <property name="text">
               <string>Subtract</string>
              </property>
@@ -1061,11 +976,6 @@
             <widget class="QCheckBox" name="erasePreviuos">
              <property name="enabled">
               <bool>false</bool>
-             </property>
-             <property name="font">
-              <font>
-               <pointsize>10</pointsize>
-              </font>
              </property>
              <property name="text">
               <string>Erase previous</string>
@@ -1101,11 +1011,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">

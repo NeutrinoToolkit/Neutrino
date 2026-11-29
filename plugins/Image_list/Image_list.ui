@@ -49,11 +49,6 @@
       <property name="enabled">
        <bool>true</bool>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="acceptDrops">
        <bool>true</bool>
       </property>
@@ -143,11 +138,6 @@
     </item>
     <item row="1" column="0">
      <widget class="QLineEdit" name="lineEdit">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
       <property name="toolTip">
        <string>File from which image was open</string>
       </property>
@@ -166,11 +156,6 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusBar">
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
   </widget>
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">

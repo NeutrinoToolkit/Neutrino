@@ -443,7 +443,14 @@ void nGenericPan::show(bool onlyOneAllowed) {
     QSettings settings("neutrino","");
     settings.beginGroup("nPreferences");
     QVariant fontString=settings.value("defaultFont");
+    QVariant panFontString=settings.value("panFont");
     settings.endGroup();
+
+    // the font of the panels (nPreferences::changePanFont), instead of the one of the .ui
+    if (panFontString.isValid()) {
+        QFont panFont;
+        if (panFont.fromString(panFontString.toString())) setFont(panFont);
+    }
 
     if (fontString.isValid()) {
         QFont fontTmp;

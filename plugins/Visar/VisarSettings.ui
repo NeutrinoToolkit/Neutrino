@@ -10,11 +10,6 @@
     <height>425</height>
    </rect>
   </property>
-  <property name="font">
-   <font>
-    <pointsize>10</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -63,11 +58,6 @@
          </property>
          <item row="1" column="1">
           <widget class="QGroupBox" name="groupBox_4">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="toolTip">
             <string>Time resolution in pixel</string>
            </property>
@@ -126,11 +116,6 @@
             </item>
             <item row="0" column="1">
              <widget class="QToolButton" name="doWaveButton">
-              <property name="font">
-               <font>
-                <pointsize>10</pointsize>
-               </font>
-              </property>
               <property name="toolTip">
                <string>Do filter on this Visar image</string>
               </property>
@@ -148,11 +133,6 @@
             </item>
             <item row="0" column="0">
              <widget class="QGroupBox" name="groupBox">
-              <property name="font">
-               <font>
-                <pointsize>10</pointsize>
-               </font>
-              </property>
               <property name="title">
                <string>Reference and Shot</string>
               </property>
@@ -171,12 +151,6 @@
                </property>
                <item row="0" column="1">
                 <widget class="QComboBox" name="shotImage">
-                 <property name="font">
-                  <font>
-                   <family>.AppleSystemUIFont</family>
-                   <pointsize>10</pointsize>
-                  </font>
-                 </property>
                  <property name="toolTip">
                   <string>Shot image</string>
                  </property>
@@ -187,11 +161,6 @@
                </item>
                <item row="0" column="3">
                 <widget class="QToolButton" name="fringeRegion">
-                 <property name="font">
-                  <font>
-                   <pointsize>10</pointsize>
-                  </font>
-                 </property>
                  <property name="toolTip">
                   <string>Show/edit the VISAR region</string>
                  </property>
@@ -345,11 +314,6 @@
          </item>
          <item row="1" column="2">
           <widget class="QGroupBox" name="groupBox_8">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="title">
             <string>Center &amp;&amp; Magnification</string>
            </property>
@@ -368,11 +332,6 @@
             </property>
             <item>
              <widget class="QSpinBox" name="physOriginSpace">
-              <property name="font">
-               <font>
-                <pointsize>10</pointsize>
-               </font>
-              </property>
               <property name="toolTip">
                <string>TCC central pixel</string>
               </property>
@@ -392,11 +351,6 @@
             </item>
             <item>
              <widget class="QDoubleSpinBox" name="magnification">
-              <property name="font">
-               <font>
-                <pointsize>10</pointsize>
-               </font>
-              </property>
               <property name="toolTip">
                <string>Image magnification</string>
               </property>
@@ -422,11 +376,6 @@
          </item>
          <item row="1" column="0">
           <widget class="QGroupBox" name="groupBox_5">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="title">
             <string>Carrier :  intefringe and orientation</string>
            </property>
@@ -549,11 +498,6 @@
       </property>
       <item>
        <widget class="QGroupBox" name="groupBox_2">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="title">
          <string>Intensity parameters (offset, shift, ref*,border): </string>
         </property>
@@ -654,11 +598,6 @@
       </item>
       <item>
        <widget class="QGroupBox" name="groupBox_7">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="title">
          <string>Visar sensitivity</string>
         </property>
@@ -677,11 +616,6 @@
          </property>
          <item>
           <widget class="QDoubleSpinBox" name="sensitivity">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="toolTip">
             <string>Visar sensitivity</string>
            </property>
@@ -713,11 +647,6 @@
       </item>
       <item>
        <widget class="QGroupBox" name="groupBox_6">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="title">
          <string>Sweep time</string>
         </property>
@@ -736,11 +665,6 @@
          </property>
          <item>
           <widget class="QLineEdit" name="physScale">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="toolTip">
             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Sweep time: &lt;/p&gt;&lt;p&gt;Hamamatsu polynomial expansion A1 A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt; A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt; ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n &lt;/span&gt; meaning T(X)=A&lt;span style=&quot; vertical-align:sub;&quot;&gt;1&lt;/span&gt;X +A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;2&lt;/span&gt;/2+A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;3&lt;/span&gt;/3 ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;n&lt;/span&gt;/n&lt;/p&gt;&lt;p&gt;Normal polynomial expansion A1 A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt; A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt; ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n &lt;/span&gt; meaning T(X)=A&lt;span style=&quot; vertical-align:sub;&quot;&gt;1&lt;/span&gt;X +A&lt;span style=&quot; vertical-align:sub;&quot;&gt;2&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;2&lt;/span&gt;+A&lt;span style=&quot; vertical-align:sub;&quot;&gt;3&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;3&lt;/span&gt; ... A&lt;span style=&quot; vertical-align:sub;&quot;&gt;n&lt;/span&gt;X&lt;span style=&quot; vertical-align:super;&quot;&gt;n&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
@@ -768,11 +692,6 @@
          </item>
          <item>
           <widget class="QToolButton" name="sweepToImage">
-           <property name="font">
-            <font>
-             <pointsize>10</pointsize>
-            </font>
-           </property>
            <property name="toolTip">
             <string>The sweep, the time zero and the offset (Velocity tab) as the time axis of the reference and shot images: the rulers, the mouse and the lineouts show the time</string>
            </property>
