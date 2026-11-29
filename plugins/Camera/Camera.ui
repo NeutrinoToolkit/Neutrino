@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>Camera</class>
  <widget class="QMainWindow" name="Camera">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -25,7 +30,7 @@
      <number>4</number>
     </property>
     <property name="bottomMargin">
-     <number>0</number>
+     <number>4</number>
     </property>
     <item row="1" column="0">
      <widget class="QPushButton" name="grab">

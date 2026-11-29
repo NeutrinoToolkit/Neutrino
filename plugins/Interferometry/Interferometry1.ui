@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>Interferometry1</class>
  <widget class="QWidget" name="Interferometry1">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

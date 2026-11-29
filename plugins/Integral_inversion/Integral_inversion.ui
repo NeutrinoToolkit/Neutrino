@@ -54,16 +54,16 @@
        </attribute>
        <layout class="QGridLayout" name="gridLayout_8">
         <property name="leftMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="topMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="rightMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="bottomMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <item row="0" column="0">
          <widget class="QPlainTextEdit" name="plainTextEdit">
@@ -88,16 +88,16 @@
        </attribute>
        <layout class="QGridLayout" name="gridLayout_7">
         <property name="leftMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="topMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="rightMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="bottomMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <item row="1" column="1">
          <widget class="QLineEdit" name="molarRefr_le">
@@ -138,16 +138,16 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </attribute>
        <layout class="QGridLayout" name="gridLayout_9">
         <property name="leftMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="topMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="rightMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="bottomMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <item row="0" column="0">
          <widget class="QPlainTextEdit" name="plainTextEdit_3">
@@ -175,16 +175,16 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
        </attribute>
        <layout class="QGridLayout" name="gridLayout_4">
         <property name="leftMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="topMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="rightMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="bottomMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <item row="1" column="1">
          <widget class="QDoubleSpinBox" name="distance">
@@ -365,16 +365,16 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
       </property>
       <layout class="QGridLayout" name="gridLayout_2" columnstretch="0,0,0,0">
        <property name="leftMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <item row="1" column="1" colspan="2">
         <widget class="QComboBox" name="refphase_cb">
@@ -594,16 +594,16 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
       </property>
       <layout class="QGridLayout" name="gridLayout" columnstretch="0,0,0,0">
        <property name="leftMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <item row="1" column="3">
         <widget class="QDoubleSpinBox" name="probeLambda_sb">

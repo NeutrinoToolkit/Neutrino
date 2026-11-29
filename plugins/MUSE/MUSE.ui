@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>MUSE</class>
  <widget class="QMainWindow" name="MUSE">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>Box_lineout</class>
  <widget class="QMainWindow" name="Box_lineout">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -28,13 +33,13 @@
      <number>4</number>
     </property>
     <property name="topMargin">
-     <number>0</number>
+     <number>4</number>
     </property>
     <property name="rightMargin">
-     <number>0</number>
+     <number>4</number>
     </property>
     <property name="bottomMargin">
-     <number>0</number>
+     <number>4</number>
     </property>
     <item row="0" column="0">
      <widget class="QTabWidget" name="tabWidget">
@@ -80,7 +85,7 @@
        </attribute>
        <layout class="QGridLayout" name="gridLayout_2">
         <property name="leftMargin">
-         <number>4</number>
+         <number>0</number>
         </property>
         <property name="topMargin">
          <number>0</number>

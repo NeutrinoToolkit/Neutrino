@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>Compare_lines</class>
  <widget class="QMainWindow" name="Compare_lines">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

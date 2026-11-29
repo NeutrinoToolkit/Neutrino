@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>Lineout_H_V</class>
  <widget class="QMainWindow" name="Lineout_H_V">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>nRecorderWin</class>
  <widget class="QWidget" name="nRecorderWin">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -14,6 +19,18 @@
    <string>Python recorder</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin">
+    <number>4</number>
+   </property>
+   <property name="topMargin">
+    <number>4</number>
+   </property>
+   <property name="rightMargin">
+    <number>4</number>
+   </property>
+   <property name="bottomMargin">
+    <number>4</number>
+   </property>
    <item>
     <widget class="QPlainTextEdit" name="text">
      <property name="lineWrapMode">

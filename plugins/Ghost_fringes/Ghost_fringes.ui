@@ -29,6 +29,18 @@
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QGridLayout" name="gridLayout">
+    <property name="leftMargin">
+     <number>4</number>
+    </property>
+    <property name="topMargin">
+     <number>4</number>
+    </property>
+    <property name="rightMargin">
+     <number>4</number>
+    </property>
+    <property name="bottomMargin">
+     <number>4</number>
+    </property>
     <item row="3" column="0">
      <widget class="QGroupBox" name="groupBox_2">
       <property name="title">
@@ -36,16 +48,16 @@
       </property>
       <layout class="QGridLayout" name="gridLayout_5" columnstretch="0,1">
        <property name="leftMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <item row="1" column="1">
         <widget class="QDoubleSpinBox" name="parameter">
@@ -148,16 +160,16 @@
       </property>
       <layout class="QGridLayout" name="gridLayout_4" columnstretch="1">
        <property name="leftMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <item row="0" column="0">
         <widget class="QDoubleSpinBox" name="resolution">
@@ -185,16 +197,16 @@
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">
        <property name="leftMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <item>
         <widget class="QComboBox" name="ref">
@@ -223,16 +235,16 @@
       </property>
       <layout class="QGridLayout" name="gridLayout_3" columnstretch="1,0,0">
        <property name="leftMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <item row="0" column="1">
         <widget class="QDoubleSpinBox" name="angleCarrier">

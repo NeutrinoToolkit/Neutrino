@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>Image_list</class>
  <widget class="QMainWindow" name="Image_list">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

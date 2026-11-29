@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>nLogWin</class>
  <widget class="QWidget" name="nLogWin">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>

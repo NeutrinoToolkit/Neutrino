@@ -2,6 +2,11 @@
 <ui version="4.0">
  <class>Spectral_analysis</class>
  <widget class="QMainWindow" name="Spectral_analysis">
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -55,16 +60,16 @@
       </property>
       <layout class="QGridLayout" name="gridLayout_2" columnstretch="0,0,1,1">
        <property name="leftMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>0</number>
+        <number>2</number>
        </property>
        <item row="0" column="0" rowspan="2">
         <widget class="QCheckBox" name="useFilter">
@@ -233,16 +238,16 @@
       </property>
       <layout class="QFormLayout" name="formLayout">
        <property name="leftMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <item row="1" column="0">
         <widget class="QLabel" name="label">
@@ -308,16 +313,16 @@
       </property>
       <layout class="QGridLayout" name="gridLayout">
        <property name="leftMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="topMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="rightMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <property name="bottomMargin">
-        <number>4</number>
+        <number>2</number>
        </property>
        <item row="0" column="0">
         <widget class="QComboBox" name="spectral_transform">
