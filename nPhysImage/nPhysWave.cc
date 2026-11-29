@@ -22,6 +22,7 @@
  *	Tommaso Vinci <tommaso.vinci@polytechnique.edu>
  *
  */
+#include <cstdlib>
 #include "nPhysWave.h"
 #include <algorithm>
 
@@ -185,7 +186,14 @@ void physWave::phys_wavelet_field_2D_morlet(wavelet_params &params)
 
         fftw_plan plan_fwd = fftw_plan_dft_2d(dy, dx, t, Ft, FFTW_FORWARD, FFTW_ESTIMATE);
         size_t n_filters = params.n_angles*params.n_lambdas;
-        fftw_plan plan_bwd = fftw_plan_dft_2d(dy, dx, t, Ftmorlet, FFTW_BACKWARD, n_filters >= 16 ? FFTW_MEASURE : FFTW_ESTIMATE);
+        // fftw_plan plan_bwd = fftw_plan_dft_2d(dy, dx, t, Ftmorlet, FFTW_BACKWARD, n_filters >= 16 ? FFTW_MEASURE : FFTW_ESTIMATE);
+        // FFTW_MEASURE chooses the algorithm by timing it, in each process: with the threads of FFTW the choice
+        // changes from a run to another, and its rounding with it (1e-16..1e-8). The unwrap turns these into jumps of
+        // whole fringes on some pixels: the same images and values gave different phases. FFTW_ESTIMATE is always
+        // the same plan
+        // (the environment variable NEUTRINO_FFTW_MEASURE gives the old choice back, e.g. to compare)
+        static const bool measure = std::getenv("NEUTRINO_FFTW_MEASURE")!=nullptr;
+        fftw_plan plan_bwd = fftw_plan_dft_2d(dy, dx, t, Ftmorlet, FFTW_BACKWARD, (measure && n_filters >= 16) ? FFTW_MEASURE : FFTW_ESTIMATE);
 
 #pragma omp parallel for
         for (size_t i = 0; i < surf; i++) {
