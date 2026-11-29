@@ -970,7 +970,9 @@ std::vector <physD> physFormat::phys_open_tiff(std::string ifilename, bool separ
                     DEBUG("here");
 
                     for (int k=0;k<samples;k++) {
-                        std::stringstream ss(ifilename);
+                        // std::stringstream ss(ifilename); (the stream starts with the file name and << writes over
+                        // its beginning: the document name "ab" gave "ab" + the path without its first 2 characters)
+                        std::stringstream ss;
                         if(docname) {
                             ss << std::string(docname);
                         } else {

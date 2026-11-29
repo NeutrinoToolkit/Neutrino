@@ -38,6 +38,7 @@
 #include "nPhysFormats.h"
 
 #include "neutrino.h"
+#include "nRecorderWin.h"
 #include <omp.h>
 // #include "nApp.h"
 #include "nCore.h"
@@ -62,12 +63,14 @@ neutrino::~neutrino()
 
 /// Creator
 neutrino::neutrino():
-    currentBuffer(nullptr)
+    currentBuffer(nullptr),
+    recorder(nullptr)
 {
     // the first window initialises what the windows share (icon theme before setupUi)
     nCore::self();
     setupUi(this);
     setAcceptDrops(true);
+    recorder=new nRecorder(this);
 
     setProperty("winId",qApp->property("numWin").toInt()+1);
     qApp->setProperty("numWin",property("winId"));
@@ -120,7 +123,8 @@ neutrino::neutrino():
     connect(actionEllipse, &QAction::triggered, this, &neutrino::createDrawEllipse);
 
     connect(actionNew, &QAction::triggered, this, &neutrino::fileNew);
-    connect(actionOpen, &QAction::triggered, this, [this]() { this->fileOpen(); });
+    // connect(actionOpen, &QAction::triggered, this, [this]() { this->fileOpen(); });
+    connect(actionOpen, &QAction::triggered, this, [this]() { nRecorder::UserScope user(this); this->fileOpen(); });
     connect(actionOpen_RAW, &QAction::triggered, this, &neutrino::openRAW);
     connect(actionSave, &QAction::triggered, this, qOverload<>(&neutrino::fileSave));
 
@@ -250,6 +254,17 @@ neutrino::neutrino():
     // plugins
     // scanPlugins();
     addPluginActions();
+
+    // the python recorder (File menu, neutrino.ui): its window and a mark in the status bar while it records
+    // (the label is made here: Designer cannot put widgets in a status bar)
+    connect(actionPython_recorder, &QAction::triggered, this, &neutrino::showRecorder);
+    connect(actionCopy_image_python, &QAction::triggered, this, &neutrino::copyImageScript);
+    QLabel *recordingLabel=new QLabel(tr("\u25CF recording python"), this);
+    recordingLabel->setStyleSheet("color: red");
+    recordingLabel->setToolTip(tr("File > Python recorder"));
+    recordingLabel->hide();
+    statusBar()->addPermanentWidget(recordingLabel);
+    connect(recorder, &nRecorder::recordingChanged, recordingLabel, &QLabel::setVisible);
 
 
     // autosave config
@@ -519,7 +534,8 @@ void neutrino::addPluginActions() {
                 my_action = toolBar->addWidget(my_button);
             }
             my_action->setProperty("plugin-order",plug.order);
-            connect (my_action, &QAction::triggered, this, [this, create]() { create(this); });
+            // connect (my_action, &QAction::triggered, this, [this, create]() { create(this); });
+            connect (my_action, &QAction::triggered, this, [this, create]() { nRecorder::UserScope user(this); create(this); });
             my_button->setDefaultAction(my_action);
             my_action->setText(name_plugin);
             my_action->setIcon(icon_plugin);
@@ -533,7 +549,8 @@ void neutrino::addPluginActions() {
         my_action->setShortcut(shortcut_key);
         my_action->setToolTip(my_action->toolTip()+" "+ shortcut_key.toString(QKeySequence::NativeText));
         my_action->setProperty("neuPlugin",true);
-        connect (my_action, &QAction::triggered, this, [this, create]() { create(this); });
+        // connect (my_action, &QAction::triggered, this, [this, create]() { create(this); });
+        connect (my_action, &QAction::triggered, this, [this, create]() { nRecorder::UserScope user(this); create(this); });
         my_menu->addAction(my_action);
     }
 }
@@ -577,6 +594,7 @@ void neutrino::emitPanAdd(nGenericPan* pan) {
     panList.removeAll(pan);
     panList.append(pan);
     emit panAdd(pan);
+    recorder->panOpened(pan);
 }
 
 void neutrino::emitPanDel(nGenericPan* pan) {
@@ -585,6 +603,7 @@ void neutrino::emitPanDel(nGenericPan* pan) {
             action->deleteLater();
         }
     }
+    recorder->panClosed(pan);
     panList.removeAll(pan);
     emit panDel(pan);
 }
@@ -602,6 +621,7 @@ void neutrino::openRecentFile()
     QAction *action = qobject_cast<QAction *>(sender());
     if (action) {
         QString fname=action->data().toString();
+        nRecorder::UserScope user(this);
         fileOpen(fname);
     }
 }
@@ -673,6 +693,7 @@ void
 neutrino::fileReopen() {
     if(currentBuffer && currentBuffer->getType()==PHYS_FILE) {
         QString fname=QString::fromUtf8(currentBuffer->getFromName().c_str());
+        nRecorder::UserScope user(this);
         fileOpen(fname);
     }
 }
@@ -697,6 +718,8 @@ QList <nPhysD *> neutrino::fileOpen(QString fname) {
 
     QList <nPhysD *> imagelist;
     if (QFile(fname).exists()) {
+        // the recorder writes this open if it is the user's, and nothing of what happens inside (a session)
+        nRecorder::FileScope recorded(this, fname);
 
         setProperty("NeuSave-fileOpen", fname);
         if (!property("NeuSave-fileSave").isValid()) {
@@ -1468,6 +1491,7 @@ void neutrino::on_actionKeyboard_shortcut_triggered() {
     QString text = QInputDialog::getText(this,"Open","", QLineEdit::Normal,property("NeuSave-shortcut").toString(), &ok, Qt::Sheet);
     if (ok && !text.isEmpty()) {
         setProperty("NeuSave-shortcut",text.replace(" ","_"));
+        nRecorder::UserScope user(this);
         nGenericPan *my_pan= openPan(text,false);
         if(!my_pan) {
             statusBar()->showMessage(tr("Can't find ")+text);
@@ -1517,6 +1541,7 @@ void neutrino::dropEvent(QDropEvent *e) {
     } else if (e->mimeData()->hasUrls()) {
         e->acceptProposedAction();
         QStringList fileList;
+        nRecorder::UserScope user(this);
         foreach (QUrl qurl, e->mimeData()->urls()) {
             fileOpen(qurl.toLocalFile());
         }
@@ -2054,6 +2079,39 @@ nGenericPan* neutrino::openPan(QString pName, bool force) {
 
 
 // ----------------------------------- scripting --------------------------------------
+
+void neutrino::startRecording() {
+    recorder->start();
+}
+
+void neutrino::stopRecording() {
+    recorder->stop();
+}
+
+bool neutrino::isRecording() {
+    return recorder->isRecording();
+}
+
+QString neutrino::recordedScript() {
+    return recorder->script();
+}
+
+void neutrino::copyImageScript() {
+    nPhysD *phys=getCurrentBuffer();
+    if (!phys) return;
+    const QString script=nRecorder::historyScript(this, phys);
+    QApplication::clipboard()->setText(script);
+    statusBar()->showMessage(tr("Python script of the image copied to the clipboard"), 5000);
+    qWarning().noquote() << script;
+}
+
+void neutrino::showRecorder() {
+    nRecorderWin *win=findChild<nRecorderWin*>();
+    if (!win) win=new nRecorderWin(this);
+    win->show();
+    win->raise();
+    win->activateWindow();
+}
 
 nGenericPan* neutrino::getPan(QString name, int occurrence) {
     int my_occurrence=0;

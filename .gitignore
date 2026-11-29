@@ -15,3 +15,4 @@ resources/icons/__pycache__/
 
 # python wheel builds (pyproject.toml)
 /build/
+/release/

@@ -1041,6 +1041,15 @@ void Interferometry::addShape(){
     }
 }
 
+QList<std::pair<QString,QString>> Interferometry::scriptObjects() {
+    QStringList names;
+    for (auto &it : my_shapes) names << it.second->toolTip();
+    names.sort(); // (my_shapes is ordered by the pointer of the button)
+    QList<std::pair<QString,QString>> ret;
+    for (auto &name : names) ret.append({name, "addShape("+nRecorder::quoted(name)+")"});
+    return ret;
+}
+
 void Interferometry::addShape(QString name){
     nLine *my_l=new nLine(this,0);
     QPolygonF poly;

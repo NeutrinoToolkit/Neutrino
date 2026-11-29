@@ -298,6 +298,8 @@
     <addaction name="actionExport_all_original_name"/>
     <addaction name="actionPrint"/>
     <addaction name="separator"/>
+    <addaction name="actionPython_recorder"/>
+    <addaction name="separator"/>
     <addaction name="actionQuit"/>
     <addaction name="actionClose"/>
     <addaction name="actionPreferences"/>
@@ -380,6 +382,8 @@
     <addaction name="menuTransformation"/>
     <addaction name="actionSet_origin"/>
     <addaction name="actionSet_origin_all"/>
+    <addaction name="separator"/>
+    <addaction name="actionCopy_image_python"/>
    </widget>
    <widget class="QMenu" name="menuAnalysis">
     <property name="title">
@@ -473,6 +477,30 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+Q</string>
+   </property>
+  </action>
+  <action name="actionCopy_image_python">
+   <property name="icon">
+    <iconset resource="../resources/icons/icons.qrc">
+     <normaloff>:/icons/savePy.png</normaloff>:/icons/savePy.png</iconset>
+   </property>
+   <property name="text">
+    <string>Copy as Python</string>
+   </property>
+   <property name="toolTip">
+    <string>Copy to the clipboard the python script that makes this image again, from its history</string>
+   </property>
+  </action>
+  <action name="actionPython_recorder">
+   <property name="icon">
+    <iconset resource="../resources/icons/icons.qrc">
+     <normaloff>:/icons/savePy.png</normaloff>:/icons/savePy.png</iconset>
+   </property>
+   <property name="text">
+    <string>Python recorder...</string>
+   </property>
+   <property name="toolTip">
+    <string>Records what you do in this window as a python script</string>
    </property>
   </action>
   <action name="actionNext_Buffer">

@@ -55,6 +55,7 @@
 #include "nPoint.h"
 
 #include "ui_neutrino.h"
+#include "nRecorder.h"
 
 class neutrino : public QMainWindow, public Ui::neutrino {
 
@@ -81,6 +82,9 @@ public:
     // false: closing an image or the window doesn't ask to save the images not saved (e.g. the python module:
     // a script must not wait for a dialog)
     bool askCloseUnsaved=true;
+
+    // records what the user does as a python script (File > Python recorder)
+    nRecorder *recorder;
 
 private:
     QList<nGenericPan*> panList;
@@ -227,6 +231,15 @@ public slots:
     nGenericPan* getPan(QString, int=1);
 
     void on_actionKeyboard_shortcut_triggered();
+
+    // the python recorder (python: the script of the user's actions in this window)
+    void startRecording();
+    void stopRecording();
+    bool isRecording();
+    QString recordedScript();
+    void showRecorder();
+    // the python script that makes the visible image again (nRecorder::historyScript), to the clipboard
+    void copyImageScript();
 
 signals:
     void colorValue(double);

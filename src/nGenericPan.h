@@ -47,6 +47,7 @@
 
 #include "nPanPlug.h"
 #include "nCore.h"
+#include "nRecorder.h"
 
 class neutrino;
 // class nApp;
@@ -103,6 +104,21 @@ public:
 
     QPointer<QMainWindow> helpwin;
     QPointer<QWidget> widgetNames; // the overlay of showWidgetNames
+
+    // the values of the .ui (and of the constructor), before the saved ones (show): the python recorder writes
+    // only those that differ
+    QList<nRecorder::Entry> uiDefaults;
+
+    // for the python script of its images (nRecorder::historyScript): an id of the pan (one per window of the pan),
+    // its last command (the button or action clicked, until the next one) and its run (a number that grows: the
+    // images made by the same run with the same values are made again by one click)
+    QString panId;
+    QString command;
+    qint64 commandRun=0;
+    static qint64 newRun();
+    void beginCommand(const QString&);
+    void endCommand();
+    QObject* commandFilter();
 
 public slots:
 
@@ -186,6 +202,11 @@ public slots:
     // to give its own results (e.g. Visar: velocity, reflectivity... of each VISAR).
     // what (optional, invalid for all) selects a part, as the pan likes: here the object name of a plot
     Q_INVOKABLE virtual QVariantMap results(QVariant what=QVariant());
+
+    // the objects of the pan that a new pan doesn't have (made by the user or by the saved values, e.g. the shapes
+    // of Interferometry): {object name: the python call of the pan that makes it, e.g. addShape("interpolateShape1")}.
+    // The python recorder writes the call before setting the object
+    virtual QList<std::pair<QString,QString>> scriptObjects() { return {}; }
 
     void show(bool onlyOneAllowed=false);
 

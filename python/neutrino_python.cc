@@ -722,6 +722,9 @@ NB_MODULE(_neutrino, m) {
                 if (neu) neu->askCloseUnsaved=old;
             }, nb::arg("ask")=false,
             "Closes the image; ask=True: asks to save it if it was not saved (like the GUI)")
+        .def("script", [](const PyImage &img) { return nRecorder::historyScript(img.neu, img.get()).toStdString(); },
+             "The python script that makes this image again from its history: the files it comes from, the pans "
+             "that made it with their values and commands")
         .def("window", [](const PyImage &img) { img.get(); return PyWindow{img.neu}; })
         .def("__eq__", [](const PyImage &a, const PyImage &b) { return a.phys==b.phys; })
         .def("__hash__", [](const PyImage &img) { return std::hash<void*>()(img.phys); })
@@ -848,6 +851,30 @@ NB_MODULE(_neutrino, m) {
                 for (auto &p : w.get()->getBufferList()) ret.push_back(PyImage{w.neu, p});
                 return ret;
             }, "The images of the window")
+        .def("image", [](PyWindow &w, const std::string &name, int occurrence) {
+                // the images with that short name, or (if none) with that long name (as the python recorder)
+                QList<nPhysD*> same;
+                for (auto &p : w.get()->getBufferList()) if (p->getShortName()==name) same << p;
+                if (same.isEmpty()) {
+                    for (auto &p : w.get()->getBufferList()) if (p->getShortName().empty() && p->getName()==name) same << p;
+                }
+                if (same.isEmpty()) throw nb::value_error(("no image named \""+name+"\"").c_str());
+                const int n=same.size();
+                const int k = occurrence==0 ? n : (occurrence<0 ? n+1+occurrence : occurrence);
+                if (k<1 || k>n) throw nb::value_error((name+": occurrence "+std::to_string(occurrence)+" of "+std::to_string(n)).c_str());
+                return PyImage{w.neu, same[k-1]};
+            }, "name"_a, "occurrence"_a=0,
+             "The image with that short name (or long name): the last one (occurrence 0), the k-th from 1, from the end "
+             "if negative. ValueError if there is none")
+        .def("action", [](PyWindow &w, const std::string &name) {
+                for (QAction *act : w.get()->findChildren<QAction*>(QString::fromStdString(name))) {
+                    if (!qobject_cast<nGenericPan*>(act->parent())) {
+                        act->trigger();
+                        return;
+                    }
+                }
+                throw nb::value_error(("no action named \""+name+"\" in the window").c_str());
+            }, "name"_a, "Triggers an action of the menus of the window by its object name (e.g. actionRotate_left)")
         .def("fileOpen", [](PyWindow &w, const std::string &fname) {
                 std::vector<PyImage> ret;
                 for (auto &p : w.get()->fileOpen(QString::fromStdString(fname))) ret.push_back(PyImage{w.neu, p});

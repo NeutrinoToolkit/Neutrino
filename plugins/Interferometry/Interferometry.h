@@ -54,6 +54,8 @@ public:
 
     void loadSettings(QSettings&);
     void saveSettings(QSettings&);
+    // the shapes, for the python recorder: addShape("name")
+    QList<std::pair<QString,QString>> scriptObjects() override;
 
 private:
 

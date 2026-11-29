@@ -35,6 +35,7 @@
 #include "nPoint.h"
 #include "nCustomPlots.h"
 #include <QtSvg>
+#include <QUuid>
 
 nGenericPan::nGenericPan(neutrino *myparent)
     : QMainWindow(myparent),
@@ -44,6 +45,7 @@ nGenericPan::nGenericPan(neutrino *myparent)
       currentBuffer(myparent->getCurrentBuffer())
 {
     setAttribute(Qt::WA_DeleteOnClose);
+    panId=QUuid::createUuid().toString(QUuid::WithoutBraces);
     connect(qApp, &QCoreApplication::aboutToQuit, this, &nGenericPan::saveDefaults);
 
     if (nparent==nullptr || napp==nullptr) return;
@@ -247,6 +249,42 @@ void nGenericPan::grabSave() {
     }
 }
 
+// the shortcut of an action of the pan starts its command (a separate object: the plugins have their eventFilter)
+namespace {
+class nCommandFilter : public QObject {
+public:
+    explicit nCommandFilter(nGenericPan *pan) : QObject(pan), pan(pan) { setObjectName("nCommandFilter"); }
+    bool eventFilter(QObject *obj, QEvent *ev) override {
+        if (ev->type()==QEvent::Shortcut) pan->beginCommand(obj->objectName());
+        return false;
+    }
+private:
+    nGenericPan *pan;
+};
+}
+
+QObject* nGenericPan::commandFilter() {
+    QObject *filter=findChild<QObject*>("nCommandFilter", Qt::FindDirectChildrenOnly); // (no Q_OBJECT: by its name)
+    return filter ? filter : new nCommandFilter(this);
+}
+
+qint64 nGenericPan::newRun() {
+    // grows also across the sessions (the runs of the images of a session come before the new ones)
+    static qint64 last=0;
+    last=std::max(last+1, QDateTime::currentMSecsSinceEpoch()*1000);
+    return last;
+}
+
+void nGenericPan::beginCommand(const QString &name) {
+    command=name;
+    commandRun=newRun();
+}
+
+void nGenericPan::endCommand() {
+    command.clear();
+    commandRun=0;
+}
+
 void nGenericPan::decorate(QWidget *main_widget) {
 
     foreach (nPhysD *buffer, nparent->getBufferList()) physAdd(buffer);
@@ -281,6 +319,27 @@ void nGenericPan::decorate(QWidget *main_widget) {
         } else {
             wdgt->setToolTip(wdgt->toolTip());
         }
+    }
+
+    // the command that runs (for the history of the images it makes): the press of the button (also click() from
+    // python, the keyboard) or the shortcut of the action. It stays the command of the pan until the next one: the
+    // end of its slot is not known (the plugins connect their slots also after show, so after these connections)
+    for (QAbstractButton *b : main_widget->findChildren<QAbstractButton *>()) {
+        if (!qobject_cast<QPushButton*>(b) && !qobject_cast<QToolButton*>(b)) continue;
+        QToolButton *tb=qobject_cast<QToolButton*>(b);
+        if (tb && tb->defaultAction()) {
+            QAction *act=tb->defaultAction();
+            if (!act->objectName().isEmpty()) connect(b, &QAbstractButton::pressed, this, [this, act]() { beginCommand(act->objectName()); });
+        } else if (!b->objectName().isEmpty() && !(tb && tb->menu())) {
+            connect(b, &QAbstractButton::pressed, this, [this, b]() { beginCommand(b->objectName()); });
+            // connect(b, &QAbstractButton::clicked, this, &nGenericPan::endCommand); (before the slot of the plugin
+            // if it connects after show, e.g. Interferometry)
+        }
+    }
+    for (QAction *act : main_widget->findChildren<QAction *>()) {
+        if (act->objectName().isEmpty()) continue;
+        act->installEventFilter(commandFilter());
+        // connect(act, &QAction::triggered, this, &nGenericPan::endCommand);
     }
 
 }
@@ -407,6 +466,7 @@ void nGenericPan::show(bool onlyOneAllowed) {
     // Alt alone (e.g. Alt+click on the menu) opens the pan without its saved values;
     // not Ctrl+Alt: it is held by the shortcuts of some plugins (ZoomWin Ctrl+Alt+Z, Colorscale Ctrl+Alt+C...)
     // (or reopenWithoutSavedValues)
+    uiDefaults=nRecorder::panState(this);
     if (QGuiApplication::keyboardModifiers() != Qt::AltModifier && !nparent->property("panWithoutSavedValues").toBool()) {
         loadDefaults();
     }
@@ -1265,7 +1325,15 @@ void nGenericPan::stampHistory(nPhysD *phys, nPhysD *replaced) {
         phys->setFromName(from);
     }
     phys->prop["phys_pan"]=panName().toStdString();
-    phys->prop["phys_pan_state"]=stateText().toStdString();
+    // phys_pan_state=stateText(); (all the values, "name = value")
+    // the setup of the pan from its .ui values, as calls of the pan (set, addShape...): with the class, the pan, the
+    // command and its run the script of the image is made again (nRecorder::historyScript)
+    phys->prop["phys_pan_state"]=nRecorder::panSetupText(this, {phys, replaced}).toStdString();
+    phys->prop["phys_pan_class"]=std::string(metaObject()->className());
+    phys->prop["phys_pan_id"]=panId.toStdString();
+    phys->prop["phys_pan_command"]=command.toStdString();
+    // (no command: a run of its own, e.g. a pan that computes when a value changes)
+    phys->prop["phys_pan_run"]=std::to_string(commandRun ? commandRun : newRun());
 }
 
 QList<std::pair<QString,QString>> nGenericPan::entries() {
@@ -1522,6 +1590,7 @@ void nGenericPan::button(QString name , int occurrence) {
     foreach (QAction *obj, findChildren<QAction *>()) {
         if (obj->objectName()==name) {
             if (my_occurrence==occurrence) {
+                beginCommand(name);
                 obj->trigger();
             }
             my_occurrence++;
