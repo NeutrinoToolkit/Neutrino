@@ -30,6 +30,7 @@
 #endif
 
 #include "nPreferences.h"
+#include "nRecorderWin.h"
 // #include "nApp.h"
 #include "nCore.h"
 
@@ -260,6 +261,7 @@ void nPreferences::changePanFont() {
         settings.setValue("panFont",font.toString());
         settings.endGroup();
         foreach (nGenericPan* pan, nparent->getPanList()) pan->setFont(font);
+        foreach (nRecorderWin* win, nparent->findChildren<nRecorderWin*>()) win->setFont(font); // (not a pan)
     } else {
         // this panel already has it (or the one of its .ui)
         const QSignalBlocker b1(panFontFace), b2(panFontSize);

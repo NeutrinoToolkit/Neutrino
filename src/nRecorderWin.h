@@ -37,8 +37,11 @@ class nRecorderWin : public QWidget, private Ui::nRecorderWin {
     Q_OBJECT
 public:
     explicit nRecorderWin(neutrino *);
+protected:
+    void changeEvent(QEvent*) override;
 private:
     QPointer<neutrino> neu;
+    bool uiReady=false; // (setupUi sets the font of the .ui before making the widgets: changeEvent waits for them)
     void update();
 };
 

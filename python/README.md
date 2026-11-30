@@ -26,7 +26,8 @@ At the prompt of python or IPython, `neutrino.run()` does everything and returns
 `neutrino.run(*files)` creates the QApplication if there is none, and a window if there is none or files are given
 (otherwise it takes the last window). In an interactive console (`python`, `python -i script.py`, IPython) it returns
 the window at once and the console stays usable while the windows work (PySide6 runs the Qt events while the console
-waits; in IPython it switches on `%gui qt`). In a script it is `app.exec()`: it returns the exit code when the last
+waits; in IPython it switches on its own version of `%gui qt`, which waits while a dialog is open: with the plain
+one the native dialogs of macOS, e.g. File → Open or Print, closed as soon as they appeared). In a script it is `app.exec()`: it returns the exit code when the last
 window is closed.
 
 Installation
@@ -60,6 +61,11 @@ Windows: `neutrino.Window`
   `Pan` below
 * `w.close(ask=False)` closes it; `w.askCloseUnsaved` (False for the windows made in python) asks to save the images
   not saved
+* `w.image(shortName, k=0)` the image with that short name (the last one; `k` the k-th, from 1; negative from the
+  end), as the scripts of the recorder refer to them
+* `w.action(name)` triggers an action of the menus of the window by its object name (e.g. `"actionRotate_left"`)
+* `w.startRecording()`, `w.stopRecording()`, `w.isRecording()`, `w.recordedScript()`: the Python recorder (File →
+  Python recorder) from python
 * `w.widget()` the PySide6 `QMainWindow`
 * the slots of the window by name (e.g. `w.getZoom()`), Qt properties with `w.property(name)`,
   `w.setProperty(name, value)`
@@ -81,6 +87,9 @@ Images: `neutrino.Image`
 * `img.properties()`, `img.property(name)`, `img.setProperty(name, value)` the properties of the image (e.g. read
   from the file)
 * `img.show()`, `img.close(ask=False)`, `img.window()`, `img.valid` (False once closed)
+* `img.script()` the Python script that makes the image again from its history (Image → Copy as Python): the files
+  it comes from (`w.fileOpen`), the tools that made it (`w.openPan`, their values with `set`, the command with
+  `button`), in the order they ran
 
 Tools: `neutrino.Pan`
 ---------------------
@@ -104,6 +113,23 @@ Tools: `neutrino.Pan`
   sets the title and the saved values, as for the other pans. A `QToolBar` added before `p.show()` with
   `setObjectName("toolBar")` gets the buttons of the pans (preferences, help and the gear menu: raise viewer, copy as python, widget names, screenshot, reset)
 * its slots by name, Qt properties with `p.property(name)`, `p.setProperty(name, value)`
+
+Recording a script
+------------------
+
+File → Python recorder (or `w.startRecording()`) writes what the user does in the window, with the calls above:
+
+```python
+w = neutrino.Window()
+w.setProperty("panWithoutSavedValues", True)   # the tools open with the values of their .ui
+w.fileOpen("/data/shot.neus")
+interferometry = w.getPan("Interferometry")    # (opened by the session, not by the script)
+interferometry.button("actionDoWavelet")
+```
+
+The tools are opened with the values of their `.ui` and the script sets only those that differ, so it does not
+depend on the saved settings. Only the user's actions are written: what a tool or a file does by itself (filling
+other fields, opening tools) is done again by the replayed commands.
 
 From PyShell
 ------------

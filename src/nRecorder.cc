@@ -50,6 +50,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSaveFile>
+#include <QSettings>
 #include <QSpinBox>
 #include <QTabBar>
 #include <QTabWidget>
@@ -348,8 +349,9 @@ QString nRecorder::newPanVar(nGenericPan *pan) {
     return var;
 }
 
-// a pan the script doesn't know (opened by a pan, by python...): taken as it is in the window
-QString nRecorder::panVarFor(nGenericPan *pan) {
+// a pan the script doesn't know (opened by a file, by a pan, by python...): taken as it is in the window.
+// With pos, its line goes there (before a command inserted at pos, which moves on by one), otherwise at the end
+QString nRecorder::panVarFor(nGenericPan *pan, int *pos) {
     if (panVar.contains(pan)) return panVar[pan];
     int occurrence=0;
     for (auto &p : neu->getPanList()) {
@@ -357,7 +359,14 @@ QString nRecorder::panVarFor(nGenericPan *pan) {
         if (p==pan) break;
     }
     const QString var=newPanVar(pan);
-    addLine(var+" = w.getPan("+quoted(pan->panName())+occArg(occurrence)+")  # (not opened by the script)");
+    const QString line=var+" = w.getPan("+quoted(pan->panName())+occArg(occurrence)+")  # (not opened by the script)";
+    // addLine(line);
+    if (pos) {
+        *pos=std::clamp<int>(*pos, 0, lines.size());
+        insertLine((*pos)++, line);
+    } else {
+        addLine(line);
+    }
     return var;
 }
 
@@ -736,8 +745,11 @@ void nRecorder::buttonClicked(QObject *o) {
     nGenericPan *pan=panOf(o);
     if (!pan) return;
     const int occ = qobject_cast<QPushButton*>(o) ? occurrenceOf<QPushButton>(pan, o) : occurrenceOf<QToolButton>(pan, o);
-    const QString line=panVarFor(pan)+".button("+quoted(o->objectName())+occArg(occ)+")";
-    insertLine(commandPos.value(o, lines.size()), line);
+    // const QString line=panVarFor(pan)+".button("+quoted(o->objectName())+occArg(occ)+")";
+    // insertLine(commandPos.value(o, lines.size()), line);
+    int pos=commandPos.value(o, lines.size());
+    const QString line=panVarFor(pan, &pos)+".button("+quoted(o->objectName())+occArg(occ)+")";
+    insertLine(pos, line);
     commandPos.remove(o);
     if (known.contains(pan)) known[pan]=panState(pan); // (what the command did is done by the replay too)
 }
@@ -746,13 +758,15 @@ void nRecorder::actionTriggered(QAction *act) {
     if (!recording || suppress>0) return;
     nGenericPan *pan=panOf(act);
     QString line;
+    int pos=commandPos.value(act, lines.size());
     if (pan) {
         bool user = lastInput==act;
         if (QMenu *menu=qobject_cast<QMenu*>(lastInput.data())) user = user || menu->actions().contains(act);
         if (QToolButton *tb=qobject_cast<QToolButton*>(lastInput.data())) user = user || tb->defaultAction()==act;
         if (!user) return;
         if (named(act)) {
-            line=panVarFor(pan)+".button("+quoted(act->objectName())+occArg(occurrenceOf<QAction>(pan, act))+")";
+            // line=panVarFor(pan)+".button("+quoted(act->objectName())+occArg(occurrenceOf<QAction>(pan, act))+")";
+            line=panVarFor(pan, &pos)+".button("+quoted(act->objectName())+occArg(occurrenceOf<QAction>(pan, act))+")";
         } else {
             line="# "+pan->panName()+": \""+QString(act->text()).remove('&')+"\" (not scriptable)";
         }
@@ -760,7 +774,8 @@ void nRecorder::actionTriggered(QAction *act) {
         if (!userOutsidePans() || !windowActions.contains(act->objectName())) return;
         line="w.action("+quoted(act->objectName())+")";
     }
-    insertLine(commandPos.value(act, lines.size()), line);
+    // insertLine(commandPos.value(act, lines.size()), line);
+    insertLine(pos, line);
     commandPos.remove(act);
     if (pan && known.contains(pan)) known[pan]=panState(pan);
 }
@@ -949,9 +964,19 @@ QString nRecorder::historyScript(neutrino *neu, nPhysD *target) {
 
 nRecorderWin::nRecorderWin(neutrino *parent) : QWidget(parent, Qt::Window), neu(parent) {
     setupUi(this);
+    uiReady=true;
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(parent->property("winId").toString()+": "+windowTitle());
-    text->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    // the font of the panels (nPreferences::changePanFont); the script in the fixed font of the same size (changeEvent)
+    QSettings settings("neutrino","");
+    settings.beginGroup("nPreferences");
+    QFont panFont;
+    if (settings.contains("panFont") && panFont.fromString(settings.value("panFont").toString())) setFont(panFont);
+    settings.endGroup();
+    // text->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    QFont fixed=QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    fixed.setPointSizeF(font().pointSizeF());
+    text->setFont(fixed);
 
     nRecorder *rec=parent->recorder;
     connect(recordButton, &QPushButton::clicked, rec, [rec]() { rec->isRecording() ? rec->stop() : rec->start(); });
@@ -968,6 +993,15 @@ nRecorderWin::nRecorderWin(neutrino *parent) : QWidget(parent, Qt::Window), neu(
     connect(rec, &nRecorder::scriptChanged, this, &nRecorderWin::update);
     connect(rec, &nRecorder::recordingChanged, this, &nRecorderWin::update);
     update();
+}
+
+void nRecorderWin::changeEvent(QEvent *e) {
+    if (uiReady && e->type()==QEvent::FontChange) {
+        QFont fixed=QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        fixed.setPointSizeF(font().pointSizeF());
+        text->setFont(fixed);
+    }
+    QWidget::changeEvent(e);
 }
 
 void nRecorderWin::update() {

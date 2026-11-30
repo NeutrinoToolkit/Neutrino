@@ -89,6 +89,17 @@ when it changes. **Window → Open by name** (Ctrl+X) opens one by its name. At 
 - <img src="../icons/gearPy.png" width="16" />: **Help** (their page of this help, F1), **Copy as Python** (the commands that set the values of the window),
   **Show widget names** (their names for Python), a screenshot of the window.
 
+Preferences
+-----------
+
+**Preferences** (also in the toolbar of the tools): among the others,
+
+- **Icons**: the size of the icons of the toolbars, in pixels (the window, its tools, and the windows opened later),
+  and their theme.
+- **Global font**: the font of the image (rulers, colorbar) and of the plots of the tools.
+- **Panels font**: the font and size of the tools (and of the Python recorder), applied at once to those open and
+  to those opened later.
+
 Python
 ------
 
@@ -96,5 +107,12 @@ The `neutrino` module (`pip install neutrino-toolkit`) opens Neutrino windows fr
 numpy arrays and the tools driven by script: `win.openPan("Find_peaks")`, then `pan.set(name, value)`,
 `pan.button(name)`... with the names of the widgets (<img src="../icons/gearPy.png" width="16" /> → **Show widget
 names**, or **Copy as Python** for all the values of a tool).
+
+- **File → Python recorder**: **Record** writes what is done in the window as a Python script (open files, open
+  tools, the values changed, the buttons pressed, the image operations); **Copy** and **Save** take it. While
+  recording, a red dot is in the status bar. Only what the user does is written: what a tool or a session does by
+  itself is replayed by the commands (e.g. the tools of a `.neus` are taken with `w.getPan(...)`).
+- **Image → Copy as Python**: the script that makes the shown image again from its history: the files it comes
+  from, then the tools that made it with their values and their commands, in the order they ran.
 
 The full description is on the page [Python](PythonREADME.html).

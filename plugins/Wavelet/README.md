@@ -88,3 +88,7 @@ The unwrapped phase still contains the carrier (the tilt of the unperturbed frin
 - **Subtract**: the result is `No carrier` or `Ref removed`, in fringes.
 
 The phase is then ready for the **Integral inversion** pan (with the phase in fringes).
+
+The same images and values always give the same phase. (The filters used to be computed with an FFT plan chosen by
+timing, different from one run to the next: the phase could change by whole fringes on some pixels near the edges.
+The environment variable `NEUTRINO_FFTW_MEASURE` brings that choice back, e.g. to compare.)

@@ -81,13 +81,102 @@ def run(*files):
     except NameError:
         ipython = None
     if ipython is not None:
-        ipython.enable_gui("qt")
+        # ipython.enable_gui("qt")
+        _enable_ipython_gui(ipython)
         return win
     if _interactive():
         return win
     if QApplication is not None:
         return QApplication.instance().exec()
     return _neutrino.exec()
+
+_hook_loop = None  # the Qt event loop of the IPython input hook (kept between the calls)
+_ns_modal = None   # macOS: a function that tells whether the application shows a modal panel (None: not known)
+
+
+def _native_modal_open():
+    """True if macOS shows a modal panel of this process ([NSApp modalWindow]): the native dialogs (print, file,
+    colors...) that Qt does not always see (activeModalWidget is None with the print dialog). False elsewhere"""
+    global _ns_modal
+    import sys
+    if sys.platform != "darwin":
+        return False
+    if _ns_modal is None:
+        try:
+            import ctypes
+            import ctypes.util
+            objc = ctypes.cdll.LoadLibrary(ctypes.util.find_library("objc"))
+            objc.objc_getClass.restype = ctypes.c_void_p
+            objc.objc_getClass.argtypes = [ctypes.c_char_p]
+            objc.sel_registerName.restype = ctypes.c_void_p
+            objc.sel_registerName.argtypes = [ctypes.c_char_p]
+            send = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
+            ns_app_class = objc.objc_getClass(b"NSApplication")
+            shared = objc.sel_registerName(b"sharedApplication")
+            modal = objc.sel_registerName(b"modalWindow")
+            _ns_modal = lambda: bool(send(send(ns_app_class, shared), modal))  # noqa: E731
+        except Exception:
+            _ns_modal = lambda: False  # noqa: E731
+    return _ns_modal()
+
+
+def _ipython_inputhook(context):
+    """The Qt input hook of IPython (IPython/terminal/pt_inputhooks/qt.py) without quitting the Qt event loop while
+    a modal dialog is open: IPython quits it as soon as the prompt has something to do (also its own timers, not only
+    a key), and on macOS that closes the native dialogs (the file and print dialogs appeared and disappeared at once).
+    With a modal dialog (for Qt, or for macOS: _native_modal_open) the prompt waits for it to be closed"""
+    global _hook_loop
+    import sys
+    from PySide6.QtCore import QEventLoop, QSocketNotifier, QTimer
+    from PySide6.QtWidgets import QApplication
+    app = QApplication.instance()
+    if app is None or context.input_is_ready():
+        return
+    if _hook_loop is None:
+        _hook_loop = QEventLoop(app)
+    loop = _hook_loop
+
+    def quit_when_free():
+        # if QApplication.activeModalWidget() is not None:
+        if QApplication.activeModalWidget() is not None or _native_modal_open():
+            QTimer.singleShot(100, quit_when_free)
+        else:
+            loop.exit()
+
+    if sys.platform == "win32":
+        # (as IPython: the socket notifier does not work on Windows, polling every 10 ms)
+        timer = QTimer()
+        timer.setSingleShot(True)
+        timer.timeout.connect(quit_when_free)
+        while not context.input_is_ready():
+            timer.start(10)
+            loop.exec()
+            timer.stop()
+    else:
+        notifier = QSocketNotifier(context.fileno(), QSocketNotifier.Type.Read)
+
+        def ready():
+            notifier.setEnabled(False)  # (it fires as long as there is something to read)
+            quit_when_free()
+
+        notifier.activated.connect(ready)
+        notifier.setEnabled(True)
+        try:
+            loop.exec()
+        finally:
+            notifier.setEnabled(False)
+
+
+def _enable_ipython_gui(ipython):
+    """%gui with the input hook above (PySide6); the one of IPython (%gui qt) otherwise"""
+    try:
+        import PySide6.QtWidgets  # noqa: F401
+        from IPython.terminal.pt_inputhooks import register
+        register("neutrino", _ipython_inputhook)
+        ipython.enable_gui("neutrino")
+    except Exception:
+        ipython.enable_gui("qt")
+
 
 # old: only the event loop (the QApplication and the windows made by the caller), 0 in a console
 # def run():

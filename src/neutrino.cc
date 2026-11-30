@@ -259,9 +259,14 @@ neutrino::neutrino():
     // (the label is made here: Designer cannot put widgets in a status bar)
     connect(actionPython_recorder, &QAction::triggered, this, &neutrino::showRecorder);
     connect(actionCopy_image_python, &QAction::triggered, this, &neutrino::copyImageScript);
-    QLabel *recordingLabel=new QLabel(tr("\u25CF recording python"), this);
-    recordingLabel->setStyleSheet("color: red");
-    recordingLabel->setToolTip(tr("File > Python recorder"));
+    // QLabel *recordingLabel=new QLabel(tr("\u25CF recording python"), this);
+    // recordingLabel->setStyleSheet("color: red");
+    // recordingLabel->setToolTip(tr("File > Python recorder"));
+    // just a red dot (the text is in the tooltip)
+    QLabel *recordingLabel=new QLabel(this);
+    recordingLabel->setFixedSize(10,10);
+    recordingLabel->setStyleSheet("background-color: red; border-radius: 5px");
+    recordingLabel->setToolTip(tr("Recording python (File > Python recorder)"));
     recordingLabel->hide();
     statusBar()->addPermanentWidget(recordingLabel);
     connect(recorder, &nRecorder::recordingChanged, recordingLabel, &QLabel::setVisible);

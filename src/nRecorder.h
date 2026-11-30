@@ -154,7 +154,7 @@ private:
 
     void addLine(const QString &line, const QString &key=QString());
     void insertLine(int pos, const QString &line);
-    QString panVarFor(nGenericPan*);
+    QString panVarFor(nGenericPan*, int *pos=nullptr);
     QString newPanVar(nGenericPan*);
     void writePanState(nGenericPan*, const QString &var, const QList<Entry> &defaults);
     void addSet(nGenericPan*, const QString &name, int occurrence, const QString &value);
