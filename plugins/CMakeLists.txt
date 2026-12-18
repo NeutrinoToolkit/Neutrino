@@ -16,6 +16,12 @@ if (${NEUTRINOPLUGINS})
     # PyShell (PythonQt) is replaced by the neutrino python module (python/README.md): removed
     # list(APPEND NEUTRINO_SKIP_PLUGINS PyShell)
 
+    # the wheel does not link QtMultimedia (since PySide6 6.12.1 it needs the system libva: the import failed
+    # without it): no Camera, the only plugin that uses it
+    if (NEUTRINO_WHEEL)
+        list(APPEND NEUTRINO_SKIP_PLUGINS Camera)
+    endif()
+
     message(STATUS "Scanning plugins directory")
 
     # FILE(GLOB allfiles "*" LIST_DIRECTORIES true)

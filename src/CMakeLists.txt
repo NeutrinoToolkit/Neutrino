@@ -52,6 +52,9 @@ add_custom_target(NeutrinoVersion
 set_source_files_properties(${VERSION_CC} PROPERTIES GENERATED TRUE SKIP_AUTOGEN ON)
 
 set(MODULES Core Gui Widgets Svg PrintSupport Network Multimedia MultimediaWidgets)
+if (NEUTRINO_WHEEL) # no QtMultimedia in the wheel (plugins/CMakeLists.txt: no Camera)
+    list(REMOVE_ITEM MODULES Multimedia MultimediaWidgets)
+endif()
 
 find_package(Qt6 COMPONENTS ${MODULES} REQUIRED)
 

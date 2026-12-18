@@ -33,6 +33,9 @@ MACRO(ADD_NEUTRINO_PLUGIN)
     endif()
 
     set(MODULES Core Gui Widgets Svg PrintSupport Network Multimedia MultimediaWidgets)
+    if (NEUTRINO_WHEEL) # no QtMultimedia in the wheel (plugins/CMakeLists.txt: no Camera)
+        list(REMOVE_ITEM MODULES Multimedia MultimediaWidgets)
+    endif()
     find_package(Qt6 COMPONENTS ${MODULES} REQUIRED)
 
     add_definitions(${QT_DEFINITIONS})
