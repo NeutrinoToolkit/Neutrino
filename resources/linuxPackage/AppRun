@@ -4,9 +4,11 @@ set -e
 
 this_dir="$(readlink -f "$(dirname "$0")")"
 
-source "$this_dir"/apprun-hooks/"linuxdeploy-plugin-qt-hook.sh"
+# hooks written by the linuxdeploy plugins, if any (linuxdeploy-plugin-qt writes none for Qt 6: qt.conf is enough)
+for hook in "$this_dir"/apprun-hooks/*.sh; do
+    if [ -f "$hook" ]; then source "$hook"; fi
+done
 
-export LD_LIBRARY_PATH="$this_dir"/usr/lib
+export LD_LIBRARY_PATH="$this_dir/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 exec "$this_dir"/usr/bin/Neutrino "$@"
-
