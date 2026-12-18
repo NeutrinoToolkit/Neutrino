@@ -85,3 +85,9 @@ repair-wheel-command = 'delvewheel repair --add-path "C:/Program Files/LLVM/bin"
 before-all = "bash {project}/python/ci/before_all_macos.sh"
 environment = { CMAKE_PREFIX_PATH = "$HOME/Qt/current", MACOSX_DEPLOYMENT_TARGET = "15.0" }
 repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} -w {dest_dir} -v {wheel} --exclude Qt --ignore-missing-dependencies"
+
+# Intel: the dependencies from MacPorts (python/ci/before_all_macos.sh), /usr/local (Homebrew of the runner) is ignored
+[[tool.cibuildwheel.overrides]]
+select = "*-macosx_x86_64"
+inherit.environment = "append"
+environment = { CMAKE_PREFIX_PATH = "$HOME/Qt/current:/opt/local", CMAKE_ARGS = "-DCMAKE_IGNORE_PREFIX_PATH=/usr/local '-DOpenMP_C_FLAGS=-Xclang -fopenmp -I/opt/local/include/libomp' '-DOpenMP_CXX_FLAGS=-Xclang -fopenmp -I/opt/local/include/libomp' -DOpenMP_C_LIB_NAMES=omp -DOpenMP_CXX_LIB_NAMES=omp -DOpenMP_omp_LIBRARY=/opt/local/lib/libomp/libomp.dylib" }

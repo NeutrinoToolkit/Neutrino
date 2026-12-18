@@ -351,6 +351,7 @@ jobs:
   # the python module (pip install neutrino-toolkit): cibuildwheel, configured in pyproject.toml ([tool.cibuildwheel])
   wheels:
     continue-on-error: true
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
