@@ -73,6 +73,7 @@ private:
     void openAllFrames(QTreeWidgetItem *);
     void openFramesMean(QTreeWidgetItem *);
     void copyValues(QTreeWidgetItem *);
+    void showTable(QTreeWidgetItem *);
     void showImages(std::vector<physD> &);
     QList<nPhysD*> openedPhys;      // images opened by this window (the ones "erase previous" removes)
 };

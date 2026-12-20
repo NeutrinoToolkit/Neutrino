@@ -27,6 +27,14 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QInputDialog>
+#include <algorithm>
+#include <climits>
+#include <numeric>
+#include <QTableView>
+#include <QHeaderView>
+#include <QAbstractTableModel>
+#include <QVBoxLayout>
+#include <QPushButton>
 
 // item columns: 0 name, 1 type, 2 data, 3 (hidden) path in the file (file name for the top-level items)
 // Qt::UserRole of column 0: nHdf5::Kind of a dataset
@@ -109,6 +117,8 @@ void OpenHdf5::addNode(QTreeWidgetItem *item, const nHdf5::Node &node) {
             item2->setData(3,0,QString::fromStdString(child.path));
             item2->setData(0,Qt::UserRole,(int)child.kind);
             if (child.kind==nHdf5::Kind::frames) item2->setData(0,Qt::UserRole+1,(qulonglong)child.dims[0]);
+            item2->setData(0,Qt::UserRole+2,child.matrix);
+            if (child.matrix) item2->setData(0,Qt::UserRole+3,QSize((int)std::min<hsize_t>(child.dims[1],INT_MAX),(int)std::min<hsize_t>(child.dims[0],INT_MAX)));
             if (child.kind==nHdf5::Kind::image || child.kind==nHdf5::Kind::frames) {
                 // images in blue, with their groups expanded
                 QTreeWidgetItem *dataParent=item2->parent();
@@ -182,17 +192,28 @@ void OpenHdf5::saveFile() {
     }
 }
 
-// double click: images are opened, 1D data copied, for frames the choice
+// double click: images are opened, 1D data shown in a table, for frames the choice; small 2D datasets (both sizes
+// below 100, but not a few columns) can be either: the choice, with the guess in bold
 void OpenHdf5::openData(QTreeWidgetItem *item, int) {
     // QString dataName=item->data(3,0).toString();
     // nparent->showPhys(phys_open_Hdf5(getFilename(item),dataName.toStdString()));
     // (showPhys shows only images already in neutrino: nothing was ever shown)
-    switch ((nHdf5::Kind)item->data(0,Qt::UserRole).toInt()) {
+    nHdf5::Kind kind=(nHdf5::Kind)item->data(0,Qt::UserRole).toInt();
+    QSize size=item->data(0,Qt::UserRole+3).toSize();
+    if (item->data(0,Qt::UserRole+2).toBool() && size.width()<100 && size.height()<100 && std::min(size.width(),size.height())>3) {
+        QMenu menu(this);
+        QAction *table=menu.addAction(tr("Show table"), this, [=](){ showTable(item); });
+        QAction *image=menu.addAction(tr("Open as image"), this, [=](){ openImage(item); });
+        menu.setDefaultAction(kind==nHdf5::Kind::image ? image : table);
+        menu.exec(QCursor::pos(), menu.defaultAction());
+        return;
+    }
+    switch (kind) {
     case nHdf5::Kind::image:
         openImage(item);
         break;
     case nHdf5::Kind::data1D:
-        copyValues(item);
+        showTable(item);
         break;
     case nHdf5::Kind::frames: {
         QMenu *menu=dataMenu(item);
@@ -213,6 +234,9 @@ QMenu *OpenHdf5::dataMenu(QTreeWidgetItem *item) {
     switch ((nHdf5::Kind)item->data(0,Qt::UserRole).toInt()) {
     case nHdf5::Kind::image:
         menu->addAction(tr("Open"), this, [=](){ openImage(item); });
+        if (item->data(0,Qt::UserRole+2).toBool()) {
+            menu->addAction(tr("Show table"), this, [=](){ showTable(item); });
+        }
         break;
     case nHdf5::Kind::frames:
         menu->addAction(tr("Open mean of the frames"), this, [=](){ openFramesMean(item); });
@@ -220,7 +244,11 @@ QMenu *OpenHdf5::dataMenu(QTreeWidgetItem *item) {
         menu->addAction(tr("Open all frames"), this, [=](){ openAllFrames(item); });
         break;
     case nHdf5::Kind::data1D:
+        menu->addAction(tr("Show table"), this, [=](){ showTable(item); });
         menu->addAction(tr("Copy values"), this, [=](){ copyValues(item); });
+        if (item->data(0,Qt::UserRole+2).toBool()) {
+            menu->addAction(tr("Open as image"), this, [=](){ openImage(item); });
+        }
         break;
     default:
         break;
@@ -312,21 +340,125 @@ void OpenHdf5::showImages(std::vector<physD> &images) {
     }
 }
 
+namespace {
+
+// the rows of a table as text: one row per line, columns separated by tabs, C locale (the system locale gave
+// decimal commas)
+QString tableText(const std::vector<double> &data, size_t columns, const std::vector<int> &rows) {
+    QLocale cloc(QLocale::C);
+    QString text;
+    for (int row : rows) {
+        for (size_t col = 0; col < columns; col++) {
+            if (col) text += '\t';
+            text += cloc.toString(data[row*columns+col],'g',10);
+        }
+        text += '\n';
+    }
+    return text;
+}
+
+std::vector<int> allRows(const std::vector<double> &data, size_t columns) {
+    std::vector<int> rows(data.size()/columns);
+    std::iota(rows.begin(), rows.end(), 0);
+    return rows;
+}
+
+}
+
 void OpenHdf5::copyValues(QTreeWidgetItem *item) {
     std::vector<double> data;
+    size_t columns=1;
     std::string error;
-    if (nHdf5::readData1D(QFile::encodeName(getFilename(item)).toStdString(), item->data(3,0).toString().toStdString(), data, error)) {
-        // one value per line, C locale (the system locale gave decimal commas)
-        QString str_data;
-        QLocale cloc(QLocale::C);
-        for (auto &val : data) {
-            str_data += cloc.toString(val,'g',10) + "\n";
-        }
-        QApplication::clipboard()->setText(str_data);
-        statusbar->showMessage(QLocale().toString((int)data.size()) + tr(" values copied into the clipboard"));
+    if (nHdf5::readTable(QFile::encodeName(getFilename(item)).toStdString(), item->data(3,0).toString().toStdString(), data, columns, error)) {
+        QApplication::clipboard()->setText(tableText(data, columns, allRows(data, columns)));
+        statusbar->showMessage(QLocale().toString((int)(data.size()/columns)) + tr(" rows copied into the clipboard"));
     } else {
         statusbar->showMessage(QString::fromStdString(error));
     }
+}
+
+namespace {
+
+// the values of a table, one row per row of the view (row header: the index, from 0): a model and
+// not a QTableWidget, which would make one item per value
+class ValuesModel : public QAbstractTableModel {
+public:
+    ValuesModel(std::vector<double> &&vals, size_t cols, QObject *parent) : QAbstractTableModel(parent), values(std::move(vals)), columns(cols) {}
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override { return parent.isValid() ? 0 : (int)(values.size()/columns); }
+    int columnCount(const QModelIndex &parent = QModelIndex()) const override { return parent.isValid() ? 0 : (int)columns; }
+    QVariant data(const QModelIndex &index, int role) const override {
+        if (!index.isValid()) return QVariant();
+        if (role==Qt::DisplayRole) return QLocale().toString(values[index.row()*columns+index.column()],'g',10);
+        if (role==Qt::TextAlignmentRole) return int(Qt::AlignRight|Qt::AlignVCenter);
+        return QVariant();
+    }
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override {
+        if (role!=Qt::DisplayRole) return QVariant();
+        if (orientation==Qt::Vertical) return section;
+        return columns==1 ? QVariant(QObject::tr("value")) : QVariant(section);
+    }
+    std::vector<double> values;
+    size_t columns;
+};
+
+}
+
+// a small window with the values of a 1D or 2D dataset (columns: see nHdf5::readTable); Copy (also
+// Ctrl+C) puts the selected rows, or all of them with no selection, in the clipboard: as in copyValues
+void OpenHdf5::showTable(QTreeWidgetItem *item) {
+    std::vector<double> data;
+    size_t columns=1;
+    std::string error;
+    QString path=item->data(3,0).toString();
+    if (!nHdf5::readTable(QFile::encodeName(getFilename(item)).toStdString(), path.toStdString(), data, columns, error)) {
+        statusbar->showMessage(QString::fromStdString(error));
+        return;
+    }
+
+    QWidget *win=new QWidget(this, Qt::Tool);
+    win->setAttribute(Qt::WA_DeleteOnClose);
+    win->setWindowTitle(item->text(0)+" ("+item->data(2,0).toString()+")");
+    win->setToolTip(getFilename(item)+"::"+path);
+
+    QTableView *view=new QTableView(win);
+    ValuesModel *model=new ValuesModel(std::move(data), columns, view);
+    view->setModel(model);
+    view->setSelectionBehavior(QAbstractItemView::SelectRows);
+    view->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    if (columns<=8) view->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    view->verticalHeader()->setDefaultSectionSize(view->fontMetrics().height()+4);
+
+    auto copy=[this, view, model]() {
+        QModelIndexList selected=view->selectionModel()->selectedRows();
+        std::vector<int> rows;
+        if (selected.isEmpty()) {
+            rows=allRows(model->values, model->columns);
+        } else {
+            for (auto &index : selected) rows.push_back(index.row());
+            std::sort(rows.begin(), rows.end());
+        }
+        QApplication::clipboard()->setText(tableText(model->values, model->columns, rows));
+        statusbar->showMessage(QLocale().toString((int)rows.size()) + tr(" rows copied into the clipboard"));
+    };
+
+    QAction *copyAction=new QAction(tr("Copy"), view);
+    copyAction->setShortcut(QKeySequence::Copy);
+    copyAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    connect(copyAction, &QAction::triggered, win, copy);
+    view->addAction(copyAction);
+    view->setContextMenuPolicy(Qt::ActionsContextMenu);
+
+    QPushButton *copyButton=new QPushButton(tr("Copy"), win);
+    copyButton->setToolTip(tr("Copy the selected rows (all of them if none is selected): columns separated by tabs"));
+    connect(copyButton, &QPushButton::clicked, win, copy);
+
+    QVBoxLayout *layout=new QVBoxLayout(win);
+    layout->setContentsMargins(4,4,4,4);
+    layout->addWidget(view);
+    layout->addWidget(copyButton);
+    // up to 8 columns without scrolling
+    win->resize(std::min<int>(240+80*(columns-1), 800), 360);
+    win->show();
 }
 
 // old implementation, before nHdf5io (not compiled):

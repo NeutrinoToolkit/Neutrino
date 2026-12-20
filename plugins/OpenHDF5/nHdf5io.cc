@@ -74,6 +74,15 @@ bool isNumeric(hid_t type) {
     return cls == H5T_INTEGER || cls == H5T_FLOAT;
 }
 
+// 1D, or 2D looking like a few columns of data rather than an image (shown as a table): the smallest size up to 3
+// (a row, a column, x-y or x-y-error...), or up to 16 if the other size is at least 8 times larger
+bool isTable(const std::vector<hsize_t> &dims) {
+    if (dims.size() <= 1) return true;
+    if (dims.size() != 2) return false;
+    hsize_t small = std::min(dims[0], dims[1]), large = std::max(dims[0], dims[1]);
+    return small <= 3 || (small <= 16 && large >= 8 * small);
+}
+
 // 2D arrays of numbers (a dataset of them is read as their mean)
 bool isImageArray(hid_t type) {
     if (H5Tget_class(type) != H5T_ARRAY || H5Tget_array_ndims(type) != 2) return false;
@@ -170,7 +179,8 @@ void scanDataset(hid_t did, Node &node) {
     node.dataText = joinDims(node.dims);
     size_t rank = node.dims.size();
     if (isNumeric(type)) {
-        if (rank <= 1) node.kind = Kind::data1D;
+        node.matrix = (rank == 2);
+        if (isTable(node.dims)) node.kind = Kind::data1D;
         else if (rank == 2) node.kind = Kind::image;
         else if (rank == 3) {
             node.kind = Kind::frames;
@@ -511,12 +521,12 @@ bool readFramesMean(const std::string &fname, const std::string &path, physD &im
     return true;
 }
 
-bool readData1D(const std::string &fname, const std::string &path, std::vector<double> &data, std::string &error) {
+bool readTable(const std::string &fname, const std::string &path, std::vector<double> &data, size_t &columns, std::string &error) {
     QuietErrors quiet;
     Dataset ds;
     if (!openDataset(fname, path, ds, error)) return false;
-    if (!isNumeric(ds.type) || ds.dims.size() > 1) {
-        error = path + " is not a 1D dataset of numbers";
+    if (!isNumeric(ds.type) || ds.dims.size() > 2) {
+        error = path + " is not a 1D or 2D dataset of numbers";
         return false;
     }
     hssize_t n = H5Sget_simple_extent_npoints(ds.space);
@@ -525,6 +535,21 @@ bool readData1D(const std::string &fname, const std::string &path, std::vector<d
         error = "cannot read " + path;
         return false;
     }
+    columns = 1;
+    if (ds.dims.size() == 2) {
+        hsize_t rows = ds.dims[0], cols = ds.dims[1];
+        if (!isTable(ds.dims) || cols <= rows) {
+            columns = cols; // [many][few] or an image: as stored
+        } else {
+            // [few][many]: transposed, the long size along the rows
+            std::vector<double> tr(data.size());
+            for (hsize_t r = 0; r < rows; r++)
+                for (hsize_t c = 0; c < cols; c++) tr[c * rows + r] = data[r * cols + c];
+            data.swap(tr);
+            columns = rows;
+        }
+    }
+    if (columns == 0) columns = 1; // empty
     return true;
 }
 

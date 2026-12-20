@@ -57,7 +57,7 @@ private:
 // what can be done with a dataset
 enum class Kind {
     none,       // not readable as numbers (string, compound, enum, 4D...)
-    data1D,     // numbers: copied as text
+    data1D,     // numbers in 1D, or 2D looking like columns of data (see isTable in nHdf5io.cc): shown as a table
     image,      // 2D numbers, or a dataset of 2D arrays (their mean)
     frames      // 3D numbers [frame][y][x]
 };
@@ -77,6 +77,7 @@ struct Node {
     std::string typeText;               // type of the dataset (or link target)
     std::string dataText;               // dimensions, members...
     Kind kind = Kind::none;
+    bool matrix = false;                // 2D numbers: both an image and a table can be opened (the kind is the default)
     std::vector<hsize_t> dims;          // dataspace dimensions (for image: [h][w], frames: [n][h][w])
     std::vector<Attribute> attributes;
     std::vector<Node> children;
@@ -93,8 +94,9 @@ bool readFrame(const std::string &fname, const std::string &path, hsize_t frame,
 bool readFrames(const std::string &fname, const std::string &path, std::vector<physD> &images, std::string &error);
 bool readFramesMean(const std::string &fname, const std::string &path, physD &image, std::string &error);
 
-// a 1D dataset as numbers
-bool readData1D(const std::string &fname, const std::string &path, std::vector<double> &data, std::string &error);
+// a 1D or 2D dataset of numbers as a table: data row after row (row-major), with its number of columns; the
+// [few][many] datasets that isTable takes as columns are transposed (the long size along the rows)
+bool readTable(const std::string &fname, const std::string &path, std::vector<double> &data, size_t &columns, std::string &error);
 
 // write an image as /neutrino (float64, chunked, deflate if available) with origin, scale and names
 bool writeImage(const physD &image, const std::string &fname, const std::string &version, std::string &error);
