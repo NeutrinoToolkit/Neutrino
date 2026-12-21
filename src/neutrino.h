@@ -158,8 +158,12 @@ public slots:
     // File
     neutrino* fileNew();
 
-    QList<nPhysD*> fileOpen(QString=QString(""));
+    // opener: a plugin or "Neutrino" (its own readers). Empty: neutrino if it can, or else the first plugin that
+    // can (nPanPlug::forFile); it never asks (python, other plugins). No file: the dialog
+    QList<nPhysD*> fileOpen(QString=QString(""), QString opener=QString());
     QList<nPhysD*> fileOpen(QStringList);
+    // a file opened by the user: asks what to use if several can open it (neutrino and the plugins)
+    QList<nPhysD*> fileOpenAsk(QString);
     void fileReopen();
 
     QString getFileSave();

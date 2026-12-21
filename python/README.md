@@ -55,7 +55,8 @@ Windows: `neutrino.Window`
 * `w.addPhys(array, name)`, `w.addShowPhys(array, name)` add a 2D array (copied, as float64) and return the `Image`
 * `w.currentBuffer()` the pixels of the shown image (a numpy copy), `w.currentImage()` the shown `Image`,
   `w.images()` all of them
-* `w.fileOpen(filename)` returns the list of the `Image`s of the file, `w.fileSave(...)`
+* `w.fileOpen(filename)` returns the list of the `Image`s of the file, `w.fileSave(...)`. A file that Neutrino
+  cannot read is given to the plugin that can (e.g. `.h5` to `OpenHdf5`); `w.fileOpen(filename, "MUSE")` chooses it
 * `w.openPan(name)` opens a tool (`neutrino.plugins()` the names; `ValueError` for an unknown name), `w.getPan(name)` (`None` if it is not open), `w.pans()`,
   `w.newPan("name")` an empty tool with that name (its title, `w.getPan("name")`), for PySide widgets: see
   `Pan` below

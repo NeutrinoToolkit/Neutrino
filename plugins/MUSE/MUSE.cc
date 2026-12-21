@@ -81,7 +81,9 @@ MUSE::MUSE(neutrino *nnparent) : nGenericPan(nnparent),
     QShortcut *openFile = new QShortcut(QKeySequence(Qt::Key_O),this);
     connect(openFile, &QShortcut::activated, this, &MUSE::loadCube);
 
-	loadCube();
+	// loadCube();
+    // asks for a file, unless neutrino gives one (openFile is called just after the constructor)
+    QTimer::singleShot(0, this, [this]() { if (!fileGiven) loadCube(); });
 }
 
 void MUSE::on_actionMovie_triggered() {
@@ -385,21 +387,44 @@ QVariant MUSE::extractData(QString key, QStringList values) {
 	return retval;
 }
 
+bool MUSE::canOpen(const QString &fname) {
+    fitsfile *fptr=nullptr;
+    int status=0;
+    if (fits_open_file(&fptr, QFile::encodeName(fname).constData(), READONLY, &status)) {
+        fits_clear_errmsg();
+        return false;
+    }
+    bool found=false;
+    while (!status && !found) {
+        int hdutype=0, naxis=0;
+        fits_get_hdu_type(fptr, &hdutype, &status);
+        if (hdutype==IMAGE_HDU) fits_get_img_dim(fptr, &naxis, &status);
+        found = !status && naxis==3;
+        if (!found) fits_movrel_hdu(fptr, 1, nullptr, &status); // END_OF_FILE after the last one
+    }
+    status=0;
+    fits_close_file(fptr, &status);
+    fits_clear_errmsg();
+    return found;
+}
+
 void MUSE::loadCube() {
+    QString fname=QFileDialog::getOpenFileName(this,tr("Open MUSE file"),property("NeuSave-fileMUSE").toString(),tr("MUSE Cube")+QString(" (*.fits);;")+tr("Any file")+QString(" (*)"));
+    if (!fname.isEmpty()) openFile(fname);
+}
+
+void MUSE::openFile(QString fname) {
+    fileGiven=true;
     try {
-        openCube();
+        openCube(fname);
     } catch (std::exception &e) {
         nCore::self()->showException(e.what());
     }
 }
 
 // void MUSE::loadCube() {
-void MUSE::openCube() {
-	QFileDialog fd;
-    QString fname=fd.getOpenFileName(this,tr("Open MUSE file"),property("NeuSave-fileMUSE").toString(),tr("MUSE Cube")+QString(" (*.fits);;")+tr("Any file")+QString(" (*)"));
-
+void MUSE::openCube(QString fname) {
     if (!fname.isEmpty()) {
-        fd.close();
         setProperty("NeuSave-fileMUSE", fname);
 
 

@@ -2286,6 +2286,45 @@ std::vector <physD> physFormat::phys_open(std::string fname, bool separate_rgb) 
     return retPhys;
 }
 
+bool physFormat::phys_can_open(std::string fname) {
+    const size_t dot = fname.find_last_of('.');
+    if (dot == std::string::npos) return false;
+    std::string ext = fname.substr(dot + 1);
+    std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+
+    if (ext == "hdf") {
+        // HDF4: an HDF5 file can have the same extension
+        char magic[4] = {0, 0, 0, 0};
+        std::ifstream ifile(fname.c_str(), std::ios::in | std::ios::binary);
+        ifile.read(magic, 4);
+        if (!ifile || std::string(magic, 4) != "\x0e\x03\x13\x01") return false;
+    }
+#ifdef HAVE_LIBCFITSIO
+    if (ext.substr(0,3) == "fit") {
+        // phys_open_fits reads the 2D images (not the cubes nor the tables)
+        fitsfile *fptr = nullptr;
+        int status = 0;
+        bool found = false;
+        if (!fits_open_file(&fptr, fname.c_str(), READONLY, &status)) {
+            while (!status && !found) {
+                int hdutype = 0, naxis = 0;
+                fits_get_hdu_type(fptr, &hdutype, &status);
+                if (hdutype == IMAGE_HDU) fits_get_img_dim(fptr, &naxis, &status);
+                found = !status && naxis == 2;
+                if (!found) fits_movrel_hdu(fptr, 1, nullptr, &status); // END_OF_FILE after the last one
+            }
+            status = 0;
+            fits_close_file(fptr, &status);
+        }
+        fits_clear_errmsg();
+        return found;
+    }
+#endif
+    if (ext.substr(0,3) == "tif") ext = "tif";
+    const std::vector<std::string> formats = phys_image_open_formats();
+    return std::find(formats.begin(), formats.end(), ext) != formats.end();
+}
+
 std::vector<std::string> physFormat::phys_image_open_formats() {
 
     std::vector<std::string> retval=phys_image_save_formats();

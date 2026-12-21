@@ -26,6 +26,7 @@
 #define npanplug_H
 
 #include <QString>
+#include <QStringList>
 #include <QIcon>
 #include <QKeySequence>
 #include <functional>
@@ -46,11 +47,17 @@ struct nPanPlug {
     std::function<QKeySequence()> shortcut;
     int order;                                  // position of the toolbar button
     std::function<nGenericPan*(neutrino*)> create;
+    QStringList extensions;                     // files it can open (lowercase, no dot): see forFile
+    std::function<bool(const QString&)> canOpen; // looks inside a file with such an extension (empty: all of them)
 
     // all the plugins, sorted by name
     static const std::vector<nPanPlug>& all();
     // returns nullptr if there is no plugin with that name
     static const nPanPlug* find(const QString &name);
+    // the plugins that can open a file (its extension and canOpen), sorted by name: with nGenericPan::openFile,
+    // called by neutrino::fileOpen. If the file can be opened by several of them, or also by neutrino itself,
+    // neutrino::fileOpenAsk asks the user
+    static std::vector<const nPanPlug*> forFile(const QString &fname);
     // the plugin registered with a name already present is ignored
     static bool add(nPanPlug plug);
 
@@ -58,16 +65,22 @@ private:
     static std::vector<nPanPlug>& registry();
 };
 
-// NEUTRINO_PLUGIN(class, menu entry, icon, shortcut, order): only the class is needed.
+// NEUTRINO_PLUGIN(class, menu entry, icon, shortcut, order, extensions, canOpen): only the class is needed.
+// extensions: a string separated by spaces, e.g. "h5 hdf5" (the class must then override nGenericPan::openFile)
+// canOpen: a function bool(const QString&), quick, to claim only some of the files with these extensions
 // The inline variable is initialised once, even if the header is included by several files (moc, other plugins)
-#define NEUTRINO_PLUGIN5(__class_name,__menu_entry, __menu_icon, __key_shortcut, __order) \
+#define NEUTRINO_PLUGIN7(__class_name,__menu_entry, __menu_icon, __key_shortcut, __order, __extensions, __can_open) \
     inline const bool __class_name##_registered = nPanPlug::add({ \
         #__class_name, #__menu_entry, \
         [] { return QIcon(__menu_icon); }, \
         [] { return QKeySequence(__key_shortcut); }, \
         int(__order), \
-        [](neutrino *neu) -> nGenericPan* { return new __class_name(neu); } });
+        [](neutrino *neu) -> nGenericPan* { return new __class_name(neu); }, \
+        QString(__extensions).toLower().split(' ', Qt::SkipEmptyParts), \
+        __can_open });
 
+#define NEUTRINO_PLUGIN6(__class_name,__menu_entry, __menu_icon, __key_shortcut, __order, __extensions) NEUTRINO_PLUGIN7(__class_name,__menu_entry, __menu_icon, __key_shortcut, __order, __extensions, nullptr )
+#define NEUTRINO_PLUGIN5(__class_name,__menu_entry, __menu_icon, __key_shortcut, __order) NEUTRINO_PLUGIN6(__class_name,__menu_entry, __menu_icon, __key_shortcut, __order, "" )
 #define NEUTRINO_PLUGIN4(__class_name,__menu_entry, __menu_icon, __key_shortcut) NEUTRINO_PLUGIN5(__class_name,__menu_entry, __menu_icon, __key_shortcut, 1 )
 #define NEUTRINO_PLUGIN3(__class_name,__menu_entry, __menu_icon) NEUTRINO_PLUGIN4(__class_name,__menu_entry, __menu_icon, )
 #define NEUTRINO_PLUGIN2(__class_name,__menu_entry) NEUTRINO_PLUGIN3(__class_name,__menu_entry, )

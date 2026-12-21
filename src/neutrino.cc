@@ -627,7 +627,7 @@ void neutrino::openRecentFile()
     if (action) {
         QString fname=action->data().toString();
         nRecorder::UserScope user(this);
-        fileOpen(fname);
+        fileOpenAsk(fname);
     }
 }
 
@@ -711,7 +711,49 @@ QList <nPhysD *> neutrino::fileOpen(QStringList fnames) {
     return imagelist;
 }
 
-QList <nPhysD *> neutrino::fileOpen(QString fname) {
+// true if neutrino can open a file itself
+static bool neutrinoReads(const QString &fname) {
+    const QString suffix=QFileInfo(fname).suffix().toLower();
+    return suffix=="neus" || physFormat::phys_can_open(QFile::encodeName(fname).toStdString()) ||
+           QImageReader::supportedImageFormats().contains(suffix.toLatin1());
+}
+
+QList <nPhysD *> neutrino::fileOpenAsk(QString fname) {
+    QStringList openers;
+    if (QFile(fname).exists()) {
+        if (neutrinoReads(fname)) openers << "Neutrino";
+        for (auto &plug : nPanPlug::forFile(fname)) openers << plug->name;
+    }
+    if (openers.size()<2) return fileOpen(fname);
+
+    QMessageBox dlg(QMessageBox::Question, tr("Open file"), QFileInfo(fname).fileName()+" "+tr("can be opened in several ways.")+"\n"+tr("Which one do you want to use?"), QMessageBox::Cancel, this);
+    QMap<QAbstractButton*, QString> buttons;
+    for (auto &opener : openers) {
+        QPushButton *button=dlg.addButton(QString(opener).replace("_"," "), QMessageBox::AcceptRole);
+        if (buttons.isEmpty()) dlg.setDefaultButton(button);
+        buttons[button]=opener;
+    }
+    dlg.exec();
+    const QString opener=buttons.value(dlg.clickedButton());
+    if (opener.isEmpty()) return QList<nPhysD *>(); // cancelled
+    return fileOpen(fname, opener);
+}
+
+// gives a file to a plugin, in its window if already open
+static void openWithPlugin(neutrino *neu, const nPanPlug *plug, const QString &fname) {
+    nGenericPan *my_pan=nullptr;
+    for (auto &pan : neu->getPanList()) {
+        if (plug->name==pan->metaObject()->className()) {
+            my_pan=pan;
+            my_pan->raiseIt();
+            break;
+        }
+    }
+    if (!my_pan) my_pan=plug->create(neu);
+    my_pan->openFile(fname);
+}
+
+QList <nPhysD *> neutrino::fileOpen(QString fname, QString opener) {
     neutrino *my_neu=this;
 
     QSettings my_set("neutrino","");
@@ -724,7 +766,8 @@ QList <nPhysD *> neutrino::fileOpen(QString fname) {
     QList <nPhysD *> imagelist;
     if (QFile(fname).exists()) {
         // the recorder writes this open if it is the user's, and nothing of what happens inside (a session)
-        nRecorder::FileScope recorded(this, fname);
+        const nPanPlug *plugin=nPanPlug::find(opener); // nullptr for "Neutrino" and for no opener
+        nRecorder::FileScope recorded(this, fname, plugin ? opener : QString());
 
         setProperty("NeuSave-fileOpen", fname);
         if (!property("NeuSave-fileSave").isValid()) {
@@ -735,7 +778,9 @@ QList <nPhysD *> neutrino::fileOpen(QString fname) {
         my_set.endGroup();
 
         QString suffix=QFileInfo(fname).suffix().toLower();
-        if (suffix=="neus") {
+        if (plugin) {
+            openWithPlugin(my_neu, plugin, fname);
+        } else if (suffix=="neus") {
             imagelist=openSession(fname);
         } else {
             std::vector<physD> my_vec;
@@ -885,6 +930,9 @@ QList <nPhysD *> neutrino::fileOpen(QString fname) {
                     }
                 }
                 imagelist=imagelistold;
+            } else if (const auto plugs=nPanPlug::forFile(fname); opener.isEmpty() && !plugs.empty()) {
+                // not an image for neutrino: a plugin registered the extension
+                openWithPlugin(my_neu, plugs.front(), fname);
             } else if (suffix!="neus") {
                 nOpenRAW *openRAW=(nOpenRAW *)getPan("OpenRaw");
                 if (!openRAW) {
@@ -901,6 +949,11 @@ QList <nPhysD *> neutrino::fileOpen(QString fname) {
         for (auto &format : physFormat::phys_image_open_formats()) {
             formats+="*."+ QString::fromStdString(format)+" ";
         }
+        for (auto &plug : nPanPlug::all()) {
+            for (auto &ext : plug.extensions) {
+                if (!formats.contains("*."+ext+" ")) formats+="*."+ext+" ";
+            }
+        }
         formats+=" *.neus);; Images (";
         foreach (QByteArray format, QImageReader::supportedImageFormats() ) {
             formats+="*."+format+" ";
@@ -911,7 +964,7 @@ QList <nPhysD *> neutrino::fileOpen(QString fname) {
 
         QStringList fnames = QFileDialog::getOpenFileNames(this,tr("Open Image(s)"),property("NeuSave-fileOpen").toString(),formats);
         foreach (QString fname, fnames) {
-            imagelist.append(fileOpen(fname));
+            imagelist.append(fileOpenAsk(fname));
         }
     }
     // loading runs the event loop (and restores pans): drop images that have been closed meanwhile
@@ -1548,7 +1601,7 @@ void neutrino::dropEvent(QDropEvent *e) {
         QStringList fileList;
         nRecorder::UserScope user(this);
         foreach (QUrl qurl, e->mimeData()->urls()) {
-            fileOpen(qurl.toLocalFile());
+            fileOpenAsk(qurl.toLocalFile());
         }
     }
 }

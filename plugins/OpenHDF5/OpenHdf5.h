@@ -43,6 +43,7 @@ class OpenHdf5 : public nGenericPan, private Ui::OpenHdf5 {
 
 public:
     Q_INVOKABLE OpenHdf5(neutrino *);
+    static bool canOpen(const QString &fname) { return nHdf5::isHdf5(QFile::encodeName(fname).toStdString()); }
 
 public slots:
     QString getFilename(QTreeWidgetItem*);
@@ -52,6 +53,7 @@ public slots:
     void removeFile();
     void showFile();
     void showFile(QString);
+    void openFile(QString fname) override { showFile(fname); }
     // void scanGroup(hid_t, QTreeWidgetItem *);
     // void scanAttribute(hid_t, QTreeWidgetItem *, nPhysD* = nullptr);
     // void scanDataset(hid_t, QTreeWidgetItem *);
@@ -78,7 +80,8 @@ private:
     QList<nPhysD*> openedPhys;      // images opened by this window (the ones "erase previous" removes)
 };
 
-NEUTRINO_PLUGIN(OpenHdf5,Analysis);
+// (hdf: neutrino opens the HDF4 ones itself, the HDF5 ones come here)
+NEUTRINO_PLUGIN(OpenHdf5,Analysis,"",QKeySequence(),1,"h5 hdf5 hdf nxs",OpenHdf5::canOpen);
 
 //// ai posteri
 //class OpenHdf5Plug : public QObject, nPanPlug {

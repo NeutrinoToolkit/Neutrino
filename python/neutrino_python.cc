@@ -875,11 +875,15 @@ NB_MODULE(_neutrino, m) {
                 }
                 throw nb::value_error(("no action named \""+name+"\" in the window").c_str());
             }, "name"_a, "Triggers an action of the menus of the window by its object name (e.g. actionRotate_left)")
-        .def("fileOpen", [](PyWindow &w, const std::string &fname) {
+        .def("fileOpen", [](PyWindow &w, const std::string &fname, const std::string &plugin) {
+                if (!plugin.empty() && plugin!="Neutrino" && !nPanPlug::find(QString::fromStdString(plugin))) {
+                    throw nb::value_error(("no plugin named \""+plugin+"\"").c_str());
+                }
                 std::vector<PyImage> ret;
-                for (auto &p : w.get()->fileOpen(QString::fromStdString(fname))) ret.push_back(PyImage{w.neu, p});
+                for (auto &p : w.get()->fileOpen(QString::fromStdString(fname), QString::fromStdString(plugin))) ret.push_back(PyImage{w.neu, p});
                 return ret;
-            }, "filename"_a, "Opens a file (all the formats of Neutrino), returns its images")
+            }, "filename"_a, "plugin"_a="", "Opens a file (all the formats of Neutrino), returns its images. Without "
+             "plugin: Neutrino if it can read it, or else the first plugin that can (it never asks)")
         .def("fileSave", [](PyWindow &w, PyImage &img, const std::string &fname) {
                 return w.get()->fileSave(img.get(), QString::fromStdString(fname));
             }, "image"_a, "filename"_a)

@@ -24,6 +24,7 @@
  */
 #include "nPanPlug.h"
 #include <algorithm>
+#include <QFileInfo>
 
 // constructed at the first use: the plugins register themselves from the static initialisation of other files
 std::vector<nPanPlug>& nPanPlug::registry() {
@@ -40,6 +41,15 @@ const nPanPlug* nPanPlug::find(const QString &name) {
         if (plug.name == name) return &plug;
     }
     return nullptr;
+}
+
+std::vector<const nPanPlug*> nPanPlug::forFile(const QString &fname) {
+    std::vector<const nPanPlug*> plugs;
+    const QString suffix=QFileInfo(fname).suffix().toLower();
+    for (auto &plug : registry()) {
+        if (!suffix.isEmpty() && plug.extensions.contains(suffix) && (!plug.canOpen || plug.canOpen(fname))) plugs.push_back(&plug);
+    }
+    return plugs;
 }
 
 bool nPanPlug::add(nPanPlug plug) {

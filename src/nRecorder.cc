@@ -151,10 +151,10 @@ nRecorder::UserScope::~UserScope() {
     if (rec) rec->userScope--;
 }
 
-nRecorder::FileScope::FileScope(neutrino *neu, const QString &fname) : rec(neu ? neu->recorder : nullptr) {
+nRecorder::FileScope::FileScope(neutrino *neu, const QString &fname, const QString &plugin) : rec(neu ? neu->recorder : nullptr) {
     if (!rec) return;
     if (rec->recording && rec->userScope>0 && rec->suppress==0) {
-        rec->addLine("w.fileOpen("+quoted(QFileInfo(fname).absoluteFilePath())+")");
+        rec->addLine("w.fileOpen("+quoted(QFileInfo(fname).absoluteFilePath())+(plugin.isEmpty() ? QString() : ", "+quoted(plugin))+")");
     }
     rec->suppress++;
 }

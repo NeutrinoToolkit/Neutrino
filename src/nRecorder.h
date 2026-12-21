@@ -69,7 +69,8 @@ public:
     // neutrino::fileOpen of an existing file: written if inside a UserScope (and not inside another file)
     class FileScope {
     public:
-        FileScope(neutrino *, const QString &fname);
+        // plugin: the one chosen by the user to open it (empty: not chosen)
+        FileScope(neutrino *, const QString &fname, const QString &plugin=QString());
         ~FileScope();
     private:
         QPointer<nRecorder> rec;

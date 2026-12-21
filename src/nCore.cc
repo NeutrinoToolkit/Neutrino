@@ -161,7 +161,7 @@ bool nCore::eventFilter(QObject *obj, QEvent *ev) {
             if (pan) neu = pan->nparent;
         }
         if (neu == nullptr) neu = new neutrino();
-        neu->fileOpen(static_cast<QFileOpenEvent *>(ev)->file());
+        neu->fileOpenAsk(static_cast<QFileOpenEvent *>(ev)->file());
         ev->accept();
         return true;
     }

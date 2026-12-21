@@ -83,6 +83,9 @@ struct Node {
     std::vector<Node> children;
 };
 
+// true if the content of a file is HDF5, whatever its extension
+bool isHdf5(const std::string &fname);
+
 // the tree of a file; false (and error) if the file cannot be opened
 bool scanFile(const std::string &fname, Node &root, std::string &error);
 

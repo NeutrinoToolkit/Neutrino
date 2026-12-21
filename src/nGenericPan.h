@@ -136,6 +136,9 @@ public slots:
 
     void showMessage(QString);
     void showMessage(QString,int);
+    // a file with one of the extensions registered by the plugin (NEUTRINO_PLUGIN), from neutrino::fileOpen
+    virtual void openFile(QString) { }
+
     virtual void mouseAtMatrix(QPointF) { }
     virtual void mouseAtWorld(QPointF) { }
 

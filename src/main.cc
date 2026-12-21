@@ -90,7 +90,7 @@ int main(int argc, char **argv) {
 
     neutrino *my_neu = new neutrino();
     for (auto &arg : args)
-        my_neu->fileOpen(arg);
+        my_neu->fileOpenAsk(arg);
 
     my_neu->activateWindow();
     return my_app.exec();

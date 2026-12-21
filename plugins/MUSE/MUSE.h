@@ -39,15 +39,20 @@ class MUSE : public nGenericPan, private Ui::MUSE {
 
 public:
     Q_INVOKABLE MUSE(neutrino *);
+    // true if a FITS file has a cube (reads only the headers)
+    static bool canOpen(const QString &fname);
 
 private:
     // the old loadCube (it throws phys_fileerror on cfitsio errors)
-    void openCube();
+    void openCube(QString fname);
+    // openFile was called: the constructor does not ask for a file
+    bool fileGiven=false;
 
 public slots:
 
-    // asks for the file and calls openCube: the cfitsio errors (exceptions) go to the log window
+    // asks for the file and calls openFile; openFile: the cfitsio errors (exceptions) go to the log window
     void loadCube();
+    void openFile(QString fname) override;
 
     void doSpectrum(QPointF p);
 
@@ -109,6 +114,6 @@ private:
 
 };
 
-NEUTRINO_PLUGIN(MUSE,Analysis);
+NEUTRINO_PLUGIN(MUSE,Analysis,"",QKeySequence(),1,"fits fit",MUSE::canOpen);
 
 #endif

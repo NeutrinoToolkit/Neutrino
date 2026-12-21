@@ -413,6 +413,11 @@ std::string typeName(hid_t type) {
     }
 }
 
+bool isHdf5(const std::string &fname) {
+    QuietErrors quiet;
+    return H5Fis_hdf5(fname.c_str()) > 0;
+}
+
 bool scanFile(const std::string &fname, Node &root, std::string &error) {
     QuietErrors quiet;
     Handle file = openFile(fname, error);
