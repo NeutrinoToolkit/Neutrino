@@ -10,7 +10,7 @@ build-backend = "scikit_build_core.build"
 name = "neutrino-toolkit"
 # version = "0.1.0"
 # major.minor: the third number is added by python/ci/version.py (CI, every commit +1); a new
-# major.minor is published on PyPI (.github/workflows/main.yml, job pypi)
+# major.minor is published on PyPI, as any commit with [pypi] in its message (.github/workflows/main.yml, job pypi)
 version = "3.8"
 description = "Neutrino image analysis in python: windows, images (numpy arrays) and pans"
 readme = "python/README.md"

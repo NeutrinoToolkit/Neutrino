@@ -414,7 +414,8 @@ jobs:
         name: ${{ matrix.name }}
         path: wheelhouse/*.whl
 
-  # the wheels on PyPI (pip install neutrino-toolkit): only the first version of a new major.minor (the version line
+  # the wheels on PyPI (pip install neutrino-toolkit): with [pypi] in the message of the last commit of a push, or the
+  # first version of a new major.minor (the version line
   # of pyproject.toml changed), from master or modernization. The other versions are in the GitHub releases
   # trusted publishing: pypi.org, Publishing, publisher NeutrinoToolkit/Neutrino, workflow main.yml, environment pypi
   pypi-check:
@@ -433,8 +434,11 @@ jobs:
       run: |
         version=$(python3 python/ci/version.py)
         echo "version=$version" >> $GITHUB_OUTPUT
-        # publish when PyPI has no version with this major.minor (also retried at the next push if it failed)
-        python3 - "$version" >> $GITHUB_OUTPUT <<'EOF'
+        # publish when PyPI has no version with this major.minor (also retried at the next push if it failed), or
+        # with [pypi] in the message of the last commit pushed (if PyPI does not have this very version already)
+        keyword=false
+        if git log -1 --format=%B | grep -qiF '[pypi]'; then keyword=true; fi
+        python3 - "$version" "$keyword" >> $GITHUB_OUTPUT <<'EOF'
         import json, sys, urllib.error, urllib.request
         major_minor = sys.argv[1].rsplit(".", 1)[0]
         try:
@@ -444,8 +448,9 @@ jobs:
                 raise
             releases = {}  # not on PyPI yet
         published = [v for v in releases if v.rsplit(".", 1)[0] == major_minor]
-        print("publish=" + ("false" if published else "true"))
-        print(f"{sys.argv[1]}: PyPI has {published or 'no ' + major_minor + '.*'}", file=sys.stderr)
+        publish = not published or (sys.argv[2] == "true" and sys.argv[1] not in releases)
+        print("publish=" + ("true" if publish else "false"))
+        print(f"{sys.argv[1]}: PyPI has {published or 'no ' + major_minor + '.*'}, [pypi] in the commit message: {sys.argv[2]}", file=sys.stderr)
         EOF
 
   pypi:
