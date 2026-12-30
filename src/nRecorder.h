@@ -131,6 +131,8 @@ private:
     QPointer<neutrino> neu;
     bool recording=false;
     QStringList lines;
+    // the New images defaults written in the script (w.setProperty("newImageDefaults", ...)), null before the first
+    QString defaultsWritten;
     QStringList keys; // of each line: (pan, name, occurrence) for a set, empty for the others
     QString lastKey; // the last line sets this (pan, name, occurrence): a new value replaces it (drag, typing)
 

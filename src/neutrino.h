@@ -57,6 +57,14 @@
 #include "ui_neutrino.h"
 #include "nRecorder.h"
 
+// the New images defaults (preferences) applied to the images of the files when they are opened, see neutrino.cc
+typedef QPair<QString,QString> NewImageStep;
+typedef QList<NewImageStep> NewImageSteps;
+NewImageSteps newImageStepsFromSettings();
+NewImageSteps newImageStepsParse(const QString &);
+QString newImageStepsText(const NewImageSteps &);
+QString newImageStepsApply(nPhysD *&, const NewImageSteps &, const QString &fname);
+
 class neutrino : public QMainWindow, public Ui::neutrino {
 
     Q_OBJECT

@@ -154,6 +154,16 @@ nRecorder::UserScope::~UserScope() {
 nRecorder::FileScope::FileScope(neutrino *neu, const QString &fname, const QString &plugin) : rec(neu ? neu->recorder : nullptr) {
     if (!rec) return;
     if (rec->recording && rec->userScope>0 && rec->suppress==0) {
+        // the New images defaults this open will use (neutrino::fileOpen), if they changed: the script gives the same
+        // images on another computer. Not for the plugins and the sessions, which don't use them
+        if (plugin.isEmpty() && QFileInfo(fname).suffix().toLower()!="neus") {
+            const QVariant forced=neu->property("newImageDefaults");
+            const QString defaults=newImageStepsText(forced.isValid() ? newImageStepsParse(forced.toString()) : newImageStepsFromSettings());
+            if (rec->defaultsWritten.isNull() || defaults!=rec->defaultsWritten) {
+                rec->addLine("w.setProperty(\"newImageDefaults\", "+quoted(defaults)+")");
+                rec->defaultsWritten=defaults.isNull() ? QString("") : defaults;
+            }
+        }
         rec->addLine("w.fileOpen("+quoted(QFileInfo(fname).absoluteFilePath())+(plugin.isEmpty() ? QString() : ", "+quoted(plugin))+")");
     }
     rec->suppress++;
@@ -427,6 +437,7 @@ void nRecorder::start() {
     if (recording || !neu) return;
     lines.clear();
     lastKey.clear();
+    defaultsWritten=QString();
     panVar.clear();
     known.clear();
     usedVars={"w","neutrino","app"};
@@ -885,6 +896,10 @@ QString nRecorder::historyScript(neutrino *neu, nPhysD *target) {
     // images that the pan made by itself after the command, when a value changed (the command is the last one)
     QMap<std::pair<qint64,QString>, QList<nPhysD*>> runs;
     bool first=true;
+    // the New images defaults with which each file was opened, written before its fileOpen (the property of the
+    // window replaces the preferences of the computer that runs the script)
+    QString defaults;
+    bool defaultsWritten=false;
     for (auto &p : order) {
         if (madeByPan(p)) {
             runs[{QString::fromStdString(propStr(p, "phys_pan_run")).toLongLong(), QString::fromStdString(propStr(p, "phys_pan_state"))}] << p;
@@ -897,6 +912,14 @@ QString nRecorder::historyScript(neutrino *neu, nPhysD *target) {
             QList<nPhysD*> same; // (a file can have several images: the k-th)
             for (auto &img : neu->getBufferList()) {
                 if (img->getType()==PHYS_FILE && img->getFromName()==p->getFromName()) same << img;
+            }
+            const QString used=QString::fromStdString(propStr(p, "phys_open_defaults"));
+            if (!defaultsWritten || used!=defaults) {
+                out << (used.isEmpty() ? "# opened without the New images defaults of the preferences"
+                                       : "# opened with these New images defaults (preferences)")
+                    << "w.setProperty(\"newImageDefaults\", "+quoted(used)+")";
+                defaults=used;
+                defaultsWritten=true;
             }
             out << varFor(p)+" = w.fileOpen("+quoted(QFileInfo(from).absoluteFilePath())+")["+QString::number(std::max<int>(0, same.indexOf(p)))+"]";
         } else {

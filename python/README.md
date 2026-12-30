@@ -169,7 +169,13 @@ in the application with File → Python recorder, then to put the recorded lines
 
 The module uses the preferences of the application (the values of the tools, the recent files...): a pan opened
 by a script starts with the values last used in the application, unless `panWithoutSavedValues` is set as above,
-and what the script changes is kept for the next sessions of the application.
+and what the script changes is kept for the next sessions of the application. The same for the New images defaults
+of the preferences (rotation, crop, subtraction... applied to the files when they are opened): set
+`w.setProperty("newImageDefaults", "")` to open the files as they are, or give the steps, one `key=value` per line
+(e.g. `"fast_rotate=90\ncrop=400 300 10 20\nsubtract=100"`; the keys: `rotate`, `fast_rotate`, `crop` (w h dx dy,
+-1 for the size of the image), `flip_x`, `flip_y`, `transpose`, `origin` (x y), `scale` (x y), `subtract`,
+`multiply`, `median`, `blur` (x y), `colors_percent`, `gamma`, `display_range` (min max)); `None` goes back to the
+preferences. Copy as Python writes this line itself.
 
 From PyShell
 ------------

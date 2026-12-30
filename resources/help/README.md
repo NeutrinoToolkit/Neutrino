@@ -189,7 +189,10 @@ Preferences
 - **New images defaults**: when **Enable** is checked, each file opened afterwards is changed as set there (rotation,
   crop, flips, origin, scale, subtraction and multiplication, median, blur, colours) before it is shown. Practical
   for a series of shots of the same detector, but the values read are then not those of the file: uncheck it when it
-  is not needed (it is kept from one time to the next).
+  is not needed (it is kept from one time to the next). When they change an image the status bar says so, and the
+  name of the image says how (e.g. `open_defaults(shot.tif, fast_rotate=90, crop=...)`, in **Image list** and
+  **Properties**); **Copy as Python** and the **Python recorder** write them in the script
+  (`w.setProperty("newImageDefaults", ...)`), which then gives the same images on another computer.
 - **Force use of dot decimal separator**: the numbers written and read with a dot whatever the language of the
   system (the text files exported for other programs).
 

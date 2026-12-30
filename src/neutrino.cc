@@ -739,6 +739,138 @@ QList <nPhysD *> neutrino::fileOpenAsk(QString fname) {
     return fileOpen(fname, opener);
 }
 
+// ------------------------------------------------------------ New images defaults
+// the steps applied to the images of the files when they are opened (Preferences, New images defaults), in their
+// order: key=value, the same text in the image (phys_open_defaults, and its history) and in the property
+// newImageDefaults of the window that replaces the preferences (written by Copy as Python)
+NewImageSteps newImageStepsFromSettings() {
+    NewImageSteps steps;
+    QSettings my_set("neutrino","");
+    my_set.beginGroup("nPreferences");
+    if (!my_set.value("enableNewImageSettings",false).toBool()) return steps;
+    auto num=[](double v) { return QString::number(v,'g',10); };
+    if (my_set.value("lockRotate",false).toBool()) {
+        steps << NewImageStep(my_set.value("rotateSameSize",true).toBool() ? "fast_rotate" : "rotate", num(my_set.value("rotate",0.0).toDouble()));
+    }
+    if (my_set.value("lockCrop",false).toBool()) {
+        // -1: the size of the image
+        steps << NewImageStep("crop", QString("%1 %2 %3 %4").arg(my_set.value("cropW",-1).toInt()).arg(my_set.value("cropH",-1).toInt())
+                              .arg(my_set.value("cropDx",0).toInt()).arg(my_set.value("cropDy",0).toInt()));
+    }
+    if (my_set.value("lockFlip",false).toBool()) {
+        if (my_set.value("flipX").toBool()) steps << NewImageStep("flip_x", "1");
+        if (my_set.value("flipY").toBool()) steps << NewImageStep("flip_y", "1");
+        if (my_set.value("transpose").toBool()) steps << NewImageStep("transpose", "1");
+    }
+    if (my_set.value("lockOrigin",false).toBool()) {
+        steps << NewImageStep("origin", num(my_set.value("originX",0.0).toDouble())+" "+num(my_set.value("originY",0.0).toDouble()));
+    }
+    if (my_set.value("lockScale",false).toBool()) {
+        steps << NewImageStep("scale", num(my_set.value("scaleX",1.0).toDouble())+" "+num(my_set.value("scaleY",1.0).toDouble()));
+    }
+    if (my_set.value("lockMath",false).toBool()) {
+        steps << NewImageStep("subtract", num(my_set.value("subtract",0).toDouble()));
+        steps << NewImageStep("multiply", num(my_set.value("multiply",1).toDouble()));
+    }
+    if (my_set.value("lockMedian",false).toBool()) {
+        steps << NewImageStep("median", QString::number(my_set.value("median",1).toUInt()));
+    }
+    if (my_set.value("lockBlur",false).toBool()) {
+        steps << NewImageStep("blur", num(my_set.value("blurX",1).toDouble())+" "+num(my_set.value("blurY",1).toDouble()));
+    }
+    if (my_set.value("lockColors",false).toBool()) {
+        if (my_set.value("colorSpin").toDouble() != 100) steps << NewImageStep("colors_percent", num(my_set.value("colorSpin").toDouble()));
+        if (my_set.value("gamma",1).toInt() != 1) steps << NewImageStep("gamma", QString::number(my_set.value("gamma",0).toInt()));
+        bool ok1, ok2;
+        double mymin=my_set.value("colorMin").toDouble(&ok1);
+        double mymax=my_set.value("colorMax").toDouble(&ok2);
+        if (ok1 && ok2) steps << NewImageStep("display_range", num(mymin)+" "+num(mymax));
+    }
+    return steps;
+}
+
+QString newImageStepsText(const NewImageSteps &steps) {
+    QStringList lines;
+    for (auto &step : steps) lines << step.first+"="+step.second;
+    return lines.join("\n");
+}
+
+NewImageSteps newImageStepsParse(const QString &text) {
+    NewImageSteps steps;
+    for (auto &line : text.split(QRegularExpression("[\n;]"), Qt::SkipEmptyParts)) {
+        const int eq=line.indexOf('=');
+        if (eq>0) steps << NewImageStep(line.left(eq).trimmed(), line.mid(eq+1).trimmed());
+    }
+    return steps;
+}
+
+// applies the steps (my_phys may be replaced, by the rotation); returns what changed the values or the axes, for
+// the messages (empty if only the display). The image keeps the steps in phys_open_defaults and, if they changed it,
+// in its history: open_defaults(file, steps...)
+QString newImageStepsApply(nPhysD *&my_phys, const NewImageSteps &steps, const QString &fname) {
+    std::vector<phys_history_param> params;
+    QStringList applied;
+    for (auto &step : steps) {
+        const QString &key=step.first;
+        QStringList v=step.second.split(' ', Qt::SkipEmptyParts);
+        auto d=[&](int i, double def) { bool ok=false; double x=i<v.size() ? v[i].toDouble(&ok) : def; return ok ? x : def; };
+        bool data=true;
+        if (key=="rotate" || key=="fast_rotate") {
+            nPhysD rotated = key=="fast_rotate" ? my_phys->fast_rotated(d(0,0)) : my_phys->rotated(d(0,0));
+            delete my_phys;
+            my_phys=new nPhysD(rotated);
+        } else if (key=="crop") {
+            int w=int(d(0,-1)), h=int(d(1,-1));
+            physMath::phys_crop(*my_phys, w<0 ? my_phys->getW() : w, h<0 ? my_phys->getH() : h, int(d(2,0)), int(d(3,0)));
+        } else if (key=="flip_x") {
+            physMath::phys_flip_lr(*my_phys);
+            my_phys->reset_display();
+        } else if (key=="flip_y") {
+            physMath::phys_flip_ud(*my_phys);
+            my_phys->reset_display();
+        } else if (key=="transpose") {
+            physMath::phys_transpose(*my_phys);
+            my_phys->reset_display();
+        } else if (key=="origin") {
+            my_phys->set_origin(d(0,0), d(1,0));
+        } else if (key=="scale") {
+            my_phys->set_scale(d(0,1), d(1,1));
+        } else if (key=="subtract") {
+            physMath::phys_subtract(*my_phys, d(0,0));
+        } else if (key=="multiply") {
+            physMath::phys_multiply(*my_phys, d(0,1));
+        } else if (key=="median") {
+            physMath::phys_median_filter(*my_phys, unsigned(d(0,1)));
+        } else if (key=="blur") {
+            physMath::phys_fast_gaussian_blur(*my_phys, d(0,1), d(1,1));
+        } else if (key=="colors_percent") {
+            my_phys->prop["display_range"]=physMath::getColorPrecentPixels(*my_phys, d(0,100));
+            data=false;
+        } else if (key=="gamma") {
+            my_phys->prop["gamma"]=int(d(0,1));
+            data=false;
+        } else if (key=="display_range") {
+            my_phys->prop["display_range"]=vec2f(d(0,0), d(1,1));
+            data=false;
+        } else {
+            qWarning() << "New images defaults: unknown step" << key;
+            continue;
+        }
+        if (data) {
+            params.emplace_back(key.toStdString(), step.second.toStdString());
+            applied << key+" "+step.second;
+        }
+    }
+    my_phys->prop["phys_open_defaults"]=newImageStepsText(steps).toStdString();
+    if (!params.empty()) {
+        const std::string shortName=my_phys->getShortName().empty() ? QFileInfo(fname).fileName().toStdString() : my_phys->getShortName();
+        my_phys->setHistory("open_defaults", std::vector<phys_history_input>{phys_history_input("", shortName, QFile::encodeName(fname).toStdString())}, params);
+        my_phys->setShortName(shortName);
+    }
+    my_phys->setType(PHYS_FILE);
+    return applied.join(", ");
+}
+
 // gives a file to a plugin, in its window if already open
 static void openWithPlugin(neutrino *neu, const nPanPlug *plug, const QString &fname) {
     nGenericPan *my_pan=nullptr;
@@ -849,77 +981,17 @@ QList <nPhysD *> neutrino::fileOpen(QString fname, QString opener) {
                 for (auto &my_phys : imagelist) {
                     if (my_phys) {
                         if (my_phys->getSurf()>0) {
-                            my_set.beginGroup("nPreferences");
-                            if (my_set.value("enableNewImageSettings",false).toBool()) {
-
-                                if (my_set.value("lockRotate",false).toBool()) {
-                                    nPhysD rotated;
-                                    if (my_set.value("rotateSameSize",true).toBool()) {
-                                        rotated = my_phys->fast_rotated(my_set.value("rotate",0.0).toDouble());
-                                    } else {
-                                        rotated = my_phys->rotated(my_set.value("rotate",0.0).toDouble());
-                                    }
-                                    delete my_phys;
-                                    my_phys=new nPhysD(rotated);
-                                }
-
-                                if (my_set.value("lockCrop",false).toBool()) {
-                                    physMath::phys_crop(*my_phys,my_set.value("cropW",my_phys->getW()).toInt(),my_set.value("cropH",my_phys->getH()).toInt(),my_set.value("cropDx",0).toInt(),my_set.value("cropDy",0).toInt());
-                                }
-
-                                if (my_set.value("lockFlip",false).toBool()) {
-                                    if (my_set.value("flipX").toBool()) {
-                                        physMath::phys_flip_lr(*dynamic_cast<physD*>(my_phys));
-                                        my_phys->reset_display();
-                                    }
-                                    if (my_set.value("flipY").toBool()) {
-                                        physMath::phys_flip_ud(*dynamic_cast<physD*>(my_phys));
-                                        my_phys->reset_display();
-                                    }
-                                    if (my_set.value("transpose").toBool()) {
-                                        physMath::phys_transpose(*dynamic_cast<physD*>(my_phys));
-                                        my_phys->reset_display();
-                                    }
-                                }
-
-                                if (my_set.value("lockOrigin",false).toBool()) {
-                                    my_phys->set_origin(my_set.value("originX",0.0).toDouble(),my_set.value("originY",0.0).toDouble());
-                                }
-                                if (my_set.value("lockScale",false).toBool()) {
-                                    my_phys->set_scale(my_set.value("scaleX",1.0).toDouble(),my_set.value("scaleY",1.0).toDouble());
-                                }
-
-                                if (my_set.value("lockMath",false).toBool()) {
-                                    physMath::phys_subtract(*dynamic_cast<physD*>(my_phys),my_set.value("subtract",0).toDouble());
-                                    physMath::phys_multiply(*dynamic_cast<physD*>(my_phys),my_set.value("multiply",1).toDouble());
-                                }
-
-                                if (my_set.value("lockMedian",false).toBool()) {
-                                    physMath::phys_median_filter(*my_phys,my_set.value("median",1).toUInt());
-                                }
-
-                                if (my_set.value("lockBlur",false).toBool()) {
-                                    physMath::phys_fast_gaussian_blur(*my_phys,my_set.value("blurX",1).toDouble(),my_set.value("blurY",1).toDouble());
-                                }
-
-                                if (my_set.value("lockColors",false).toBool()) {
-                                    if (my_set.value("colorSpin").toDouble() != 100) {
-                                        my_phys->prop["display_range"]=physMath::getColorPrecentPixels(*my_phys,my_set.value("colorSpin").toDouble());
-                                    }
-                                    if (my_set.value("gamma",1).toInt() != 1) {
-                                        my_phys->prop["gamma"]=my_set.value("gamma",0).toInt();
-                                    }
-                                    bool ok1, ok2;
-                                    double mymin=my_set.value("colorMin").toDouble(&ok1);
-                                    double mymax=my_set.value("colorMax").toDouble(&ok2);
-                                    if (ok1 && ok2) {
-                                        my_phys->prop["display_range"]=vec2f(mymin,mymax);
-                                    }
-                                }
-                                my_phys->setType(PHYS_FILE);
-                            }
-                            my_set.endGroup();
+                            // the "New images defaults" of the preferences, or those of the property newImageDefaults
+                            // of the window (python scripts: the same result whatever the preferences)
+                            const QVariant forced=property("newImageDefaults");
+                            const NewImageSteps steps=forced.isValid() ? newImageStepsParse(forced.toString()) : newImageStepsFromSettings();
+                            const QString applied=steps.isEmpty() ? QString() : newImageStepsApply(my_phys, steps, fname);
                             my_neu->addShowPhys(my_phys);
+                            if (!applied.isEmpty()) { // after the show (it writes the zoom in the status bar)
+                                const QString msg=QFileInfo(fname).fileName()+": "+tr("New images defaults applied")+" ("+applied+")";
+                                my_neu->statusbar->showMessage(msg, 10000);
+                                qInfo().noquote() << msg;
+                            }
                             imagelistold << my_phys;
                         } else {
                             delete my_phys;
