@@ -76,7 +76,7 @@ public slots:
     void horzScrollBarChanged(int value);
     void xAxisChanged(QCPRange range);
 
-    void keyPressEvent (QKeyEvent *e);
+    void keyPressEvent (QKeyEvent *e) override;
 
     void nextPlane();
 

@@ -59,7 +59,7 @@ Windows: `neutrino.Window`
   cannot read is given to the plugin that can (e.g. `.h5` to `OpenHdf5`, which shows its tree: the list is then
   empty); `w.fileOpen(filename, "MUSE")` chooses it
 * `w.fileSave(img, filename)` saves an `Image`, the format from the extension (`.fits`, `.tif`, `.txt`, `.neu`,
-  `.hdf`; `.png`, `.jpg`... save the picture, not the values: see Save Image in the help of Neutrino), or a session
+  `.h5`, `.hdf` (HDF4); `.png`, `.jpg`... save the picture, not the values: see Save Image in the help of Neutrino), or a session
   with `.neus`
 * `w.openPan(name)` opens a tool (`neutrino.plugins()` the names; `ValueError` for an unknown name), `w.getPan(name)` (`None` if it is not open), `w.pans()`,
   `w.newPan("name")` an empty tool with that name (its title, `w.getPan("name")`), for PySide widgets: see

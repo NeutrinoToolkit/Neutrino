@@ -13,11 +13,11 @@ public:
 
 //    nPhysD(physD in=physD()): physD(in) {
     nPhysD(physD in=physD()): physD(std::move(in)) {
-        qDebug() << "------------------------------------------------------------ CREATE "<< copies() << " " << this << QString::fromStdString(this->getName());
+        qDebug() << "------------------------------------------------------------ CREATE " << this << QString::fromStdString(this->getName());
     }
 
     ~nPhysD(){
-        qDebug() << "------------------------------------------------------------ DELETE "<< copies() << " " << this << QString::fromStdString(this->getName());
+        qDebug() << "------------------------------------------------------------ DELETE " << this << QString::fromStdString(this->getName());
     }
 
     nPhysD & operator= (const nPhysD &rhs)

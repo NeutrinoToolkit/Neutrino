@@ -391,7 +391,7 @@
            <item row="3" column="1">
             <widget class="QToolButton" name="lockFlip">
              <property name="toolTip">
-              <string>lock filp/transpose forn newly opened images</string>
+              <string>lock flip/transpose for newly opened images</string>
              </property>
              <property name="text">
               <string>...</string>
@@ -659,7 +659,7 @@
            <item row="8" column="1">
             <widget class="QToolButton" name="lockMath">
              <property name="toolTip">
-              <string>lock scale forn newly opened images</string>
+              <string>lock scale for newly opened images</string>
              </property>
              <property name="text">
               <string>...</string>
@@ -1529,7 +1529,6 @@
   <tabstop>colorMin</tabstop>
   <tabstop>colorMax</tabstop>
   <tabstop>getColors</tabstop>
-  <tabstop>comboIconSize</tabstop>
   <tabstop>iconTheme</tabstop>
   <tabstop>fontFace</tabstop>
   <tabstop>fontSize</tabstop>

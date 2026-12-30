@@ -44,6 +44,8 @@ class OpenHdf5 : public nGenericPan, private Ui::OpenHdf5 {
 public:
     Q_INVOKABLE OpenHdf5(neutrino *);
     static bool canOpen(const QString &fname) { return nHdf5::isHdf5(QFile::encodeName(fname).toStdString()); }
+    // for NEUTRINO_SAVER
+    static bool saveImage(const physD &image, const QString &fname, QString &error);
 
 public slots:
     QString getFilename(QTreeWidgetItem*);
@@ -81,7 +83,9 @@ private:
 };
 
 // (hdf: neutrino opens the HDF4 ones itself, the HDF5 ones come here)
-NEUTRINO_PLUGIN(OpenHdf5,Analysis,"",QKeySequence(),1,"h5 hdf5 hdf nxs",OpenHdf5::canOpen);
+NEUTRINO_PLUGIN(OpenHdf5,File,"",QKeySequence(),1,"h5 hdf5 hdf nxs",OpenHdf5::canOpen);
+// Save (and python fileSave) to .h5/.hdf5: the dataset /neutrino with origin and scale (.hdf stays HDF4)
+NEUTRINO_SAVER(OpenHdf5, "h5 hdf5", OpenHdf5::saveImage);
 
 //// ai posteri
 //class OpenHdf5Plug : public QObject, nPanPlug {

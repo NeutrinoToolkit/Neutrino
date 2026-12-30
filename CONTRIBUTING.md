@@ -76,9 +76,7 @@ it is the starting point for a native build of the app, which is not tested by t
 ### Debug build
 
 `-DCMAKE_BUILD_TYPE=Debug` adds `-O0 -ggdb -D__phys_debug=10` (verbosity: `-DDEBUG_LEVEL=n`); the `DEBUG(...)` and
-`DEBUG(level, ...)` macros of [nPhysImage/tools.h](nPhysImage/tools.h) print only then. Known issue: the Debug build
-currently fails on two `DEBUG(my_phys->displayRange())` in `src/neutrino.cc` (lines 907 and 910, a `vec2f` that
-`DEBUG` can't print): remove or fix them locally. Release builds define `QT_NO_DEBUG_OUTPUT` (no `qDebug`).
+`DEBUG(level, ...)` macros of [nPhysImage/tools.h](nPhysImage/tools.h) print only then. Release builds define `QT_NO_DEBUG_OUTPUT` (no `qDebug`).
 
 Layout
 ------
@@ -104,8 +102,8 @@ Architecture
 ------------
 
 * **Images.** `nPhysImageF<T>` owns its pixels in a `std::vector<T>`; `Timg_buffer` (flat) and `Timg_matrix`
-  (rows, `[y][x]`) are raw aliases into it, refreshed by every copy/move. Copies are deep (no reference counting:
-  `copies()` is always 1); use moves for big images. Metadata (name, origin, scale, history, display range...) is in
+  (rows, `[y][x]`) are raw aliases into it, refreshed by every copy/move. Copies are deep (no reference counting);
+  use moves for big images. Metadata (name, origin, scale, history, display range...) is in
   `prop`, a `std::map<std::string, anydata>`; note that `prop["key"]` inserts the key, use `prop.have("key")` to test.
 * **Windows.** Each `neutrino` (QMainWindow) owns its images as raw `nPhysD*` (`getBufferList()`): add them with
   `addPhys`/`addShowPhys`, replace with `replacePhys`, delete with `removePhys`. Anyone else holding an `nPhysD*`
@@ -154,6 +152,11 @@ who can open it: neutrino itself (`physFormat::phys_can_open`, QImage, `.neus`) 
 one candidate it is opened directly, with several the user chooses; the chosen plugin's pan is reused if already
 open, otherwise created, and gets `openFile(fname)`. The plugin extensions are added to the filter of the Open
 dialog. From python: `w.fileOpen(fname, "PluginName")`.
+
+A plugin can also write a format: `NEUTRINO_SAVER(Name, "ext1 ext2", function)` after `NEUTRINO_PLUGIN`, with a
+static `bool function(const physD&, const QString &fname, QString &error)` (e.g. `OpenHdf5::saveImage` for `.h5`).
+`neutrino::fileSave` uses it for the extensions it doesn't write itself (Save, Save numbered images, python
+`fileSave`), and the Save dialog lists them.
 
 ### A minimal plugin
 

@@ -48,8 +48,8 @@ Toolbar
 - <img src="../../resources/icons/saveClipboard.png" width="16" /> **Copy**: the path of the selected line.
 - <img src="../../resources/icons/save.png" width="16" /> **Save**: writes the image shown in Neutrino in an
   HDF5 file, as the dataset `/neutrino` (float64, compressed if the library can), with its origin, scale and names
-  as attributes: it is opened back with them. **Save Image** of the window does not write HDF5 (its `.hdf` is
-  HDF4).
+  as attributes: it is opened back with them. **Save Image** of the window writes the same with the extension
+  `.h5` or `.hdf5`, without this window open (`.hdf` is HDF4).
 
 From Python: `w.fileOpen("shot.h5")` opens the file in this window (`w.fileOpen("file.hdf", "OpenHdf5")` to choose
 it); the datasets are then opened from the tree. To read many datasets in a script, `h5py` gives them as numpy arrays,

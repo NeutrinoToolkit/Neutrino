@@ -175,6 +175,13 @@ void OpenHdf5::showFile() {
     if (!fnames.isEmpty()) setProperty("NeuSave-fileHDF", fnames.last());
 }
 
+bool OpenHdf5::saveImage(const physD &image, const QString &fname, QString &error) {
+    std::string err;
+    const bool ok=nHdf5::writeImage(image, QFile::encodeName(fname).toStdString(), qApp->applicationVersion().toStdString(), err);
+    if (!ok) error=QString::fromStdString(err);
+    return ok;
+}
+
 void OpenHdf5::saveFile() {
     if (!currentBuffer) {
         statusbar->showMessage(tr("No image to save"));

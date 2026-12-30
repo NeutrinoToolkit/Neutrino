@@ -61,3 +61,28 @@ bool nPanPlug::add(nPanPlug plug) {
     plugs.insert(pos, std::move(plug));
     return true;
 }
+
+std::vector<nImageSaver>& nImageSaver::registry() {
+    static std::vector<nImageSaver> savers;
+    return savers;
+}
+
+const std::vector<nImageSaver>& nImageSaver::all() {
+    return registry();
+}
+
+const nImageSaver* nImageSaver::forFile(const QString &fname) {
+    const QString suffix=QFileInfo(fname).suffix().toLower();
+    for (auto &saver : registry()) {
+        if (!suffix.isEmpty() && saver.extensions.contains(suffix)) return &saver;
+    }
+    return nullptr;
+}
+
+bool nImageSaver::add(nImageSaver saver) {
+    for (auto &s : registry()) {
+        if (s.name == saver.name) return false;
+    }
+    registry().push_back(std::move(saver));
+    return true;
+}

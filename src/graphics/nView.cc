@@ -137,7 +137,6 @@ void nView::exportPixmap() {
 void nView::showPhys(nPhysD *my_phys) {
     DEBUG("ENTER");
     if (my_phys && nparent->physList.contains(my_phys)) {
-        DEBUG(lockColors << "<><><><><><><><><><><><><><><><><><><><><><><><><><><><><><><>"  << my_phys->copies());
 
         if (nparent->physList.contains(nparent->currentBuffer)) {
             if (lockColors) {

@@ -167,6 +167,7 @@ public slots:
     void fileReopen();
 
     QString getFileSave();
+    bool confirmPictureFormat(QString);
     void fileSave();
     bool fileSave(nPhysD*);
     void fileSave(QString);

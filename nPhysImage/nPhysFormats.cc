@@ -43,49 +43,50 @@
 physFormat::physDouble_txt::physDouble_txt(const char *ifilename)
     : physD(std::string(ifilename), PHYS_FILE)
 {
+    // rows of numbers separated by spaces or tabs; lines starting with # are comments, except the header written
+    // by writeASC (origin, scale, units). The number of columns is the one of the first row (missing values are 0)
     std::ifstream ifile(ifilename);
-    // 1. get image statistics
+    if (!ifile.good()) throw phys_fileerror(std::string("Cannot open ")+ifilename);
+    std::vector<std::vector<double>> rows;
     std::string tline;
-    int nlines = 0, ncols = 0;
-
-    while (getline (ifile, tline)) {
-        if ((tline.find('#') == std::string::npos) && (tline.find_first_not_of(' ') != tline.find_last_not_of(' ')))
-            nlines++;
-    }
-
-    ifile.clear();
-    ifile.seekg(0,std::ios::beg);
-    std::string comment("");
-    do {
-        getline (ifile, tline);
-        comment.append(tline);
-    } while ((tline.find('#') != std::string::npos) || (tline.find_first_not_of(' ') == tline.find_last_not_of(' ')));
-
-    std::stringstream ss(tline);
-    std::string word;
-    while( ss >> word ) ++ncols;
-
-    DEBUG(5,"file has "<<nlines<<" lines and "<<ncols<<" cols");
-
-    //physImage mycc(ncols, nlines);
-    resize(ncols, nlines);
-
-    // 2. read and save five
-    ifile.clear();
-    ifile.seekg(0, std::ios::beg);
-
-    int row = 0, col = 0;
-    int w = getW();
-    while (getline(ifile, tline) && row<nlines) {
-        col=0;
-        std::stringstream sline(tline);
-        while( sline >> word && col<ncols) {
-            set(row*w+col, strtod(word.c_str(),nullptr));
-            col++;
+    bool has_origin=false, has_scale=false;
+    vec2f origin(0,0), scale(1,1);
+    std::map<std::string,std::string> units;
+    while (getline(ifile, tline)) {
+        if (!tline.empty() && tline.back()=='\r') tline.pop_back(); // Windows line ends
+        size_t first=tline.find_first_not_of(" \t");
+        if (first==std::string::npos) continue; // blank
+        if (tline[first]=='#') {
+            std::stringstream hs(tline.substr(first+1));
+            std::string key;
+            hs >> key;
+            double x, y;
+            if (key=="origin" && (hs >> x >> y)) { origin=vec2f(x,y); has_origin=true; }
+            else if (key=="scale" && (hs >> x >> y)) { scale=vec2f(x,y); has_scale=true; }
+            else if (key=="unitsX" || key=="unitsY" || key=="unitsCB") {
+                std::string val;
+                getline(hs >> std::ws, val);
+                units[key]=val;
+            }
+            continue;
         }
-        row++;
+        std::stringstream sline(tline);
+        std::string word;
+        std::vector<double> row;
+        while (sline >> word) row.push_back(strtod(word.c_str(),nullptr));
+        rows.push_back(std::move(row));
     }
-
+    const size_t ncols=rows.empty() ? 0 : rows.front().size();
+    DEBUG(5,"file has "<<rows.size()<<" lines and "<<ncols<<" cols");
+    resize(ncols, rows.size());
+    for (size_t r=0; r<rows.size(); r++) {
+        for (size_t c=0; c<ncols && c<rows[r].size(); c++) {
+            set(c, r, rows[r][c]);
+        }
+    }
+    if (has_origin) set_origin(origin);
+    if (has_scale) set_scale(scale);
+    for (auto &u : units) prop[u.first]=u.second;
     TscanBrightness();
 }
 
@@ -909,11 +910,17 @@ std::vector <physD> physFormat::phys_open_tiff(std::string ifilename, bool separ
                     DEBUG(docname);
                 }
                 const char *neu_prop=nullptr;
+                // the properties of an image saved by Neutrino: origin, scale and units are restored from these
+                bool has_neu_prop=false;
+                phys_properties neu_saved;
                 if (TIFFGetField(tif, TIFFTAG_PHYSPROP, &neu_prop)) {
                     std::string str_desc=std::string(neu_prop);
                     DEBUG(str_desc.size() << "\n" << str_desc);
                     std::stringstream ss(str_desc);
                     tiff_prop.loader(ss);
+                    std::stringstream ss2(str_desc);
+                    neu_saved.loader(ss2);
+                    has_neu_prop=true;
                 }
                 char *comment=nullptr;
                 if (TIFFGetField(tif, TIFFTAG_NEUTRINO, &comment)) {
@@ -991,6 +998,13 @@ std::vector <physD> physFormat::phys_open_tiff(std::string ifilename, bool separ
                         }
                         my_phys.setType(PHYS_FILE);
                         my_phys.set_scale(1.0/resx,1.0/resy);
+                        if (has_neu_prop) {
+                            my_phys.set_origin(neu_saved["origin"]);
+                            my_phys.set_scale(neu_saved["scale"]);
+                            for (const char *key : {"unitsX", "unitsY", "unitsCB"}) {
+                                if (neu_saved.have(key)) my_phys.prop[key]=neu_saved[key];
+                            }
+                        }
                         // the non-linear axes saved by Neutrino (all the properties are in TIFFTAG_PHYSPROP)
                         if (tiff_prop.count("scale_poly_x")) my_phys.set_scale_poly(PHYS_X, physPoly::parse(tiff_prop["scale_poly_x"].get_str()));
                         if (tiff_prop.count("scale_poly_y")) my_phys.set_scale_poly(PHYS_Y, physPoly::parse(tiff_prop["scale_poly_y"].get_str()));
@@ -1111,18 +1125,20 @@ void physFormat::phys_write_one_tiff(physD *my_phys, TIFF* tif, uint16_t compres
     TIFFSetField(tif, TIFFTAG_XRESOLUTION, 1.0/scalex);
     float scaley=my_phys->get_scale().y();
     TIFFSetField(tif, TIFFTAG_YRESOLUTION, 1.0/scaley);
-//    float origx=my_phys->get_origin().x();
-//    TIFFSetField(tif, TIFFTAG_XPOSITION, origx);
-//    float origy=my_phys->get_origin().y();
-//    TIFFSetField(tif, TIFFTAG_XPOSITION, origy);
-    TIFFSetField(tif, TIFFTAG_BITSPERSAMPLE, 8*sizeof(float));
+    // the origin (it can be negative: no TIFFTAG_XPOSITION, which is unsigned) and the exact scale are in
+    // TIFFTAG_PHYSPROP, read back by phys_open_tiff
+    // the values as double: float kept only 7 digits (e.g. counts above 2^24)
+    TIFFSetField(tif, TIFFTAG_BITSPERSAMPLE, 8*sizeof(double));
     DEBUG("tiff " << TIFFScanlineSize(tif) << " " << my_phys->getW() <<  " " << my_phys->getH());
     unsigned char *buf = (unsigned char *) _TIFFmalloc(TIFFScanlineSize(tif));
     for (size_t j = 0; j < my_phys->getH(); j++) {
         for (size_t i=0; i<my_phys->getW(); i++) {
-            ((float*)buf)[i]=(float)my_phys->point(i,j) ;
+            ((double*)buf)[i]=my_phys->point(i,j) ;
         }
-        TIFFWriteScanline(tif, buf, j, 0);
+        if (TIFFWriteScanline(tif, buf, j, 0)<0) {
+            _TIFFfree(buf);
+            throw phys_fileerror("Problem writing tiff");
+        }
     }
     _TIFFfree(buf);
 }
@@ -2224,7 +2240,14 @@ std::vector <physD> physFormat::phys_open(std::string fname, bool separate_rgb) 
     } else if (ext=="spe") {
         retPhys=physFormat::phys_open_spe(fname);
     } else if (ext=="dat") {
-        retPhys=physFormat::phys_open_shimadzu(fname);
+        // Shimadzu HPV raw data (256 frames of 400x250 16-bit), otherwise text (as written by Neutrino)
+        std::ifstream probe(fname, std::ios::binary | std::ios::ate);
+        const std::streamoff shimadzu_size=static_cast<std::streamoff>(sizeof(unsigned short))*400*250*256;
+        if (probe.good() && probe.tellg()>=shimadzu_size) {
+            retPhys=physFormat::phys_open_shimadzu(fname);
+        } else {
+            retPhys.push_back(physDouble_txt(fname.c_str()));
+        }
     } else if (ext=="pcoraw") {
         retPhys=physFormat::phys_open_pcoraw(fname);
     } else if (ext=="inf") {

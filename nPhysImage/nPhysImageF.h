@@ -410,12 +410,9 @@ public:
 
 
 	// check for shallowness
-	bool operator== (const nPhysImageF<T> &rhs)
-	{ return (Timg_buffer == rhs.Timg_buffer); } 
-
-	// .alex. -- I do ignore the sense of this..
-	//bool operator== (const nPhysImageF<T> &rhs)
-	//{ return (_n_inst == rhs._n_inst); } 
+	// the same image (each image owns its buffer): comparing the buffers made two empty images equal
+	bool operator== (const nPhysImageF<T> &rhs) const
+	{ return this == &rhs; }
 
 	template <class U> operator nPhysImageF<U>  () const
 	{
@@ -1033,8 +1030,6 @@ public:
 		if (cy.size()>2) to.set_scale_poly(PHYS_Y, physPoly::compose(cy,ay,by));
 	}
 
-    inline int copies() { return 1; }
-
 	inline phys_type getType()
     { return prop["phys_orig"]; }
 	void setType(std::string orig)
@@ -1062,7 +1057,7 @@ private:
 
 template <class U>
 std::ostream& operator<<(std::ostream& os, nPhysImageF<U> &phys) {
-    os << "\n" << phys.getName() << "\n" << phys.getShortName() << "\nSize: " << phys.getW() << "x" << phys.getH()<< "\nCopies: " << phys.copies() << "\n";
+    os << "\n" << phys.getName() << "\n" << phys.getShortName() << "\nSize: " << phys.getW() << "x" << phys.getH()<< "\n";
     return os;
 }
 
@@ -1503,20 +1498,31 @@ nPhysImageF<T>::fftshift() {
 	}
 }
 
+// rows of values separated by tabs, after a header of # lines with origin, scale and units (read back by
+// physFormat::physDouble_txt; other programs skip it as comments, e.g. numpy.loadtxt)
 template<class T> void
 nPhysImageF<T>::writeASC(const char *ofilename) {
-	// alla bruttissimo dio
 	DEBUG(5,getName() << " Short: " << getShortName() << " from: " << getFromName());
 	std::ofstream ofile(ofilename);
 	if (ofile.good()) {
+        const vec2f o=get_origin(), s=get_scale();
+        ofile << std::setprecision(17);
+        ofile << "# Neutrino image " << width << "x" << height << ": " << getName() << "\n";
+        ofile << "# origin " << o.x() << " " << o.y() << "\n";
+        ofile << "# scale " << s.x() << " " << s.y() << "\n";
+        for (const char *key : {"unitsX", "unitsY", "unitsCB"}) {
+            if (prop.have(key) && !prop[key].get_str().empty()) ofile << "# " << key << " " << prop[key].get_str() << "\n";
+        }
+        ofile << std::setprecision(std::numeric_limits<T>::max_digits10);
         for (unsigned int i=0; i<height; i++) {
-            for (unsigned int j=0; j<width-1; j++)
-				ofile<<std::setprecision(8)<<Timg_buffer[j+i*width]<<"\t";
-			ofile<<std::setprecision(8)<<Timg_buffer[width-1+i*width] << "\n";
+            for (unsigned int j=0; j<width; j++) {
+				ofile << Timg_buffer[j+i*width] << (j+1<width ? "\t" : "\n");
+            }
 		}
 		ofile.close();
+        if (ofile.fail()) throw phys_fileerror(std::string("Cannot write ")+ofilename);
     } else {
-        throw phys_fileerror("ofstream error");
+        throw phys_fileerror(std::string("Cannot write ")+ofilename);
     }
 }
 

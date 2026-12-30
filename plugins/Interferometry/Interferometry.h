@@ -52,8 +52,8 @@ public:
     std::map<std::string, nPhysD *> localPhys;
     nPhysD *getLocal(const std::string &name);
 
-    void loadSettings(QSettings&);
-    void saveSettings(QSettings&);
+    void loadSettings(QSettings&) override;
+    void saveSettings(QSettings&) override;
     // the shapes, for the python recorder: addShape("name")
     QList<std::pair<QString,QString>> scriptObjects() override;
 
@@ -91,7 +91,7 @@ public slots:
 
     void doCutoff();
     
-    void bufferChanged(nPhysD*);
+    void bufferChanged(nPhysD*) override;
 
     void imagesTabBarClicked(int);
 };

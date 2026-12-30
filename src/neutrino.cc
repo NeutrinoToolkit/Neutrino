@@ -796,7 +796,7 @@ QList <nPhysD *> neutrino::fileOpen(QString fname, QString opener) {
                     dlg.exec();
             }
             for(std::vector<physD>::iterator it=my_vec.begin();it!=my_vec.end();it++) {
-                nPhysD *new_phys = new nPhysD(*it);
+                nPhysD *new_phys = new nPhysD(std::move(*it)); // my_vec is not used after this
                 imagelist.push_back(new_phys);
             }
             if (imagelist.size()==0) {
@@ -904,10 +904,7 @@ QList <nPhysD *> neutrino::fileOpen(QString fname, QString opener) {
 
                                 if (my_set.value("lockColors",false).toBool()) {
                                     if (my_set.value("colorSpin").toDouble() != 100) {
-                                        DEBUG(my_phys->displayRange());
-                                        qDebug() << my_set.value("colorSpin").toInt();
                                         my_phys->prop["display_range"]=physMath::getColorPrecentPixels(*my_phys,my_set.value("colorSpin").toDouble());
-                                        DEBUG(my_phys->displayRange());
                                     }
                                     if (my_set.value("gamma",1).toInt() != 1) {
                                         my_phys->prop["gamma"]=my_set.value("gamma",0).toInt();
@@ -1664,6 +1661,11 @@ QString neutrino::getFileSave() {
     for (auto &format : physFormat::phys_image_save_formats()) {
         formats << QString::fromStdString(format);
     }
+    for (auto &saver : nImageSaver::all()) {
+        for (auto &ext : saver.extensions) {
+            if (!formats.contains(ext)) formats << ext;
+        }
+    }
     formats << "neus";
     foreach (QByteArray format, QImageWriter::supportedImageFormats() ) {
         if (!formats.contains(format))
@@ -1689,9 +1691,25 @@ QString neutrino::getFileSave() {
     return fname;
 }
 
+// a format that keeps only the colours (png, jpg...): ask before saving (Save and Save numbered images; not python)
+bool neutrino::confirmPictureFormat(QString fname) {
+    const QString suffix=QFileInfo(fname).suffix().toLower();
+    for (auto &format : physFormat::phys_image_save_formats()) {
+        if (suffix==QString::fromStdString(format)) return true;
+    }
+    if (suffix=="neus" || suffix=="dat" || nImageSaver::forFile(fname)) return true;
+    if (!QImageWriter::supportedImageFormats().contains(suffix.toLatin1())) return true; // fileSave reports it
+    return QMessageBox::warning(this, tr("Save as picture"),
+                                suffix.toUpper()+tr(" keeps the colours of the image (its palette), not its values, scale "
+                                                    "and origin. To keep them use fits, tif, h5, neu or txt.")+"\n\n"+
+                                tr("Save the picture anyway?"),
+                                QMessageBox::Save | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Save;
+}
+
 void neutrino::on_actionSave_numebered_serie_triggered() {
     QString fsave=getFileSave();
     if (fsave.isEmpty()) return;
+    if (!confirmPictureFormat(fsave)) return;
     QFileInfo fname=QFileInfo(fsave);
 
     QString base=QDir(fname.absolutePath()).filePath(fname.completeBaseName());
@@ -1717,7 +1735,9 @@ neutrino::fileSave() {
 
 bool neutrino::fileSave(nPhysD *phys) {
     if (!nPhysExists(phys)) return false;
-    return fileSave(phys,getFileSave());
+    const QString fname=getFileSave();
+    if (fname.isEmpty() || !confirmPictureFormat(fname)) return false;
+    return fileSave(phys,fname);
 }
 
 void neutrino::fileSave(QString fname) {
@@ -1743,7 +1763,7 @@ void neutrino::fileSave(QString fname) {
 
         if (suffix.startsWith("neus")) {
             saveSession(fname);
-        } else {
+        } else if (confirmPictureFormat(fname)) {
             fileSave(currentBuffer,fname);
         }
     }
@@ -1760,10 +1780,15 @@ bool neutrino::fileSave(nPhysD* phys, QString fname) {
             physFormat::phys_write_tiff(phys,QFile::encodeName(fname).toStdString().c_str());
         } else if (suffix.startsWith("fit")) {
             physFormat::phys_write_fits(phys,QFile::encodeName("!"+fname).toStdString().c_str(),4);
-        } else if (suffix.startsWith("hdf")) {
+        } else if (suffix=="hdf") { // HDF4 (.h5 and .hdf5: the HDF5 saver of OpenHdf5)
             physFormat::phys_write_HDF4(phys,QFile::encodeName(fname).toStdString().c_str());
         } else if (suffix.startsWith("txt") || suffix.startsWith("dat")) {
             phys->writeASC(QFile::encodeName(fname).toStdString().c_str());
+        } else if (const nImageSaver *saver=nImageSaver::forFile(fname)) { // e.g. HDF5, by its plugin
+            QString error;
+            if (!saver->save(*phys, fname, error)) {
+                throw phys_fileerror("Cannot write "+fname.toStdString()+": "+error.toStdString());
+            }
         } else if (QImageWriter::supportedImageFormats().contains(suffix.toLatin1())) {
             // a picture (colours, not values) of this image with the palette of the view: the pixmap of the view
             // is the one of the current image only
@@ -1779,7 +1804,7 @@ bool neutrino::fileSave(nPhysD* phys, QString fname) {
             }
         } else {
             throw phys_fileerror("Cannot save "+fname.toStdString()+": unknown format ."+suffix.toStdString()+
-                                 " (values: neu, fits, tif, hdf (HDF4), txt; pictures: png, jpg...)");
+                                 " (values: neu, fits, tif, h5, hdf (HDF4), txt; pictures: png, jpg...)");
         }
         } catch (std::exception &e) {
             nCore::self()->showException(e.what());

@@ -49,15 +49,17 @@ Images
   | extension | values | scale, origin, name |
   |---|---|---|
   | `.fits` | double, lossless | scale and origin |
-  | `.tif` | 32-bit float | scale (and the non-linear axes), not the origin |
+  | `.tif` | double (64-bit float) | scale, origin, units (and the non-linear axes) |
   | `.neu` | double (Neutrino binary, as in the sessions) | all, with the properties |
+  | `.h5`, `.hdf5` | HDF5, double (dataset `/neutrino`, written by **OpenHdf5**) | scale, origin and names |
   | `.hdf` | HDF4 | scale and origin |
-  | `.txt` | text, a row per line, tab separated | none |
+  | `.txt`, `.dat` | text, a row per line, tab separated, all the digits | scale, origin and units, in a `#` header |
   | `.png`, `.jpg`... | **the picture (the colours), not the values** | none |
 
-  For HDF5 use **Save** in the toolbar of **OpenHdf5** (dataset `/neutrino`, with the scale and the origin as
-  attributes). A name without extension saves a session. Prefer `.txt` to `.dat` for text: a `.dat` is read back as
-  a Shimadzu file. **Save numbered images** saves all the images as `name0`, `name1`... in the chosen format.
+  Saving as a picture asks first. The `#` header of the text files is skipped by other programs as a comment (e.g.
+  `numpy.loadtxt`). A `.dat` is read back as text, unless it has the size of a Shimadzu file. A name without
+  extension saves a session. **Save numbered images** saves all the images as `name0`, `name1`... in the chosen
+  format.
 - **Export** (Ctrl+E) saves what is seen (the colours, with the rulers and the colorbar; pdf and svg are vectorial),
   **Export all** (Ctrl+Shift+E) all the images, **Export all original name** each one with the name of its file.
 - **Save Session** (Ctrl+Shift+S): all the images, the objects and the open tools with their values in one `.neus`
