@@ -343,7 +343,7 @@ void Integral_inversion::invert() {
                 invertedPhys=replacePhys(invert,invertedPhys);
 			} else {
                 invertedPhys=invert;
-                addPhys(invert);
+                addShowPhys(invert); // the new result is shown (it was only added to the list)
 			}
             // the uncertainty as an image next to the result
             if (sigmaTotal.getSurf()) {
@@ -351,12 +351,14 @@ void Integral_inversion::invert() {
                     {{"sigma_input",sigmaIn}, {"source",sigmaSource->currentText().toStdString()}, {"axis_1px",axisShift->isChecked() ? "true" : "false"}});
                 sigmaTotal.setShortName(std::string("σ ")+invAlgo_cb->currentText().toStdString());
                 nPhysD *sig=new nPhysD(sigmaTotal);
+                // added without being shown: the image shown is the inversion
                 if (erasePrevious->isChecked() && sigmaPhys) {
-                    sigmaPhys=replacePhys(sig,sigmaPhys);
+                    sigmaPhys=replacePhys(sig,sigmaPhys,false);
                 } else {
                     sigmaPhys=sig;
                     addPhys(sig);
                 }
+                if (nparent->currentBuffer==sigmaPhys && invertedPhys) nparent->showPhys(invertedPhys);
                 statusBar()->showMessage(tr("σ of the input: ")+QLocale().toString(sigmaIn)+(shifted.size()==2 ? tr(", axis ±1 px") : QString()));
             }
             updateCut();
