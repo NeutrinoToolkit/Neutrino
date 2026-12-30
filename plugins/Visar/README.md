@@ -216,8 +216,8 @@ frame is a number (`[0]`, `[1]`), `[mean]`, or a label of the dataset `type` of 
 (a shot without it is an error in the status bar). A 2D dataset has no brackets (`...\.h5$:/neutrino`). The images
 are read directly, without the HDF5 browser; the train ids (`/VISAR_1w/trainId`) are shown in the status bar.
 <img src="../../resources/icons/autoRefresh.png" width="16" /> writes the images after the patterns from the
-images chosen (opened once in the HDF5 browser, File → OpenHdf5). In the combos the frames show their label after
-the name: `/VISAR_1w/image[0] reference`.
+images chosen (opened once in the HDF5 browser, File → OpenHdf5). The frames read by their label show it after the
+name in the combos: `/VISAR_1w/image[0] reference`.
 
 The combo of the toolbar then lists the shot numbers found for all the enabled VISARs and the SOP: choosing a number
 closes the current images, opens the reference and the shot of that number and filters them. The arrows go to the

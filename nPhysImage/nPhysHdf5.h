@@ -107,8 +107,10 @@ bool readTable(const std::string &fname, const std::string &path, std::vector<do
 // the strings of a dataset (fixed or variable length), e.g. /VISAR_1w/type: "reference", "shot"
 bool readStringDataset(const std::string &fname, const std::string &path, std::vector<std::string> &strings, std::string &error);
 
-// the labels of the frames of a 3D dataset [n][h][w]: the n strings of the dataset "type" of the same group (e.g.
-// /VISAR_1w/image and /VISAR_1w/type: "reference", "shot"); empty if there is none (or not one per frame)
+// the labels of the frames of a 3D dataset [n][h][w], for who asks for a frame by its label (e.g. Visar,
+// :/VISAR_1w/image[reference]): the n strings of the dataset "type" of the same group (e.g. /VISAR_1w/type:
+// "reference", "shot"); empty if there is none (or not one per frame). A convention of some files (European XFEL):
+// the readers don't use it by themselves
 std::vector<std::string> frameLabels(const std::string &fname, const std::string &path);
 
 // the image named as the images read here are (their name, Name): "path" (readImage), "path[n]" (readFrame) or

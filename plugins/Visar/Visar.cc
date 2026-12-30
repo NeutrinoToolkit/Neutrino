@@ -288,6 +288,7 @@ void Visar::changeShot(QString label) {
                 std::string name=want.toStdString();
                 const std::string fname=QFile::encodeName(file).toStdString();
                 QString trainId;
+                QString label; // asked for ([reference]): the frame is known to be this one, shown in the combos
                 const QRegularExpressionMatch frame=QRegularExpression("^(.*)\\[([^\\]]+)\\]$").match(want);
                 if (frame.hasMatch() && frame.captured(2)!="mean") {
                     const std::string path=frame.captured(1).toStdString();
@@ -302,6 +303,7 @@ void Visar::changeShot(QString label) {
                         }
                         n=it-labels.begin();
                         name=path+"["+std::to_string(n)+"]";
+                        label=frame.captured(2);
                     }
                     // the train id of the frame (the dataset trainId of the same group), for the status bar
                     std::vector<double> ids; size_t columns; std::string err;
@@ -314,6 +316,7 @@ void Visar::changeShot(QString label) {
                     errors << QString::fromStdString(error);
                     continue;
                 }
+                if (label.size()) image.prop["frameLabel"]=label.toStdString();
                 image.TscanBrightness();
                 nPhysD *phys=new nPhysD(std::move(image));
                 nparent->addPhys(phys);

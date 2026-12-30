@@ -393,15 +393,9 @@ bool readFrameOpen(Dataset &ds, const std::string &fname, const std::string &pat
     }
     setNames(image, fname, path + "[" + std::to_string(frame) + "]");
     applyAttributes(ds, path, image);
-    // the saved names are the ones of the dataset: keep the frame, and its label if the file has one (the dataset
-    // type of the group, e.g. "reference", "shot")
-    std::string shortName = shortPath(path) + "[" + std::to_string(frame) + "]";
-    const auto labels = frameLabels(fname, path);
-    if (frame < labels.size() && !labels[frame].empty()) {
-        shortName += " " + labels[frame];
-        image.prop["frameLabel"] = labels[frame]; // shown after the name in the combos of the pans
-    }
-    image.setShortName(shortName);
+    // the saved names are the ones of the dataset: keep the frame (no label guessed from other datasets: what a
+    // frame is depends on the file, frameLabels is only for who asks for a label, e.g. Visar [reference])
+    image.setShortName(shortPath(path) + "[" + std::to_string(frame) + "]");
     return true;
 }
 
