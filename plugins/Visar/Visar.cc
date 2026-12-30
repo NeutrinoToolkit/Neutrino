@@ -877,9 +877,10 @@ void Visar::sweepToImagesAll() {
 }
 
 // the time of Visar, T(p) - T(zero) + offset with T(p) = A1 p + A2 p^2 + ... (sweep: the normal coefficients), is the
-// non-linear axis P(p) - P(o) + c0 with P = c0 + T and c0 = T(o) - T(zero) + offset, o the origin of the image: the
-// origin stays. A linear sweep is a linear scale, and the origin moves to zero - offset/A1 (set_scale_poly): the
-// objects of Visar are relative to the origin of the image, they are moved back to keep their pixels.
+// non-linear axis P(p) - P(o) + c0 with P = c0 + T, the origin o at the time zero and c0 = offset: the same for any
+// history of the image (the origin it had before doesn't matter). A linear sweep is a linear scale, and the origin
+// moves on to zero - offset/A1, where the time is 0 (set_scale_poly): the objects of Visar are relative to the
+// origin of the image, they are moved back to keep their pixels.
 // The space, (p - center)*magnification, is the other axis: linear, origin center and scale magnification
 void Visar::sweepToImages(const std::vector<double> &sweep, bool timeAlongY, double zero, double offset,
                           double spaceCenter, double magnification, std::vector<nPhysD*> imgs, bool quiet) {
@@ -903,7 +904,7 @@ void Visar::sweepToImages(const std::vector<double> &sweep, bool timeAlongY, dou
         // the calibration before, to tell the others only if it changed
         const vec2f s0=img->get_scale();
         const std::vector<double> px0=img->get_scale_poly(PHYS_X), py0=img->get_scale_poly(PHYS_Y);
-        // the space first (it is not the time axis: the c0 below uses the origin along the time, unchanged)
+        // the space first, then the time
         const phys_direction ds = timeAlongY ? PHYS_X : PHYS_Y;
         img->set_scale_poly(ds, {});
         if (timeAlongY) {
@@ -913,11 +914,18 @@ void Visar::sweepToImages(const std::vector<double> &sweep, bool timeAlongY, dou
             img->set_origin(o0.x(), spaceCenter);
             img->set_scale(img->get_scale().x(), magnification);
         }
+        // the time: the origin at the time zero, where the time is the offset
+        const vec2f os=img->get_origin();
+        if (timeAlongY) img->set_origin(os.x(), zero);
+        else img->set_origin(zero, os.y());
         std::vector<double> c(sweep);
-        const double c0=getTime(c, timeAlongY ? o0.y() : o0.x()) - getTime(c, zero) + offset;
-        c.insert(c.begin(), c0);
-        if (img->set_scale_poly(d, c)) done << QString::fromStdString(img->getShortName());
-        else refused << QString::fromStdString(img->getShortName());
+        c.insert(c.begin(), offset);
+        if (img->set_scale_poly(d, c)) {
+            done << QString::fromStdString(img->getShortName());
+        } else {
+            img->set_origin(os); // refused (not monotonic): the time axis as it was
+            refused << QString::fromStdString(img->getShortName());
+        }
         const vec2f o1=img->get_origin();
         moved[img]=QPointF(o1.x()-o0.x(), o1.y()-o0.y());
         auto differ=[](const vec2f &a, const vec2f &b) { return a.x()!=b.x() || a.y()!=b.y(); };

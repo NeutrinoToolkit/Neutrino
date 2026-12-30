@@ -74,8 +74,10 @@ image shared by two VISARs with different sweeps: the last change wins).
 
 - The time (vertical or horizontal, from the angle of the fringes): the sweep, with the time zero and the offset of
   the **Velocity** tab, T(X) − T(zero) + offset. A non-linear sweep becomes the non-linear axis of the images (see
-  Image_list) and their origin along the time stays; a linear one is a scale, and the origin moves to the pixel
-  where the time is 0. A sweep that is not monotonic over the image is refused (the space is still set).
+  Image_list), with their origin at the time zero (where the time is the offset); a linear one is a scale, and the
+  origin moves to the pixel where the time is 0 (the time zero if the offset is 0). Either way the result depends
+  only on the values, not on the axes the images had before. A sweep that is not monotonic over the image is refused
+  (the space is still set).
 - The space (the other axis): linear, origin at the **Center** and scale the **Magnification**.
 
 The objects of Visar (regions, masks) keep their pixels when the origin moves.
