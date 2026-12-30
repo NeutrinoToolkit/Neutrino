@@ -52,6 +52,18 @@ Integral_inversion::Integral_inversion(neutrino *nparent)
 
     connect(nparent, &neutrino::physDel, this, &Integral_inversion::physDel);
 
+    // the Plot tab
+    cutPlot->addGraph(cutPlot->xAxis, cutPlot->yAxis);
+    cutPlot->graph(0)->setName(tr("Input"));
+    cutPlot->graph(0)->setPen(QPen(cutPlot->yAxis->labelColor()));
+    cutPlot->addGraph(cutPlot->xAxis, cutPlot->yAxis2);
+    cutPlot->graph(1)->setName(tr("Inverted"));
+    cutPlot->graph(1)->setPen(QPen(cutPlot->yAxis2->labelColor()));
+    cutPlot->yAxis->setLabel(tr("Input"));
+    cutPlot->yAxis2->setLabel(tr("Inverted"));
+    connect(cutPosition, &QSpinBox::valueChanged, this, &Integral_inversion::updateCut);
+    connect(nparent->my_view, &nView::mouseposition, this, &Integral_inversion::mouseCut);
+
     invAlgo_cb->addItem("Abel", QVariant::fromValue(10));
     invAlgo_cb->addItem("Abel-HF", QVariant::fromValue(20));
 //	invAlgo_cb->addItem("Abel-derived (experimental!)", QVariant::fromValue(30));
@@ -192,6 +204,9 @@ void Integral_inversion::invert() {
             statusBar()->showMessage("Inversion stopped");
         } else if (my_abel_params.oimage) {
             nPhysD inv_image(my_abel_params.oimage->copy());
+        cutInput=iimage; // what was inverted, for the Plot tab
+        cutAxis=inv_axis;
+        cutHorizontal=isHorizontal;
 
             if (phaseFringes_checkb->isChecked() && (physTabs->currentIndex()==1 || physTabs->currentIndex()==2)) {
                 physMath::phys_multiply(inv_image, 2*M_PI); // fringes -> radians
@@ -236,6 +251,8 @@ void Integral_inversion::invert() {
                  {"multiply",multiplyFactor->value()}, {"horizontal",isHorizontal ? "true" : "false"},
                  {"min",minCut->text().toStdString()}, {"max",maxCut->text().toStdString()}});
             inv_image.setShortName(invAlgo_cb->currentText().toUtf8().constData());
+            cutOutput=inv_image;
+            updateCut();
             nPhysD *invert = new nPhysD(inv_image);
             // never replace one of the inputs (the previous result chosen as image or reference)
             if (invertedPhys==my_phys || (refphase_checkb->isChecked() && invertedPhys==getPhysFromCombo(refphase_cb))) invertedPhys=nullptr;
@@ -258,3 +275,61 @@ void phys_invert_abel_transl(void *params, phys_progress& iter) {
 }
 
 
+
+// ------------------------------------------------------------ Plot tab
+
+// the cut follows the mouse on the image (its coordinate along the axis); the marker of the plot shows the mouse
+void Integral_inversion::mouseCut(QPointF p) {
+    if (cutAxis.empty() || !followMouse->isChecked()) return;
+    const int along=int(std::floor(cutHorizontal ? p.x() : p.y()));
+    const int first=cutHorizontal ? cutAxis.front().x() : cutAxis.front().y();
+    const int last=cutHorizontal ? cutAxis.back().x() : cutAxis.back().y();
+    if (along<std::min(first,last) || along>std::max(first,last)) return; // outside the axis: the cut stays
+    cutPosition->setValue(along); // updateCut if it changed
+    // the mouse on the plot: its distance from the axis, as on the x axis of the plot
+    size_t k=0;
+    for (size_t i=1; i<cutAxis.size(); i++) {
+        const int a=cutHorizontal ? cutAxis[i].x() : cutAxis[i].y();
+        const int b=cutHorizontal ? cutAxis[k].x() : cutAxis[k].y();
+        if (std::abs(a-along)<std::abs(b-along)) k=i;
+    }
+    const double r=cutHorizontal ? (std::floor(p.y())-cutAxis[k].y())*cutInput.get_scale().y()
+                                 : (std::floor(p.x())-cutAxis[k].x())*cutInput.get_scale().x();
+    cutPlot->setMousePosition(r);
+}
+
+void Integral_inversion::updateCut() {
+    if (cutAxis.empty() || cutInput.getSurf()==0 || cutOutput.getW()!=cutInput.getW() || cutOutput.getH()!=cutInput.getH()) {
+        cutPlot->graph(0)->data()->clear();
+        cutPlot->graph(1)->data()->clear();
+        cutPlot->replot();
+        return;
+    }
+    // the axis point nearest to the cut (the points of the axis are one per pixel along it)
+    const int along=cutPosition->value();
+    size_t k=0;
+    for (size_t i=1; i<cutAxis.size(); i++) {
+        const int a=cutHorizontal ? cutAxis[i].x() : cutAxis[i].y();
+        const int b=cutHorizontal ? cutAxis[k].x() : cutAxis[k].y();
+        if (std::abs(a-along)<std::abs(b-along)) k=i;
+    }
+    const vec2i centre=cutAxis[k];
+    // horizontal axis: the column through the axis point, r along y (and the other way for a vertical axis)
+    const int n=cutHorizontal ? cutInput.getH() : cutInput.getW();
+    const double scale=cutHorizontal ? cutInput.get_scale().y() : cutInput.get_scale().x();
+    QVector<double> r(n), in(n), out(n);
+    for (int i=0; i<n; i++) {
+        const int x=cutHorizontal ? centre.x() : i;
+        const int y=cutHorizontal ? i : centre.y();
+        r[i]=(i-(cutHorizontal ? centre.y() : centre.x()))*scale;
+        in[i]=cutInput.point(x,y);
+        out[i]=cutOutput.point(x,y);
+    }
+    cutPlot->graph(0)->setData(r, in, true);
+    cutPlot->graph(1)->setData(r, out, true);
+    const std::string units=cutOutput.prop.have("unitsCB") ? cutOutput.prop["unitsCB"].get_str() : std::string();
+    cutPlot->yAxis2->setLabel(physTabs->tabText(physTabs->currentIndex())+(units.empty() ? QString() : " ["+QString::fromStdString(units)+"]"));
+    cutPlot->xAxis->setLabel(tr("distance from the axis")+QString(" (")+(cutHorizontal ? "x = " : "y = ")+QString::number(cutHorizontal ? centre.x() : centre.y())+")");
+    cutPlot->rescaleAxes();
+    cutPlot->replot();
+}

@@ -55,11 +55,19 @@ private:
     bool running=false, pending=false;
     void invert();
 
+    // the Plot tab: a cut perpendicular to the axis of the last inversion, through the input as inverted (after
+    // reference, blur and multiplication) and through the result (after the physics and the cutoff)
+    physD cutInput, cutOutput;
+    std::vector<vec2i> cutAxis;     // the axis points of the last inversion
+    bool cutHorizontal=true;        // horizontal axis: vertical cuts (columns)
+
 public slots:
     void physDel(nPhysD*);
     void sceneChanged();
     void refphase_checkbChanged(int);
     void doInversion();
+    void updateCut();
+    void mouseCut(QPointF);
 
 };
 

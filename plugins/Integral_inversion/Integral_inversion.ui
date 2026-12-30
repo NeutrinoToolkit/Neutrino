@@ -22,6 +22,28 @@
    <bool>true</bool>
   </property>
   <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainLayout">
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QTabWidget" name="mainTabs">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="inversionTab">
+       <attribute name="title">
+        <string>Inversion</string>
+       </attribute>
    <layout class="QGridLayout" name="gridLayout_3" rowstretch="0,0,1,0,0,0" columnstretch="1,0,0">
     <property name="leftMargin">
      <number>4</number>
@@ -555,6 +577,89 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
      </widget>
     </item>
    </layout>
+      </widget>
+      <widget class="QWidget" name="plotTab">
+       <attribute name="title">
+        <string>Plot</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="plotLayout">
+        <property name="leftMargin">
+         <number>4</number>
+        </property>
+        <property name="topMargin">
+         <number>4</number>
+        </property>
+        <property name="rightMargin">
+         <number>4</number>
+        </property>
+        <property name="bottomMargin">
+         <number>4</number>
+        </property>
+        <item>
+         <layout class="QHBoxLayout" name="cutLayout">
+          <item>
+           <widget class="QLabel" name="cutLabel">
+            <property name="text">
+             <string>Cut at</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QSpinBox" name="cutPosition">
+            <property name="toolTip">
+             <string>Position of the cut along the axis, in pixels of the image (x for a horizontal axis, y for a vertical one)</string>
+            </property>
+            <property name="suffix">
+             <string> px</string>
+            </property>
+            <property name="maximum">
+             <number>1000000</number>
+            </property>
+            <property name="neutrinoSave" stdset="0">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="followMouse">
+            <property name="toolTip">
+             <string>The cut follows the mouse on the image</string>
+            </property>
+            <property name="text">
+             <string>Follow the mouse</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+            <property name="neutrinoSave" stdset="0">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="cutSpacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="nCustomPlotMouseX2Y" name="cutPlot" native="true">
+          <property name="minimumSize">
+           <size>
+            <width>200</width>
+            <height>150</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <widget class="QToolBar" name="toolBar">
@@ -620,6 +725,14 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
    </property>
   </action>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>nCustomPlotMouseX2Y</class>
+   <extends>QWidget</extends>
+   <header>nCustomPlots.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <tabstops>
   <tabstop>plainTextEdit</tabstop>
   <tabstop>erasePrevious</tabstop>

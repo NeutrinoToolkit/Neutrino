@@ -91,3 +91,17 @@ Output
   1500×1500 pixels): the result follows the axis with a delay.
 
 During the calculation the progress is shown in the status bar of the pan, with a **Stop** button.
+
+Plot
+----
+
+The tab **Plot** shows a cut of the last inversion perpendicular to the axis (a column for a horizontal axis, a row
+for a vertical one), through the axis point at **Cut at** (pixels of the image along the axis):
+
+- in red (left scale) the **input**: the image as inverted, after the reference, the blur and the multiplication;
+- in blue (right scale) the **inverted** profile: the result after the physics and the Min/Max cut, with its units.
+
+The horizontal scale is the distance from the axis, in the units of the image scale (px if the scale is 1); the
+label gives the position of the cut. With **Follow the mouse** the cut moves with the mouse on the image (only
+inside the extent of the axis), and the vertical marker of the plot shows the mouse. The right button on the plot
+copies or saves the curves (text) and the picture. The plot is updated at each inversion.
