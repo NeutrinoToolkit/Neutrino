@@ -35,9 +35,12 @@ Metadata
 --------
 
 The attributes of a dataset are in the tree, under it. When an image is opened, the attributes written by Neutrino
-(`physOrigin`, `physScale`, `physName`, `physShortName`) set its origin, scale and names, and the integer attributes
-become properties of the image (**Properties**, menu Image). The other attributes (floating point numbers, strings)
-stay only in the tree: read them there.
+(`physOrigin`, `physScale`, `physName`, `physShortName`) set its origin, scale and names, and all the other
+attributes become properties of the image (**Properties**, menu Image; `img.properties()` in python): those of the
+dataset, and those of the groups containing it up to the file (the nearest wins, e.g. an exposure time on the
+dataset over one on the file). Numbers stay numbers, two numbers become a pair, strings and lists of up to 64
+numbers become text; longer ones stay only in the tree. An attribute with the name of a property of Neutrino
+(`origin`, `scale`, `units`..., `phys_`...) gets the prefix `hdf5_`.
 
 Toolbar
 -------

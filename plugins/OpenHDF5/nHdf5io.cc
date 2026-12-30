@@ -311,9 +311,40 @@ std::string lastName(const std::string &path) {
     return pos == std::string::npos ? path : path.substr(pos + 1);
 }
 
-// names, origin, scale (and integer attributes as properties) saved with the image
-void applyAttributes(hid_t did, physD &image) {
-    for (auto &attr : readAttributes(did)) {
+// an attribute as a property of the image: a number (int or double), two numbers as a vector, a string; longer
+// lists as text. Attributes named as the properties neutrino uses itself get the prefix hdf5_
+void setProperty(const Attribute &attr, physD &image) {
+    static const std::set<std::string> reserved={"origin", "scale", "display_range", "gamma", "history"};
+    std::string key = attr.name;
+    if (key.empty()) return;
+    if (reserved.count(key) || key.rfind("phys_", 0) == 0 || key.rfind("units", 0) == 0) key = "hdf5_" + key;
+    const size_t maxNumbers = 64, maxText = 4096; // no huge blobs in the properties (and in the sessions)
+    if (attr.numbers.size() == 1) {
+        if (attr.type.find("int") != std::string::npos) image.prop[key] = (int)attr.numbers[0];
+        else image.prop[key] = attr.numbers[0];
+    } else if (attr.numbers.size() == 2) {
+        image.prop[key] = vec2f(attr.numbers[0], attr.numbers[1]);
+    } else if (attr.numbers.size() > 2 && attr.numbers.size() <= maxNumbers) {
+        image.prop[key] = attr.text();
+    } else if (!attr.strings.empty()) {
+        std::string text = attr.strings.size() == 1 ? attr.strings[0] : attr.text();
+        if (text.size() <= maxText) image.prop[key] = text;
+    }
+}
+
+// the attributes of the groups containing the dataset (the file first: the nearest wins), then the dataset's own:
+// names, origin, scale saved by neutrino, and all the others as properties (e.g. an exposure time, float)
+void applyAttributes(Dataset &ds, const std::string &path, physD &image) {
+    std::vector<std::string> groups = {"/"};
+    for (size_t pos = path.find('/', 1); pos != std::string::npos; pos = path.find('/', pos + 1)) {
+        groups.push_back(path.substr(0, pos));
+    }
+    for (auto &group : groups) {
+        Handle gid(H5Oopen(ds.file, group.c_str(), H5P_DEFAULT), H5Oclose);
+        if (!gid.valid()) continue;
+        for (auto &attr : readAttributes(gid)) setProperty(attr, image);
+    }
+    for (auto &attr : readAttributes(ds.did)) {
         if (attr.name == "physOrigin" && attr.numbers.size() == 2) {
             image.set_origin(attr.numbers[0], attr.numbers[1]);
         } else if (attr.name == "physScale" && attr.numbers.size() == 2) {
@@ -322,8 +353,8 @@ void applyAttributes(hid_t did, physD &image) {
             image.setName(attr.strings[0]);
         } else if (attr.name == "physShortName" && attr.strings.size() == 1) {
             image.setShortName(attr.strings[0]);
-        } else if (attr.numbers.size() == 1 && attr.type.find("int") != std::string::npos) {
-            image.prop[attr.name] = (int)attr.numbers[0];
+        } else {
+            setProperty(attr, image);
         }
     }
 }
@@ -354,7 +385,7 @@ bool readFrameOpen(Dataset &ds, const std::string &fname, const std::string &pat
         return false;
     }
     setNames(image, fname, path + "[" + std::to_string(frame) + "]");
-    applyAttributes(ds.did, image);
+    applyAttributes(ds, path, image);
     // the saved names are the ones of the dataset: keep the frame
     image.setShortName(lastName(path) + "[" + std::to_string(frame) + "]");
     return true;
@@ -474,7 +505,7 @@ bool readImage(const std::string &fname, const std::string &path, physD &image, 
         return false;
     }
     setNames(image, fname, path);
-    applyAttributes(ds.did, image);
+    applyAttributes(ds, path, image);
     return true;
 }
 
@@ -521,7 +552,7 @@ bool readFramesMean(const std::string &fname, const std::string &path, physD &im
         image.set(k, count[k] ? sum[k] / count[k] : std::numeric_limits<double>::quiet_NaN());
     }
     setNames(image, fname, path + "[mean]");
-    applyAttributes(ds.did, image);
+    applyAttributes(ds, path, image);
     image.setShortName(lastName(path) + "[mean]");
     return true;
 }
