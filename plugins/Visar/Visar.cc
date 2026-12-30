@@ -244,14 +244,13 @@ void Visar::changeShot(QString label) {
     for (int k=0; k<(int)visars.size(); k++) sources.push_back(k);
     sources.push_back(-1);
     // the names of the images inside their files (e.g. /VISAR_2w/image[1] of an HDF5): the new ones are chosen by them
-    QMap<QComboBox*,QString> names, fromNames;
+    QMap<QComboBox*,QString> names;
     QSet<nPhysD*> old_phys;
     for (int k : sources) {
         ShotSource src=shotSource(k);
         for (QComboBox *c : {src.ref, src.shot}) {
             if (nPhysD *phys=getPhysFromCombo(c)) {
                 names[c]=QString::fromStdString(phys->getName());
-                fromNames[c]=QString::fromStdString(phys->getFromName());
                 if (src.enabled) old_phys << phys;
             }
         }
@@ -269,35 +268,39 @@ void Visar::changeShot(QString label) {
         const auto shots=VisarShots::find(src.dirShot->text(), src.globShot->text());
         if (!refs.contains(num) || !shots.contains(num)) continue;
         const QStringList &s=shots[num];
-        const std::array<std::pair<QString,QComboBox*>,2> todo={{{refs[num].first(), src.ref}, {s[std::min<int>(index, s.size()-1)], src.shot}}};
+        // the file, the combo and the image in the file (after the pattern) of the reference and of the shot
+        struct Todo { QString first; QComboBox *combo; QString item; };
+        QString filePattern, refItem, shotItem;
+        VisarShots::split(src.globRef->text(), filePattern, refItem);
+        VisarShots::split(src.globShot->text(), filePattern, shotItem);
+        const std::array<Todo,2> todo={{{refs[num].first(), src.ref, refItem}, {s[std::min<int>(index, s.size()-1)], src.shot, shotItem}}};
         for (int m=0; m<2; m++) {
             const QString &file=todo[m].first;
 #ifdef HAVE_LIBHDF5
-            // HDF5: the image of the same name as before, read directly (fileOpen would open the browser)
+            // HDF5: the image written after the file pattern (e.g. ...\.h5:/VISAR_1w/image[0]), or else the one of the
+            // same name as before; read directly (fileOpen would open the browser)
             if (nHdf5::isHdf5(QFile::encodeName(file).toStdString())) {
-                const QString want=names.value(todo[m].second);
+                const QString want = todo[m].item.size() ? todo[m].item : names.value(todo[m].combo);
                 if (want.isEmpty()) {
-                    errors << tr("%1: choose once the images in the HDF5 file (File → OpenHdf5)").arg(QFileInfo(file).fileName());
+                    errors << tr("%1: write the image after the pattern (e.g. :/VISAR_1w/image[0]), or press the refresh button with the images chosen").arg(QFileInfo(file).fileName());
                     continue;
                 }
-                // a frame of a dataset with labels (e.g. /VISAR_1w/type: "reference", "shot"): the frame with the label
-                // of the one chosen before, wherever it is in this file
                 std::string name=want.toStdString();
                 const std::string fname=QFile::encodeName(file).toStdString();
                 QString trainId;
-                const QRegularExpressionMatch frame=QRegularExpression("^(.*)\\[(\\d+)\\]$").match(want);
-                if (frame.hasMatch()) {
+                const QRegularExpressionMatch frame=QRegularExpression("^(.*)\\[([^\\]]+)\\]$").match(want);
+                if (frame.hasMatch() && frame.captured(2)!="mean") {
                     const std::string path=frame.captured(1).toStdString();
-                    size_t n=frame.captured(2).toULongLong();
-                    const auto before=nHdf5::frameLabels(QFile::encodeName(fromNames.value(todo[m].second)).toStdString(), path);
-                    if (n<before.size()) {
-                        const auto now=nHdf5::frameLabels(fname, path);
-                        const auto it=std::find(now.begin(), now.end(), before[n]);
-                        if (it==now.end()) {
-                            errors << tr("%1: no frame \"%2\" in %3").arg(QFileInfo(file).fileName(), QString::fromStdString(before[n]), frame.captured(1));
+                    bool isNumber;
+                    size_t n=frame.captured(2).toULongLong(&isNumber);
+                    if (!isNumber) { // a label of the dataset type of the group (e.g. reference, shot)
+                        const auto labels=nHdf5::frameLabels(fname, path);
+                        const auto it=std::find(labels.begin(), labels.end(), frame.captured(2).toStdString());
+                        if (it==labels.end()) {
+                            errors << tr("%1: no frame \"%2\" in %3").arg(QFileInfo(file).fileName(), frame.captured(2), frame.captured(1));
                             continue;
                         }
-                        n=it-now.begin();
+                        n=it-labels.begin();
                         name=path+"["+std::to_string(n)+"]";
                     }
                     // the train id of the frame (the dataset trainId of the same group), for the status bar
@@ -316,7 +319,7 @@ void Visar::changeShot(QString label) {
                 nparent->addPhys(phys);
                 if (!files.contains(QFileInfo(file).fileName())) files << QFileInfo(file).fileName();
                 if (trainId.size()) files << (m==0 ? tr("reference %1") : tr("shot %1")).arg(trainId);
-                setComboToPhys(todo[m].second, phys);
+                setComboToPhys(todo[m].combo, phys);
                 continue;
             }
 #endif
@@ -327,9 +330,9 @@ void Visar::changeShot(QString label) {
             // the image of the same name as before, or the first (the second for the shot when both are in the file)
             const QList<nPhysD*> &imgs=opened[file];
             nPhysD *chosen=nullptr;
-            for (nPhysD *phys : imgs) if (QString::fromStdString(phys->getName())==names.value(todo[m].second)) chosen=phys;
+            for (nPhysD *phys : imgs) if (QString::fromStdString(phys->getName())==names.value(todo[m].combo)) chosen=phys;
             if (!chosen && imgs.size()) chosen = (m==1 && todo[0].first==file && imgs.size()>1) ? imgs[1] : imgs[0];
-            setComboToPhys(todo[m].second, chosen);
+            setComboToPhys(todo[m].combo, chosen);
         }
     }
     doWave();
@@ -393,8 +396,17 @@ void Visar::refreshGlob(int k) {
     if (k>=(int)visars.size()) return;
     ShotSource src=shotSource(k);
     nPhysD *ref=getPhysFromCombo(src.ref), *shot=getPhysFromCombo(src.shot);
+    // the images in HDF5 files: their names (e.g. /VISAR_1w/image[0]) after the patterns
+    auto item=[](nPhysD *phys) {
+#ifdef HAVE_LIBHDF5
+        if (phys && nHdf5::isHdf5(QFile::encodeName(QString::fromStdString(phys->getFromName())).toStdString()))
+            return QString::fromStdString(phys->getName());
+#endif
+        (void)phys;
+        return QString();
+    };
     const auto globs=VisarShots::makeGlobs(ref ? QString::fromStdString(ref->getFromName()) : QString(),
-                                           shot ? QString::fromStdString(shot->getFromName()) : QString());
+                                           shot ? QString::fromStdString(shot->getFromName()) : QString(), item(ref), item(shot));
     const std::array<std::pair<QLineEdit*,QLineEdit*>,2> fields={{{src.dirRef, src.globRef}, {src.dirShot, src.globShot}}};
     bool any=false;
     for (int m=0; m<2; m++) {

@@ -38,15 +38,27 @@
 //   run_\d+_\d+/run_(\d+)/VISAR/VISAR_1w_DEWARPED_\d+_reference\.tiff
 // A pattern without / is a file name in the base directory (the patterns of before). The directories are searched
 // level by level: each component of the pattern but the last must match the whole name of a directory.
+// For a file holding several images (HDF5), the image follows the file pattern after the last ":/", as is (not a
+// regular expression): its dataset and, for a dataset of frames, the frame in brackets, a number or a label of the
+// dataset type of the group (e.g. ...\.h5:/VISAR_1w/image[0], ...\.h5:/VISAR_1w/image[reference]).
 namespace VisarShots {
+
+// the file pattern and the image in the file (empty if none)
+inline void split(const QString &pattern, QString &file, QString &item) {
+    const int i=pattern.lastIndexOf(":/");
+    file = i<0 ? pattern : pattern.left(i);
+    item = i<0 ? QString() : pattern.mid(i+1);
+}
 
 // shot number -> the files (sorted)
 inline QMap<qlonglong, QStringList> find(const QString &base, const QString &pattern) {
     QMap<qlonglong, QStringList> out;
-    if (base.isEmpty() || pattern.isEmpty()) return out;
-    const QRegularExpression whole(pattern);
+    QString filePattern, item;
+    split(pattern, filePattern, item);
+    if (base.isEmpty() || filePattern.isEmpty()) return out;
+    const QRegularExpression whole(filePattern);
     if (!whole.isValid()) return out;
-    QString p=pattern;
+    QString p=filePattern;
     if (p.startsWith('^')) p.remove(0,1);
     if (p.endsWith('$') && !p.endsWith("\\$")) p.chop(1);
     const QStringList segments=p.split('/');
@@ -90,9 +102,10 @@ inline bool parseLabel(const QString &text, qlonglong &shot, int &index) {
 // The shot number is the last number (2 digits or more) that both paths have, or the last one of the file name with
 // one path only. Its last occurrence is the group (\d+), all the other numbers are \d+ (e.g. the train ids). The base
 // is the first directory above the shot number whose name has no digits (run_0072 in run_0051_0100: both vary), or
-// the directory of the file if the number is only in the file name. Empty base if no number
+// the directory of the file if the number is only in the file name. Empty base if no number. The images in the files
+// (the names of the images in HDF5 files, e.g. /VISAR_1w/image[0]) follow the patterns after ":"
 struct Glob { QString base, pattern; };
-inline std::array<Glob,2> makeGlobs(const QString &refPath, const QString &shotPath) {
+inline std::array<Glob,2> makeGlobs(const QString &refPath, const QString &shotPath, const QString &refItem=QString(), const QString &shotItem=QString()) {
     static const QRegularExpression number("\\d\\d+");
     auto numbers=[](const QString &path) {
         QList<QRegularExpressionMatch> l;
@@ -148,6 +161,8 @@ inline std::array<Glob,2> makeGlobs(const QString &refPath, const QString &shotP
         }
         pattern+=QRegularExpression::escape(p.mid(pos)).replace("\\/","/");
         out[k].pattern="^"+pattern+"$";
+        const QString &item = k==0 ? refItem : shotItem;
+        if (item.startsWith('/')) out[k].pattern+=":"+item;
     }
     return out;
 }
