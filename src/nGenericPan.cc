@@ -97,6 +97,8 @@ QString nGenericPan::getNameForCombo(QComboBox*, nPhysD *buffer) {
         if (name.length()>len) {
             name=name.left((len-5)/2)+"[...]"+name.right((len-5)/2);
         }
+        // the label of a frame (e.g. "reference", "shot" of an HDF5 dataset of frames): after the name, always seen
+        if (buffer->prop.have("frameLabel")) name+=" "+QString::fromStdString(buffer->prop["frameLabel"].get_str());
         int position = nparent->getBufferList().indexOf(buffer);
         name.prepend(QLocale().toString(position)+" : ");
     }

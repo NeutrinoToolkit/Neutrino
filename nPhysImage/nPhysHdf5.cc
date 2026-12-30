@@ -315,7 +315,7 @@ bool openDataset(const std::string &fname, const std::string &path, Dataset &ds,
 // an attribute as a property of the image: a number (int or double), two numbers as a vector, a string; longer
 // lists as text. Attributes named as the properties neutrino uses itself get the prefix hdf5_
 void setProperty(const Attribute &attr, physD &image) {
-    static const std::set<std::string> reserved={"origin", "scale", "display_range", "gamma", "history"};
+    static const std::set<std::string> reserved={"origin", "scale", "display_range", "gamma", "history", "frameLabel"};
     std::string key = attr.name;
     if (key.empty()) return;
     if (reserved.count(key) || key.rfind("phys_", 0) == 0 || key.rfind("units", 0) == 0) key = "hdf5_" + key;
@@ -397,7 +397,10 @@ bool readFrameOpen(Dataset &ds, const std::string &fname, const std::string &pat
     // type of the group, e.g. "reference", "shot")
     std::string shortName = shortPath(path) + "[" + std::to_string(frame) + "]";
     const auto labels = frameLabels(fname, path);
-    if (frame < labels.size() && !labels[frame].empty()) shortName += " " + labels[frame];
+    if (frame < labels.size() && !labels[frame].empty()) {
+        shortName += " " + labels[frame];
+        image.prop["frameLabel"] = labels[frame]; // shown after the name in the combos of the pans
+    }
     image.setShortName(shortName);
     return true;
 }
