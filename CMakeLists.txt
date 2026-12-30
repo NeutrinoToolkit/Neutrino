@@ -78,6 +78,13 @@ add_subdirectory (plugins)
 add_subdirectory (src)
 add_subdirectory (python)
 
+# the tests (CONTRIBUTING.md, Tests): ctest in the build folder
+option(NEUTRINO_TESTS "Build the tests (ctest)" ON)
+if (NEUTRINO_TESTS AND NOT NEUTRINO_WHEEL)
+    enable_testing()
+    add_subdirectory (tests)
+endif()
+
 # include(Package)
 # the packages of the app (CPack: deb, rpm, dmg, nsis): not for a wheel (e.g. lsb_release is not in manylinux)
 if (NOT NEUTRINO_WHEEL)

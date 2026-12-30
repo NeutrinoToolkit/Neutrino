@@ -29,6 +29,8 @@ jobs:
         cmake ..
         make -j$(nproc) package
         cp Neutrino*.deb ..
+    - name: Test
+      run: cd build && ctest --output-on-failure -j$(nproc)
     - uses: actions/upload-artifact@v7
       with:
         name: ubuntu
@@ -181,6 +183,8 @@ jobs:
         make -j$(sysctl -n hw.ncpu) install
         ../resources/macPackage/prepareapp.sh
         cp Neutrino-*.zip Neutrino-*.dmg ..
+    - name: Test
+      run: cd build && ctest --output-on-failure -j$(sysctl -n hw.ncpu)
     - uses: actions/upload-artifact@v7
       with:
         name: macos-15

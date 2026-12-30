@@ -95,6 +95,7 @@ src/          the application, built as libNeutrino (shared; static for the whee
   pans/           pans built in the app (preferences, raw file opener)
 plugins/<Name>/  one directory per pan (a few contain sub-plugins, e.g. Lineout/Lineout_H)
 python/         the nanobind module `neutrino` (neutrino_python.cc), its wheel build, CI scripts, examples, tests
+tests/          the tests (ctest), one program per test (see Tests below)
 resources/      cmake modules, icons, colormaps, help, packaging (macPackage, linuxPackage, winPackage), test-files
 ```
 
@@ -231,19 +232,41 @@ and pans; [python/README.md](python/README.md) is its user documentation and its
 Tests
 -----
 
-There is no unit-test suite and no `ctest` target yet. What exists:
+[tests/](tests) holds the tests of nPhysImage, of the application and of the plugins, built with Neutrino (CMake
+option `NEUTRINO_TESTS`, on except for the wheel) and run by `ctest` in the build folder:
+
+```
+make -j6 && ctest --output-on-failure -j6
+```
+
+Each test is a program `tests/test_<name>.cc` that prints a line per check (`ok` or `FAIL` and what it checks) and
+exits with the number of failures; `ctest -R visar -V` runs some of them and shows all their lines. ctest runs each
+in its own folder of the build tree (`tests/work/<test>`), offscreen, with the settings in that folder
+(`NEUTRINO_SETTINGS`): the preferences of the user are never touched. The files a test needs are made by the test
+(images, directory trees of runs, HDF5 files), so nothing outside the repository is used. The CI runs them on Ubuntu
+and macOS.
+
+A new test: write `tests/test_<name>.cc` with [tests/nTest.h](tests/nTest.h) (`setup()` before the application,
+`check(condition, what)`, `done()` at the end; `folder`, `write`, `writeTextImage`, `writeFrames` for the files,
+`child` for the widgets of a pan) and add `neutrino_test(test_<name> [PLUGINS <plugin>...] [HDF5])` to
+[tests/CMakeLists.txt](tests/CMakeLists.txt): `PLUGINS` gives the headers of the plugins it uses (they are compiled in
+libNeutrino), `HDF5` builds it only when Neutrino reads HDF5. A pan is tested as the user drives it: create it on a
+`neutrino` window (with the property `panWithoutSavedValues`, so that it starts from its defaults), set its widgets
+(found by name) and check the images and the widgets.
+
+Also:
 
 * [python/tests/test_wheel.py](python/tests/test_wheel.py): a smoke test of the module (offscreen, no display), run
   by cibuildwheel on every wheel; run it locally with `QT_QPA_PLATFORM=offscreen python3 python/tests/test_wheel.py`
   after installing the wheel;
 * sample files in [resources/test-files](resources/test-files) for manual checks of the readers.
 
-Tests that open windows or pans read and write the settings (the saved values of the pans, the recent files...):
-run them with `NEUTRINO_SETTINGS=<folder>` so that they use `<folder>/neutrino.ini` instead of the settings of the
-user (see `src/nSettings.h`), e.g. `NEUTRINO_SETTINGS=$(mktemp -d) QT_QPA_PLATFORM=offscreen ./mytest`.
+Other programs that open windows or pans read and write the settings (the saved values of the pans, the recent
+files...): run them with `NEUTRINO_SETTINGS=<folder>` so that they use `<folder>/neutrino.ini` instead of the
+settings of the user (see `src/nSettings.h`), e.g. `NEUTRINO_SETTINGS=$(mktemp -d) QT_QPA_PLATFORM=offscreen ./mytest`.
 
-Before pushing, build in Release (warnings are on: `-Wall`) and open a few test files and the pans you touched. New
-tests are welcome: nPhysImage has no Qt and is the easiest place to start (see the python test for the GUI side).
+Before pushing, build in Release (warnings are on: `-Wall`), run `ctest`, and open a few test files and the pans you
+touched. A change that fixes a bug or adds a feature should come with a test.
 
 Releases and versions
 ---------------------

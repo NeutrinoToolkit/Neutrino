@@ -1,0 +1,71 @@
+# The tests (CONTRIBUTING.md, Tests): one program per test, run by ctest in a folder of its own (work/<test>), offscreen,
+# with the settings in that folder (NEUTRINO_SETTINGS). make && ctest --output-on-failure
+find_package(Qt6 COMPONENTS Core Gui Widgets REQUIRED)
+
+get_property(_neu_tests_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+# HDF5: if nPhysImage reads it (FindNeutrinoDeps)
+get_target_property(_neu_tests_defs nPhysImageF INTERFACE_COMPILE_DEFINITIONS)
+if ("HAVE_LIBHDF5" IN_LIST _neu_tests_defs)
+    set(_neu_tests_hdf5 ON)
+endif()
+
+# neutrino_test(<name> [PLUGINS <plugin>...] [TIMEOUT <seconds>] [HDF5]): tests/<name>.cc linked to libNeutrino,
+# with the headers of the plugins it uses. HDF5: only when neutrino reads HDF5
+function(neutrino_test name)
+    cmake_parse_arguments(T "HDF5" "TIMEOUT" "PLUGINS" ${ARGN})
+    if (T_HDF5 AND NOT _neu_tests_hdf5)
+        message(STATUS "test ${name}: skipped (no HDF5)")
+        return()
+    endif()
+    foreach(plugin ${T_PLUGINS})
+        if (NOT TARGET ${plugin})
+            message(STATUS "test ${name}: skipped (no plugin ${plugin})")
+            return()
+        endif()
+    endforeach()
+    add_executable(${name} ${name}.cc)
+    target_link_libraries(${name} PRIVATE NeutrinoLib nPhysImageF Qt6::Core Qt6::Gui Qt6::Widgets)
+    target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    foreach(plugin ${T_PLUGINS})
+        # the headers of the plugin and its ui headers (made by its autogen)
+        if (_neu_tests_multi_config)
+            set(ui_dir "${CMAKE_BINARY_DIR}/plugins/${plugin}/${plugin}_autogen/include_$<CONFIG>")
+        else()
+            set(ui_dir "${CMAKE_BINARY_DIR}/plugins/${plugin}/${plugin}_autogen/include")
+        endif()
+        target_include_directories(${name} PRIVATE ${CMAKE_SOURCE_DIR}/plugins/${plugin} ${ui_dir} ${NEUTRINO_PLUGINS_UI_DIR})
+        add_dependencies(${name} ${plugin})
+    endforeach()
+    set(work ${CMAKE_CURRENT_BINARY_DIR}/work/${name})
+    file(MAKE_DIRECTORY ${work})
+    add_test(NAME ${name} COMMAND ${name} WORKING_DIRECTORY ${work})
+    if (NOT T_TIMEOUT)
+        set(T_TIMEOUT 120)
+    endif()
+    set_tests_properties(${name} PROPERTIES TIMEOUT ${T_TIMEOUT}
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NEUTRINO_SETTINGS=${work}/settings")
+    if (WIN32)
+        # the dlls of neutrino next to the test
+        set_property(TEST ${name} APPEND PROPERTY ENVIRONMENT_MODIFICATION
+                     "PATH=path_list_prepend:$<TARGET_FILE_DIR:NeutrinoLib>" "PATH=path_list_prepend:$<TARGET_FILE_DIR:nPhysImageF>")
+    endif()
+endfunction()
+
+# nPhysImage
+neutrino_test(test_abel_noise)
+neutrino_test(test_hdf5_attributes HDF5)
+neutrino_test(test_visar_shots PLUGINS Visar)
+# the application
+neutrino_test(test_settings)
+neutrino_test(test_progress)
+neutrino_test(test_formats)
+neutrino_test(test_file_open HDF5 PLUGINS OpenHDF5)
+neutrino_test(test_new_image_defaults)
+# the plugins
+neutrino_test(test_abel_plot PLUGINS Integral_inversion)
+neutrino_test(test_abel_uncertainty PLUGINS Integral_inversion TIMEOUT 300)
+neutrino_test(test_abel_shown PLUGINS Integral_inversion)
+neutrino_test(test_inversion_calibration PLUGINS Integral_inversion)
+neutrino_test(test_visar_calibration PLUGINS Visar)
+neutrino_test(test_visar_runs PLUGINS Visar)
+neutrino_test(test_visar_hdf5 HDF5 PLUGINS Visar)
