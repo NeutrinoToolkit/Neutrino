@@ -52,7 +52,7 @@
 class neutrino;
 // class nApp;
 
-typedef void (*ifunc)(void *, int &);
+typedef void (*ifunc)(void *, phys_progress &);
 
 class nHelpTextBrowser : public QTextBrowser {
     Q_OBJECT

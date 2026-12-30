@@ -39,7 +39,7 @@ class neutrino;
 class nLine;
 
 
-void phys_invert_abel_transl(void *params, int&);
+void phys_invert_abel_transl(void *params, phys_progress&);
 
 class Integral_inversion : public nGenericPan, private Ui::Integral_inversion {
     Q_OBJECT

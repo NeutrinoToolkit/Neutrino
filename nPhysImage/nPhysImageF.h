@@ -83,6 +83,18 @@
 
 
 #include <gsl/gsl_math.h>
+#include <atomic>
+
+// progress counter of a long calculation, shared with the GUI thread: it counts the steps done, -1 means stopped
+typedef std::atomic<int> phys_progress;
+
+// one more step, unless stopped: returns false if stopped. It never turns -1 back into 0 (a check followed by
+// an increment could, if the stop came in between)
+inline bool phys_progress_step(phys_progress &p) {
+    int v=p.load();
+    while (v!=-1 && !p.compare_exchange_weak(v, v+1)) { }
+    return v!=-1;
+}
 
 constexpr double _phys_cspeed     = 299792458.0;
 constexpr double _phys_echarge    = 1.602e-19;

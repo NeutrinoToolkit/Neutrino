@@ -243,12 +243,11 @@ void physWave::phys_wavelet_field_2D_morlet(wavelet_params &params)
                 size_t i = anglesInner ? o : n; // lambda index
                 size_t j = anglesInner ? n : o; // angle index
 
-                if ((*params.iter_ptr)==-1) {
+                if (!phys_progress_step(*params.iter_ptr)) {
                     DEBUG("Aborting");
                     break;
                 }
-                params.iter++;
-                (*params.iter_ptr)++;
+                if (params.iter_ptr!=&params.iter) params.iter++;
                 DEBUG(11,(100.*params.iter)/(angles.size()*lambdas.size())<<" lam "<<lambdas[i]<<", ang "<<angles[j]);
                 double angle_rad=angles[j]*_phys_deg;
                 double cr = cos(angle_rad);
@@ -392,7 +391,7 @@ void physWave::phys_wavelet_field_2D_morlet(wavelet_params &params)
 
 // ---------------------- thread transport functions ------------------------
 
-void physWave::phys_wavelet_trasl_cpu(void *params, int &iter) {
+void physWave::phys_wavelet_trasl_cpu(void *params, phys_progress &iter) {
     DEBUG("Enter here");
     ((wavelet_params *)params)->iter_ptr = &iter;
     physWave::phys_wavelet_field_2D_morlet(*((wavelet_params *)params));
@@ -751,11 +750,7 @@ void physWave::phys_invert_abel(abel_params &params)
         DEBUG(1, "Plain ABEL inversion" << (params.symmetric ? " (symmetric)" : ""));
 #pragma omp parallel for shared (params)
         for (size_t ii = 0; ii<params.iaxis.size(); ii++) {
-            if ((*params.iter_ptr)!=-1) {
-
-#pragma omp atomic
-                (*params.iter_ptr)++;
-
+            if (phys_progress_step(*params.iter_ptr)) {
                 std::vector<double> neg_buffer(integral_size), pos_buffer(integral_size), out_buffer(integral_size);
                 phys_invert_abel_point(params, ii, sym_idx, inv_idx, neg_buffer, pos_buffer, out_buffer,
                                        [](std::vector<double> &in, std::vector<double> &out) { phys_invert_abel_1D(in, out); });
@@ -779,10 +774,7 @@ void physWave::phys_invert_abel(abel_params &params)
 
 #pragma omp for
             for (size_t ii = 0; ii<params.iaxis.size(); ii++) {
-                if ((*params.iter_ptr)!=-1) {
-#pragma omp atomic
-                    (*params.iter_ptr)++;
-
+                if (phys_progress_step(*params.iter_ptr)) {
                     phys_invert_abel_point(params, ii, sym_idx, inv_idx, neg_buffer, pos_buffer, out_buffer,
                                            [&](std::vector<double> &in, std::vector<double> &out) {
                                                table.invert(in, out, buf, spec);
@@ -803,7 +795,7 @@ void physWave::phys_invert_abel(abel_params &params)
 
     params.oimage->TscanBrightness();
 
-    DEBUG((*params.iter_ptr));
+    DEBUG(params.iter_ptr->load());
 }
 
 

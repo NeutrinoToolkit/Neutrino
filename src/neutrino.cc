@@ -1756,7 +1756,7 @@ bool neutrino::fileSave(nPhysD* phys, QString fname) {
         try {
         if (suffix.startsWith("neu")) {
             physFormat::phys_dump_binary(phys,QFile::encodeName(fname).toStdString().c_str());
-        } else if (fname.endsWith("tif") || fname.endsWith("tiff")) {
+        } else if (suffix=="tif" || suffix=="tiff") {
             physFormat::phys_write_tiff(phys,QFile::encodeName(fname).toStdString().c_str());
         } else if (suffix.startsWith("fit")) {
             physFormat::phys_write_fits(phys,QFile::encodeName("!"+fname).toStdString().c_str(),4);
@@ -1764,8 +1764,22 @@ bool neutrino::fileSave(nPhysD* phys, QString fname) {
             physFormat::phys_write_HDF4(phys,QFile::encodeName(fname).toStdString().c_str());
         } else if (suffix.startsWith("txt") || suffix.startsWith("dat")) {
             phys->writeASC(QFile::encodeName(fname).toStdString().c_str());
+        } else if (QImageWriter::supportedImageFormats().contains(suffix.toLatin1())) {
+            // a picture (colours, not values) of this image with the palette of the view: the pixmap of the view
+            // is the one of the current image only
+            QImage picture;
+            if (phys==currentBuffer) {
+                picture=my_view->my_pixitem.pixmap().toImage();
+            } else if (my_view->nPalettes.contains(my_view->colorTable) && phys->getSurf()>0) {
+                picture=QImage(phys->to_uchar_palette(my_view->nPalettes[my_view->colorTable], my_view->colorTable.toStdString()),
+                               phys->getW(), phys->getH(), phys->getW()*3, QImage::Format_RGB888).copy();
+            }
+            if (picture.isNull() || !picture.save(fname)) {
+                throw phys_fileerror("Cannot write "+fname.toStdString());
+            }
         } else {
-            my_view->my_pixitem.pixmap().save(QFile::encodeName(fname));
+            throw phys_fileerror("Cannot save "+fname.toStdString()+": unknown format ."+suffix.toStdString()+
+                                 " (values: neu, fits, tif, hdf (HDF4), txt; pictures: png, jpg...)");
         }
         } catch (std::exception &e) {
             nCore::self()->showException(e.what());

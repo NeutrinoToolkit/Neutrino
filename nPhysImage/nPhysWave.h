@@ -76,8 +76,8 @@ public:
 
 
 
-	int iter;
-	int *iter_ptr;
+	phys_progress iter;
+	phys_progress *iter_ptr;
 
     std::map<std::string, std::unique_ptr<physD>> olist;
 };
@@ -85,7 +85,7 @@ public:
 void phys_wavelet_field_2D_morlet(wavelet_params &);
 
 // traslation functions
-void phys_wavelet_trasl_cpu(void *, int &);
+void phys_wavelet_trasl_cpu(void *, phys_progress &);
 
 // unwrap methods
 void phys_phase_unwrap(nPhysImageF<double> &, nPhysImageF<double> &, enum unwrap_strategy, nPhysImageF<double>&);
@@ -120,8 +120,8 @@ struct abel_params_str {
 
     bool symmetric;
 	
-	int iter;
-	int *iter_ptr;
+	phys_progress iter;
+	phys_progress *iter_ptr;
 };
 typedef struct abel_params_str abel_params;
 

@@ -252,7 +252,7 @@ void Integral_inversion::invert() {
 	}
 }
 
-void phys_invert_abel_transl(void *params, int& iter) {
+void phys_invert_abel_transl(void *params, phys_progress& iter) {
     ((physWave::abel_params *)params)->iter_ptr = &iter;
     phys_invert_abel(*((physWave::abel_params *)params));
 }

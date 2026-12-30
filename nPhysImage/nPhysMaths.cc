@@ -1814,7 +1814,7 @@ physC::TscanBrightness() {
 }
 
 
-int physMath::laplace_fill(physD &iimage, const std::vector<vec2i> &pixels, double tol, int max_iter, int *iter_ptr)
+int physMath::laplace_fill(physD &iimage, const std::vector<vec2i> &pixels, double tol, int max_iter, phys_progress *iter_ptr)
 {
     const int dx=iimage.getW();
     const int dy=iimage.getH();
@@ -1887,10 +1887,7 @@ int physMath::laplace_fill(physD &iimage, const std::vector<vec2i> &pixels, doub
 
     int iter=0;
     for (iter=0; iter<max_iter; iter++) {
-        if (iter_ptr) {
-            if (*iter_ptr==-1) break;
-            (*iter_ptr)++;
-        }
+        if (iter_ptr && !phys_progress_step(*iter_ptr)) break;
         double max_change=0;
         for (int c=0; c<2; c++) {
             const std::vector<size_t> &my_color=color[c];

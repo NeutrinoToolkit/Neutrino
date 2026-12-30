@@ -33,7 +33,7 @@ struct laplace_params {
     int result=-1;
 };
 
-void laplace_fill_transl(void *params, int &iter) {
+void laplace_fill_transl(void *params, phys_progress &iter) {
     laplace_params *my_params=static_cast<laplace_params*>(params);
     iter=0;
     my_params->result=physMath::laplace_fill(*my_params->img, my_params->pixels, 1e-6, 100000, &iter);

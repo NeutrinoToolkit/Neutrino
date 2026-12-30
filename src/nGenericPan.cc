@@ -981,7 +981,7 @@ nGenericPan::runThread(void *iparams, ifunc my_func, QString title, int max_calc
     // the calculation stops at its next check of n_iter: wait for it, the caller owns its data
     nThread.wait();
     if (canceled) {
-        nThread.n_iter=-1; // a running iteration may have incremented it again
+        nThread.n_iter=-1; // also if the calculation had already ended
     }
     delete bar;
     delete stop;
@@ -989,8 +989,8 @@ nGenericPan::runThread(void *iparams, ifunc my_func, QString title, int max_calc
         if (w) w->setEnabled(true);
     }
     inRunThread=false;
-    if (!canceled && nThread.n_iter==0) {
-        QMessageBox::critical(this, tr("Thread problems"),nThread.err_message,QMessageBox::Ok);
+    if (nThread.failed) {
+        QMessageBox::critical(this, title, tr("The calculation failed:")+"\n"+nThread.err_message, QMessageBox::Ok);
     }
 
 }
