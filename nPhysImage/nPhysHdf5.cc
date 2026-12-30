@@ -22,7 +22,9 @@
  *	Tommaso Vinci <tommaso.vinci@polytechnique.edu>
  *
  */
-#include "nHdf5io.h"
+#include "nPhysHdf5.h"
+
+#ifdef HAVE_LIBHDF5
 
 #include <algorithm>
 #include <cmath>
@@ -657,4 +659,21 @@ bool writeImage(const physD &cimage, const std::string &fname, const std::string
     return true;
 }
 
+// "path", "path[n]" or "path[mean]"
+bool readNamed(const std::string &fname, const std::string &name, physD &image, std::string &error) {
+    if (name.size()>2 && name.back()==']') {
+        const size_t open=name.rfind('[');
+        if (open!=std::string::npos && open>0) {
+            const std::string path=name.substr(0, open), index=name.substr(open+1, name.size()-open-2);
+            if (index=="mean") return readFramesMean(fname, path, image, error);
+            if (!index.empty() && index.find_first_not_of("0123456789")==std::string::npos) {
+                return readFrame(fname, path, std::stoull(index), image, error);
+            }
+        }
+    }
+    return readImage(fname, name, image, error);
 }
+
+}
+
+#endif // HAVE_LIBHDF5

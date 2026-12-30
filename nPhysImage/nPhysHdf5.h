@@ -22,10 +22,13 @@
  *	Tommaso Vinci <tommaso.vinci@polytechnique.edu>
  *
  */
-#ifndef nHdf5io_H_
-#define nHdf5io_H_
+#ifndef nPhysHdf5_H_
+#define nPhysHdf5_H_
 
-// HDF5 reading/writing for the OpenHdf5 plugin, without Qt (tested on its own)
+#ifdef HAVE_LIBHDF5 // (FindNeutrinoDeps: HDF5 found)
+
+// HDF5 reading/writing (nPhysImage: no Qt), for neutrino (save .h5/.hdf5), the OpenHdf5 plugin (the browser) and
+// Visar (the images of a shot by their names)
 // works with HDF5 1.10 (Ubuntu 24.04), 1.12 (EL9), 1.14 and 2.x
 
 #include <string>
@@ -101,6 +104,10 @@ bool readFramesMean(const std::string &fname, const std::string &path, physD &im
 // [few][many] datasets that isTable takes as columns are transposed (the long size along the rows)
 bool readTable(const std::string &fname, const std::string &path, std::vector<double> &data, size_t &columns, std::string &error);
 
+// the image named as the images read here are (their name, Name): "path" (readImage), "path[n]" (readFrame) or
+// "path[mean]" (readFramesMean), e.g. "/VISAR_1w/image[1]"
+bool readNamed(const std::string &fname, const std::string &name, physD &image, std::string &error);
+
 // write an image as /neutrino (float64, chunked, deflate if available) with origin, scale and names
 bool writeImage(const physD &image, const std::string &fname, const std::string &version, std::string &error);
 
@@ -108,5 +115,7 @@ bool writeImage(const physD &image, const std::string &fname, const std::string 
 std::string typeName(hid_t type);
 
 }
+
+#endif // HAVE_LIBHDF5
 
 #endif

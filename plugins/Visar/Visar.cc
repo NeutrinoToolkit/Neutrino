@@ -24,6 +24,7 @@
  */
 #include "Visar.h"
 #include "VisarShots.h"
+#include "nPhysHdf5.h"
 #include <QScopedValueRollback>
 #include "nCustomPlots.h"
 #include "nPhysD.h"
@@ -259,7 +260,7 @@ void Visar::changeShot(QString label) {
     }
 
     QMap<QString,QList<nPhysD*>> opened; // a file holding both the reference and the shot is opened once
-    QStringList files;
+    QStringList files, errors;
     for (int k : sources) {
         ShotSource src=shotSource(k);
         if (!src.enabled) continue;
@@ -270,6 +271,28 @@ void Visar::changeShot(QString label) {
         const std::array<std::pair<QString,QComboBox*>,2> todo={{{refs[num].first(), src.ref}, {s[std::min<int>(index, s.size()-1)], src.shot}}};
         for (int m=0; m<2; m++) {
             const QString &file=todo[m].first;
+#ifdef HAVE_LIBHDF5
+            // HDF5: the image of the same name as before, read directly (fileOpen would open the browser)
+            if (nHdf5::isHdf5(QFile::encodeName(file).toStdString())) {
+                const QString want=names.value(todo[m].second);
+                if (want.isEmpty()) {
+                    errors << tr("%1: choose once the images in the HDF5 file (File → OpenHdf5)").arg(QFileInfo(file).fileName());
+                    continue;
+                }
+                physD image;
+                std::string error;
+                if (!nHdf5::readNamed(QFile::encodeName(file).toStdString(), want.toStdString(), image, error)) {
+                    errors << QString::fromStdString(error);
+                    continue;
+                }
+                image.TscanBrightness();
+                nPhysD *phys=new nPhysD(std::move(image));
+                nparent->addPhys(phys);
+                if (!files.contains(QFileInfo(file).fileName())) files << QFileInfo(file).fileName();
+                setComboToPhys(todo[m].second, phys);
+                continue;
+            }
+#endif
             if (!opened.contains(file)) {
                 opened[file]=nparent->fileOpen(file);
                 files << QFileInfo(file).fileName();
@@ -284,7 +307,8 @@ void Visar::changeShot(QString label) {
     }
     doWave();
     if (enableSOP->isChecked()) updatePlotSOP();
-    if (files.size()) statusbar->showMessage(tr("Shot %1: %2").arg(label, files.join(", ")), 10000);
+    if (errors.size()) statusbar->showMessage(errors.join("; "));
+    else if (files.size()) statusbar->showMessage(tr("Shot %1: %2").arg(label, files.join(", ")), 10000);
 
     tabChanged(0);
     // (no QApplication::processEvents(): Next/Previous clicked meanwhile ran a changeShot inside this one)

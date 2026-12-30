@@ -201,6 +201,12 @@ once per file: `75 · 1`, `75 · 2`... (in the order of the names), with the ref
 both the reference and the shot is opened once, and the images are chosen by their names in the file (those of
 the images chosen before).
 
+HDF5 files (e.g. `VISAR_p013356_r0072.h5`, with `/VISAR_1w/image` frame 0 the reference and frame 1 the shot):
+choose the reference and the shot once in the HDF5 browser (File → OpenHdf5: open the two frames), then
+<img src="../../resources/icons/autoRefresh.png" width="16" /> gives the pattern
+`^run_\d+_\d+/run_\d+/VISAR/VISAR_p\d+_r(\d+)\.h5$`; at each shot the images of the same names
+(`/VISAR_1w/image[0]` and `[1]`) are read from the file of that shot, without the browser.
+
 The combo of the toolbar then lists the shot numbers found for all the enabled VISARs and the SOP: choosing a number
 closes the current images, opens the reference and the shot of that number and filters them. The arrows go to the
 previous and next number. If files are added to the directories,

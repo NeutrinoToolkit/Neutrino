@@ -2372,6 +2372,10 @@ std::vector<std::string> physFormat::phys_image_save_formats() {
 #if defined(HAVE_LIBMFHDF) || defined(HAVE_LIBMFHDFDLL)
     retval.push_back("hdf");
 #endif
+#ifdef HAVE_LIBHDF5
+    retval.push_back("h5");
+    retval.push_back("hdf5");
+#endif
 
     return retval;
 }

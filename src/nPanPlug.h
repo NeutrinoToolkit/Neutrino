@@ -67,27 +67,6 @@ private:
     static std::vector<nPanPlug>& registry();
 };
 
-// image formats written by a plugin (e.g. HDF5), used by neutrino::fileSave for the extensions it doesn't write
-// itself (Save, Save numbered images, python fileSave). Registered with NEUTRINO_SAVER(name, "ext1 ext2", function)
-struct nImageSaver {
-    QString name;
-    QStringList extensions;                     // lowercase, no dot
-    // writes the image (values, origin, scale), false and an error message if it can't
-    std::function<bool(const physD&, const QString&, QString&)> save;
-
-    static const std::vector<nImageSaver>& all();
-    // nullptr if no plugin writes this extension
-    static const nImageSaver* forFile(const QString &fname);
-    static bool add(nImageSaver saver);
-
-private:
-    static std::vector<nImageSaver>& registry();
-};
-
-#define NEUTRINO_SAVER(__name, __extensions, __save) \
-    inline const bool __name##_saver_registered = nImageSaver::add({ \
-        #__name, QString(__extensions).split(' ', Qt::SkipEmptyParts), __save })
-
 // NEUTRINO_PLUGIN(class, menu entry, icon, shortcut, order, extensions, canOpen): only the class is needed.
 // extensions: a string separated by spaces, e.g. "h5 hdf5" (the class must then override nGenericPan::openFile)
 // canOpen: a function bool(const QString&), quick, to claim only some of the files with these extensions

@@ -153,10 +153,9 @@ one candidate it is opened directly, with several the user chooses; the chosen p
 open, otherwise created, and gets `openFile(fname)`. The plugin extensions are added to the filter of the Open
 dialog. From python: `w.fileOpen(fname, "PluginName")`.
 
-A plugin can also write a format: `NEUTRINO_SAVER(Name, "ext1 ext2", function)` after `NEUTRINO_PLUGIN`, with a
-static `bool function(const physD&, const QString &fname, QString &error)` (e.g. `OpenHdf5::saveImage` for `.h5`).
-`neutrino::fileSave` uses it for the extensions it doesn't write itself (Save, Save numbered images, python
-`fileSave`), and the Save dialog lists them.
+The formats are read and written by nPhysImage (`nPhysFormats`, and `nPhysHdf5` for HDF5), each optional library
+behind its `HAVE_LIB...` (found in `resources/cmake/FindNeutrinoDeps.cmake`): a plugin like OpenHdf5 is the user
+interface (the browser of the file), not the reader.
 
 ### A minimal plugin
 

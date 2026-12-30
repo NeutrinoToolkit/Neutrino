@@ -26,6 +26,7 @@
 
 #include "nVersion.h"
 #include "nSettings.h"
+#include "nPhysHdf5.h"
 #include <QMetaObject>
 #include <QtSvg>
 #include <QDirIterator>
@@ -1734,11 +1735,6 @@ QString neutrino::getFileSave() {
     for (auto &format : physFormat::phys_image_save_formats()) {
         formats << QString::fromStdString(format);
     }
-    for (auto &saver : nImageSaver::all()) {
-        for (auto &ext : saver.extensions) {
-            if (!formats.contains(ext)) formats << ext;
-        }
-    }
     formats << "neus";
     foreach (QByteArray format, QImageWriter::supportedImageFormats() ) {
         if (!formats.contains(format))
@@ -1770,7 +1766,7 @@ bool neutrino::confirmPictureFormat(QString fname) {
     for (auto &format : physFormat::phys_image_save_formats()) {
         if (suffix==QString::fromStdString(format)) return true;
     }
-    if (suffix=="neus" || suffix=="dat" || nImageSaver::forFile(fname)) return true;
+    if (suffix=="neus" || suffix=="dat") return true;
     if (!QImageWriter::supportedImageFormats().contains(suffix.toLatin1())) return true; // fileSave reports it
     return QMessageBox::warning(this, tr("Save as picture"),
                                 suffix.toUpper()+tr(" keeps the colours of the image (its palette), not its values, scale "
@@ -1853,15 +1849,17 @@ bool neutrino::fileSave(nPhysD* phys, QString fname) {
             physFormat::phys_write_tiff(phys,QFile::encodeName(fname).toStdString().c_str());
         } else if (suffix.startsWith("fit")) {
             physFormat::phys_write_fits(phys,QFile::encodeName("!"+fname).toStdString().c_str(),4);
-        } else if (suffix=="hdf") { // HDF4 (.h5 and .hdf5: the HDF5 saver of OpenHdf5)
+        } else if (suffix=="hdf") { // HDF4 (.h5 and .hdf5 below)
             physFormat::phys_write_HDF4(phys,QFile::encodeName(fname).toStdString().c_str());
         } else if (suffix.startsWith("txt") || suffix.startsWith("dat")) {
             phys->writeASC(QFile::encodeName(fname).toStdString().c_str());
-        } else if (const nImageSaver *saver=nImageSaver::forFile(fname)) { // e.g. HDF5, by its plugin
-            QString error;
-            if (!saver->save(*phys, fname, error)) {
-                throw phys_fileerror("Cannot write "+fname.toStdString()+": "+error.toStdString());
+#ifdef HAVE_LIBHDF5
+        } else if (suffix=="h5" || suffix=="hdf5") { // the dataset /neutrino with origin, scale and names
+            std::string error;
+            if (!nHdf5::writeImage(*phys, QFile::encodeName(fname).toStdString(), qApp->applicationVersion().toStdString(), error)) {
+                throw phys_fileerror("Cannot write "+fname.toStdString()+": "+error);
             }
+#endif
         } else if (QImageWriter::supportedImageFormats().contains(suffix.toLatin1())) {
             // a picture (colours, not values) of this image with the palette of the view: the pixmap of the view
             // is the one of the current image only
