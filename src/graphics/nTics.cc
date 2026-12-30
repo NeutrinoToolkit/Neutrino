@@ -23,6 +23,7 @@
  *
  */
 #include "nTics.h"
+#include "nSettings.h"
 #include "nView.h"
 #include "neutrino.h"
 #include <QColorDialog>
@@ -42,7 +43,7 @@ inline bool isDarkMode() {
 }
 
 nTics::~nTics() {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     my_set.setValue("rulerVisible", rulerVisible);
     my_set.setValue("gridVisible", gridVisible);
@@ -59,7 +60,7 @@ nTics::nTics(nView *view) : QGraphicsItem(),
     gridThickness(1.0)
 {
     ticsColor=isDarkMode() ? QColor(Qt::white) : QColor(Qt::black);
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     rulerVisible=my_set.value("rulerVisible",rulerVisible).toBool();
     gridVisible=my_set.value("gridVisible",gridVisible).toBool();

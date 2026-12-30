@@ -1,4 +1,5 @@
 #include "nCore.h"
+#include "nSettings.h"
 #include "neutrino.h"
 #include "nGenericPan.h"
 #include "nVersion.h"
@@ -62,12 +63,12 @@ nCore* nCore::self() {
 #ifndef __phys_debug
         previous_handler=qInstallMessageHandler(nCore::myMessageOutput);
 #endif
-        qInfo() << "Default preference file:" << QSettings("neutrino","").fileName();
+        qInfo() << "Default preference file:" << nSettings().fileName();
         qInfo() << "Icons:" << (dark ? "dark" : "light");
 
         core->addDefaultPalettes();
 
-        QSettings my_set("neutrino","");
+        nSettings my_set;
         my_set.beginGroup("nPreferences");
         if (!my_set.contains("threads")) {
             // all the cores by default (FFTW and OpenMP); users who already chose a value keep it
@@ -90,7 +91,7 @@ nCore* nCore::self() {
 nCore::nCore() :
     log_win_ui(new Ui::nLogWin)
 {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     setProperty("NeuSave-fileTxt",my_set.value("NeuSave-fileTxt","log.txt").toString());
     my_set.endGroup();
@@ -110,7 +111,7 @@ void nCore::createLogWin() {
 
     log_win_ui->logger->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     log_win_ui->levelLog->setCurrentIndex(my_set.value("log_level",0).toInt());
     log_win_ui->followLog->setChecked(my_set.value("log_follow",1).toInt());
@@ -170,7 +171,7 @@ bool nCore::eventFilter(QObject *obj, QEvent *ev) {
 
 void nCore::saveLogSettings() {
     if (!log_win) return;
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     my_set.setValue("log_winVisible",log_win->isVisible());
     my_set.setValue("log_level",log_win_ui->levelLog->currentIndex());
@@ -183,7 +184,7 @@ void nCore::saveLogSettings() {
 // (the dark ones are made by resources/icons/Makefile): keep only one of them.
 // Changing the system mode while running needs a restart (QIcon keeps the images already loaded)
 bool nCore::selectIconTheme() {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     int theme=my_set.value("iconThemeDefault",0).toInt(); // iconTheme combo of nPreferences: 0 automatic, 1 light, 2 dark
     my_set.endGroup();
@@ -303,7 +304,7 @@ void nCore::addDefaultPalettes() {
         addPaletteFile(pal);
     }
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("Palettes");
     QStringList userPalettes=my_set.value("userPalettes","").toStringList();
     my_set.endGroup();
@@ -319,7 +320,7 @@ void nCore::addDefaultPalettes() {
 
 // a palette file is 256 RGB triplets (768 integers 0-255). Returns false if not loaded
 bool nCore::addPaletteFile(QString cmapfile) {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("Palettes");
     QStringList hiddenPalettes=my_set.value("hiddenPalettes","").toStringList();
     my_set.endGroup();
@@ -454,7 +455,7 @@ int nCore::checkUpdates() {
 #endif
                     break;
                 case QMessageBox::NoRole: {
-                        QSettings my_set("neutrino","");
+                        nSettings my_set;
                         my_set.beginGroup("nPreferences");
                         my_set.setValue("checkUpdates",false);
                         my_set.endGroup();

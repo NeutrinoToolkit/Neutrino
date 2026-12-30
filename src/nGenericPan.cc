@@ -23,6 +23,7 @@
  *
  */
 #include "nGenericPan.h"
+#include "nSettings.h"
 #include "ui_nPanHelp.h"
 #include "nHelp.h"
 
@@ -83,7 +84,7 @@ QString nGenericPan::panName() {
 
 
 QString nGenericPan::getNameForCombo(QComboBox*, nPhysD *buffer) {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     if (!my_set.contains("physNameLength")) {
         my_set.setValue("physNameLength",45);
@@ -440,7 +441,7 @@ void nGenericPan::show(bool onlyOneAllowed) {
         widget->setIconSize(iconSize);
     }
 
-    QSettings settings("neutrino","");
+    nSettings settings;
     settings.beginGroup("nPreferences");
     QVariant fontString=settings.value("defaultFont");
     QVariant panFontString=settings.value("panFont");
@@ -888,7 +889,7 @@ void nGenericPan::saveSettings(QString fname) {
 }
 
 void nGenericPan::loadDefaults() {
-    QSettings settings("neutrino","");
+    nSettings settings;
     settings.beginGroup(panName());
     qDebug() << panName() << " : " << settings.fileName();
     loadSettings(settings);
@@ -897,7 +898,7 @@ void nGenericPan::loadDefaults() {
 }
 
 void nGenericPan::saveDefaults() {
-    QSettings settings("neutrino","");
+    nSettings settings;
     settings.beginGroup(panName());
     saveSettings(settings);
     settings.endGroup();

@@ -196,6 +196,11 @@ Preferences
 - **Force use of dot decimal separator**: the numbers written and read with a dot whatever the language of the
   system (the text files exported for other programs).
 
+The preferences and the values of the tools are kept in `~/Library/Preferences/com.neutrino.plist` (macOS),
+`~/.config/neutrino.conf` (Linux) or the registry `HKEY_CURRENT_USER\Software\neutrino` (Windows). With the
+environment variable `NEUTRINO_SETTINGS` set to a folder, Neutrino uses `neutrino.ini` in that folder instead: a
+separate profile (e.g. for a beamtime, or for scripts and tests that must not change the usual settings).
+
 Python
 ------
 

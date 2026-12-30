@@ -24,6 +24,7 @@
  */
 
 #include "Colorscale.h"
+#include "nSettings.h"
 #include "neutrino.h"
 // #include "nApp.h"
 #include "nCore.h"
@@ -295,7 +296,7 @@ void Colorscale::addItem(QString my_file) {
 void Colorscale::addPaletteFile() {
     QStringList fnames = QFileDialog::getOpenFileNames(this,tr("Open Palette File"),nullptr,tr("Any file")+QString(" (*)"));
     foreach (QString my_file, fnames) {
-        QSettings my_set("neutrino","");
+        nSettings my_set;
         my_set.beginGroup("Palettes");
         // explicitly added again: no longer hidden
         QStringList hiddenPalettes=my_set.value("hiddenPalettes","").toStringList();
@@ -320,7 +321,7 @@ void Colorscale::addPaletteFile() {
 
 void Colorscale::removePaletteFile() {
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("Palettes");
     QStringList hiddenPalettes=my_set.value("hiddenPalettes","").toStringList();
 
@@ -354,7 +355,7 @@ void Colorscale::on_fileList_itemClicked(QListWidgetItem *item){
 
 void Colorscale::resetPalettes() {
     showMessage("Restoring colortables");
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("Palettes");
     my_set.setValue("hiddenPalettes",QStringList());
     my_set.endGroup();

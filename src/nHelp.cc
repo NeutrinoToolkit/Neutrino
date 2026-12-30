@@ -23,6 +23,7 @@
  *
  */
 #include "nHelp.h"
+#include "nSettings.h"
 #include "nGenericPan.h"
 #include "nPanPlug.h"
 #include "ui_nPanHelp.h"
@@ -218,12 +219,12 @@ nHelp::nHelp() : QMainWindow(nullptr) {
     fillPages();
 
     resize(820,640);
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     if (my_set.contains("helpGeometry")) restoreGeometry(my_set.value("helpGeometry").toByteArray());
 }
 
 void nHelp::closeEvent(QCloseEvent *e) {
-    QSettings("neutrino","").setValue("helpGeometry",saveGeometry());
+    nSettings().setValue("helpGeometry",saveGeometry());
     QMainWindow::closeEvent(e);
 }
 

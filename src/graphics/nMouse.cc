@@ -23,6 +23,7 @@
  *
  */
 #include "nMouse.h"
+#include "nSettings.h"
 #include <cmath>
 #include <QGraphicsView>
 #include <QPainter>
@@ -41,7 +42,7 @@ nMouse::nMouse(QGraphicsView *view) :
 {
     pen.setCosmetic(true);
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     my_shape=my_set.value("mouseShape",my_shape).toInt();
     pen.setColor(my_set.value("mouseColor",pen.color()).value<QColor>());
@@ -51,7 +52,7 @@ nMouse::nMouse(QGraphicsView *view) :
 
 // saved when changed (it was in the destructor)
 void nMouse::saveSettings() {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     my_set.setValue("mouseShape", my_shape);
     my_set.setValue("mouseColor", pen.color());
@@ -169,7 +170,7 @@ void nMouse::paint(QPainter* p) {
 #if 0
 // old version (QGraphicsItem)
 nMouse::~   nMouse() {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     my_set.setValue("mouseShape", my_shape);
     my_set.setValue("mouseColor", pen.color());
@@ -183,7 +184,7 @@ nMouse::nMouse() : QGraphicsItem(),
 {
     pen.setCosmetic(true);
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     my_shape=my_set.value("mouseShape",my_shape).toInt();
     pen.setColor(my_set.value("mouseColor",pen.color()).value<QColor>());

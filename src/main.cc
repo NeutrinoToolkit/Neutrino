@@ -23,6 +23,7 @@
  *
  */
 #include <cmath>
+#include "nSettings.h"
 #include <signal.h>
 
 #include <QtGui>
@@ -62,7 +63,8 @@ int main(int argc, char **argv) {
     // was nApp::exec
     nNotifyApp my_app(argc,argv);
 
-    QCoreApplication::setOrganizationName("polytechnique");
+    // the same organisation as the settings (nSettings: "neutrino")
+    QCoreApplication::setOrganizationName("neutrino");
     QCoreApplication::setOrganizationDomain("edu");
     QCoreApplication::setApplicationName("Neutrino");
     QCoreApplication::setApplicationVersion(SHAVERSION__);
@@ -75,7 +77,7 @@ int main(int argc, char **argv) {
     // connect(this, SIGNAL(lastWindowClosed()), this, SLOT(quit()));
     // (QApplication quits when the last window is closed: quitOnLastWindowClosed)
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     if (!my_set.contains("checkUpdates")) {
         my_set.setValue("checkUpdates",QMessageBox::Yes == QMessageBox::question(nullptr,QObject::tr("Attention"),QObject::tr("Do you want to check for updates?"), QMessageBox::Yes | QMessageBox::No));

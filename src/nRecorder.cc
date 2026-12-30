@@ -23,6 +23,7 @@
  *
  */
 #include "nRecorder.h"
+#include "nSettings.h"
 #include "nRecorderWin.h"
 #include "neutrino.h"
 #include "nGenericPan.h"
@@ -991,7 +992,7 @@ nRecorderWin::nRecorderWin(neutrino *parent) : QWidget(parent, Qt::Window), neu(
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(parent->property("winId").toString()+": "+windowTitle());
     // the font of the panels (nPreferences::changePanFont); the script in the fixed font of the same size (changeEvent)
-    QSettings settings("neutrino","");
+    nSettings settings;
     settings.beginGroup("nPreferences");
     QFont panFont;
     if (settings.contains("panFont") && panFont.fromString(settings.value("panFont").toString())) setFont(panFont);

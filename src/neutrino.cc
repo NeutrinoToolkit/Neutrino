@@ -25,6 +25,7 @@
 
 
 #include "nVersion.h"
+#include "nSettings.h"
 #include <QMetaObject>
 #include <QtSvg>
 #include <QDirIterator>
@@ -79,7 +80,7 @@ neutrino::neutrino():
 
     setWindowTitle(property("winId").toString()+QString(": Neutrino"));
 
-    QString menuTransformationDefault=QSettings("neutrino","").value("menuTransformationDefault", "").toString();
+    QString menuTransformationDefault=nSettings().value("menuTransformationDefault", "").toString();
     foreach (QAction * act, menuTransformation->actions()) {
         if (!menuTransformationDefault.isEmpty()) {
             if (act->text()==menuTransformationDefault) {
@@ -92,7 +93,7 @@ neutrino::neutrino():
     }
     connect(actionFlipRotate, &QAction::triggered, this, &neutrino::menuFlipRotate);
 
-    QString defualtActionPath=QSettings("neutrino","").value("defualtActionPath", "Rectangle").toString();
+    QString defualtActionPath=nSettings().value("defualtActionPath", "Rectangle").toString();
 
     foreach (QAction * act, menuPath->actions()) {
         if (!defualtActionPath.isEmpty()) {
@@ -228,7 +229,7 @@ neutrino::neutrino():
 
     //recent file stuff
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     for (int i = 0; i < my_set.value("MaxRecentFiles",20).toInt(); ++i) {
         QAction *act = new QAction(this);
@@ -395,7 +396,7 @@ void neutrino::rotateLeft() {
         showPhys();
     }
     updateMenuButtons();
-    QSettings("neutrino","").setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
+    nSettings().setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
 
 }
 
@@ -407,7 +408,7 @@ void neutrino::rotateRight() {
         showPhys();
     }
     updateMenuButtons();
-    QSettings("neutrino","").setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
+    nSettings().setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
 }
 
 void neutrino::flipUpDown() {
@@ -417,7 +418,7 @@ void neutrino::flipUpDown() {
         currentBuffer->reset_display();
         showPhys();
     }
-    QSettings("neutrino","").setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
+    nSettings().setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
     updateMenuButtons();
 }
 
@@ -428,7 +429,7 @@ void neutrino::flipLeftRight() {
         currentBuffer->reset_display();
         showPhys();
     }
-    QSettings("neutrino","").setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
+    nSettings().setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
     updateMenuButtons();
 }
 
@@ -439,7 +440,7 @@ void neutrino::transpose() {
         currentBuffer->reset_display();
         showPhys();
     }
-    QSettings("neutrino","").setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
+    nSettings().setValue("menuTransformationDefault",menuTransformation->defaultAction()->text());
     updateMenuButtons();
 }
 
@@ -637,7 +638,7 @@ void neutrino::clearRecentFile()
     for (int i = 0; i < recentFileActs.size(); ++i) {
         recentFileActs[i]->setVisible(false);
     }
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.remove("recentFiles");
 }
 
@@ -655,7 +656,7 @@ void neutrino::openRecentBuffer()
 /// This resets the recent Open file menu after opening a new file.
 void neutrino::updateRecentFileActions(QString fname)
 {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     QStringList listarecentfiles=my_set.value("recentFiles").toStringList();
     listarecentfiles.prepend(fname);
     foreach (QString str, listarecentfiles) {
@@ -745,7 +746,7 @@ QList <nPhysD *> neutrino::fileOpenAsk(QString fname) {
 // newImageDefaults of the window that replaces the preferences (written by Copy as Python)
 NewImageSteps newImageStepsFromSettings() {
     NewImageSteps steps;
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     if (!my_set.value("enableNewImageSettings",false).toBool()) return steps;
     auto num=[](double v) { return QString::number(v,'g',10); };
@@ -888,7 +889,7 @@ static void openWithPlugin(neutrino *neu, const nPanPlug *plug, const QString &f
 QList <nPhysD *> neutrino::fileOpen(QString fname, QString opener) {
     neutrino *my_neu=this;
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     if (getBufferList().size()!=0 && my_set.value("openNewWindow",false).toBool()) {
         my_neu=fileNew();
@@ -1130,7 +1131,7 @@ std::string neutrino::getPanData(){
 }
 
 void neutrino::saveSession (QString fname) {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     bool dont_save_phys_dyn = my_set.value("dont_save_phys_dyn",false).toBool();
     my_set.endGroup();
@@ -1897,7 +1898,7 @@ bool
 neutrino::fileClose() {
     saveDefaults();
     qDebug() << "here" << sender();
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     foreach (nPhysD *phys, physList) {
         DEBUG( phys->getName() << " " << phys->getType());
@@ -1945,7 +1946,7 @@ void neutrino::on_actionClose_All_Buffers_triggered() {
 // returns false if the user cancelled
 bool neutrino::closeBuffer(nPhysD* my_phys) {
     bool ret=true;
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
 
     if (nPhysExists(my_phys))  {
@@ -1993,7 +1994,7 @@ neutrino::createDrawLine() {
     nLine *item = new nLine(this);
     item->interactive();
     updateMenuButtons();
-    QSettings("neutrino","").setValue("defualtActionPath",menuPath->defaultAction()->text());
+    nSettings().setValue("defualtActionPath",menuPath->defaultAction()->text());
 }
 
 QString
@@ -2017,7 +2018,7 @@ neutrino::createDrawRect() {
     nRect *item = new nRect(this);
     item->interactive();
     updateMenuButtons();
-    QSettings("neutrino","").setValue("defualtActionPath",menuPath->defaultAction()->text());
+    nSettings().setValue("defualtActionPath",menuPath->defaultAction()->text());
 }
 
 void
@@ -2027,7 +2028,7 @@ neutrino::createDrawPoint() {
     nPoint *item = new nPoint(this);
     item->interactive();
     updateMenuButtons();
-    QSettings("neutrino","").setValue("defualtActionPath",menuPath->defaultAction()->text());
+    nSettings().setValue("defualtActionPath",menuPath->defaultAction()->text());
 }
 
 void
@@ -2037,7 +2038,7 @@ neutrino::createDrawEllipse() {
     nEllipse *item = new nEllipse(this);
     item->interactive();
     updateMenuButtons();
-    QSettings("neutrino","").setValue("defualtActionPath",menuPath->defaultAction()->text());
+    nSettings().setValue("defualtActionPath",menuPath->defaultAction()->text());
 }
 
 void neutrino::print()
@@ -2075,7 +2076,7 @@ neutrino::openRAW() {
 
 //save and load across restart
 void neutrino::saveDefaults() {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
 //    qDebug() << my_set.fileName();
     my_set.beginGroup("nPreferences");
     my_set.setValue("geometry", pos());
@@ -2093,7 +2094,7 @@ void neutrino::saveDefaults() {
 }
 
 void neutrino::loadDefaults(){
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     move(my_set.value("geometry",pos()).toPoint());
     qDebug() << "Reading defaults from" <<   my_set.fileName();

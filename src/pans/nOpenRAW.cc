@@ -23,6 +23,7 @@
  *
  */
 #include "nOpenRAW.h"
+#include "nSettings.h"
 #include "neutrino.h"
 #include "nCore.h"
 #include "nPhysFormats.h"
@@ -73,7 +74,7 @@ void nOpenRAW::doOpen () {
 			datamatrix->setType(PHYS_FILE);
 			nparent->addShowPhys(datamatrix);
 			
-			QSettings settings("neutrino","");
+			nSettings settings;
 			QStringList listarecentfiles=settings.value("recentFiles").toStringList();
 			foreach (QString str, listarecentfiles) {
 				if (!QFile(str).exists()) {

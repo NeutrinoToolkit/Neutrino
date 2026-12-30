@@ -30,6 +30,7 @@
 #endif
 
 #include "nPreferences.h"
+#include "nSettings.h"
 #include "nRecorderWin.h"
 // #include "nApp.h"
 #include "nCore.h"
@@ -180,7 +181,7 @@ void nPreferences::resetSettings() {
 	int res=QMessageBox::warning(this,tr("Attention"), tr("Are you sure you want to remove Settings?"),
 								 QMessageBox::Yes | QMessageBox::No);
 	if (res==QMessageBox::Yes) {
-		QSettings my_settings("neutrino","");
+		nSettings my_settings;
 		my_settings.clear();
 	}
 }
@@ -243,7 +244,7 @@ void nPreferences::changeFont() {
         fontSize->setValue(font.pointSize());
 	}
     nparent->my_view->setFont(font);
-	QSettings settings("neutrino","");
+	nSettings settings;
 	settings.beginGroup("nPreferences");
 	settings.setValue("defaultFont",font.toString());
 	settings.endGroup();
@@ -256,7 +257,7 @@ void nPreferences::changePanFont() {
     if (sender()) {
         QFont font=panFontFace->currentFont();
         font.setPointSize(panFontSize->value());
-        QSettings settings("neutrino","");
+        nSettings settings;
         settings.beginGroup("nPreferences");
         settings.setValue("panFont",font.toString());
         settings.endGroup();
@@ -275,7 +276,7 @@ void nPreferences::changeIconSize(int val) {
 	// QSize mysize=QSize(10*(val+1),10*(val+1));
 	QSize mysize=QSize(val,val);
 	{ // read by neutrino::loadDefaults (the new windows)
-		QSettings settings("neutrino","");
+		nSettings settings;
 		settings.beginGroup("nPreferences");
 		settings.setValue("iconSizePx",val);
 		settings.endGroup();

@@ -23,6 +23,7 @@
  *
  */
 #include "neutrino.h"
+#include "nSettings.h"
 // #include "nApp.h"
 #include "nCore.h"
 #include "nView.h"
@@ -31,7 +32,7 @@
 
 nView::~nView ()
 {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     my_set.setValue("pixmapFile", property("pixmapFile").toString());
     my_set.setValue("colorTable", colorTable);
@@ -82,7 +83,7 @@ nView::nView (QWidget *parent) : QGraphicsView (parent),
     setTransformationAnchor(QGraphicsView::AnchorViewCenter);
 
 
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     QVariant fontString=my_set.value("defaultFont");
     if (fontString.isValid()) {

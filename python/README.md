@@ -177,6 +177,11 @@ of the preferences (rotation, crop, subtraction... applied to the files when the
 `multiply`, `median`, `blur` (x y), `colors_percent`, `gamma`, `display_range` (min max)); `None` goes back to the
 preferences. Copy as Python writes this line itself.
 
+To keep a script away from the preferences of the application altogether, set the environment variable
+`NEUTRINO_SETTINGS` to a folder before importing the module: the settings are then read from and written to
+`neutrino.ini` there (e.g. `os.environ["NEUTRINO_SETTINGS"] = "/tmp/neutrino-batch"`; an empty folder gives the
+values of the `.ui` and no New images defaults).
+
 From PyShell
 ------------
 

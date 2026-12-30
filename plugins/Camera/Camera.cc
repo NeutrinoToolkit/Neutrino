@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Qt-Commercial OR BSD-3-Clause
 
 #include "Camera.h"
+#include "nSettings.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -147,7 +148,7 @@ void Camera::processCapturedImage(int requestId, const QImage& image) {
 }
 
 void Camera::giveNeutrino(const QImage& capture) {
-    QSettings my_set("neutrino","");
+    nSettings my_set;
     my_set.beginGroup("nPreferences");
     bool separate_rgb= my_set.value("separateRGB",false).toBool();
     my_set.endGroup();

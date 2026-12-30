@@ -239,6 +239,10 @@ There is no unit-test suite and no `ctest` target yet. What exists:
   after installing the wheel;
 * sample files in [resources/test-files](resources/test-files) for manual checks of the readers.
 
+Tests that open windows or pans read and write the settings (the saved values of the pans, the recent files...):
+run them with `NEUTRINO_SETTINGS=<folder>` so that they use `<folder>/neutrino.ini` instead of the settings of the
+user (see `src/nSettings.h`), e.g. `NEUTRINO_SETTINGS=$(mktemp -d) QT_QPA_PLATFORM=offscreen ./mytest`.
+
 Before pushing, build in Release (warnings are on: `-Wall`) and open a few test files and the pans you touched. New
 tests are welcome: nPhysImage has no Qt and is the easiest place to start (see the python test for the GUI side).
 
@@ -269,6 +273,8 @@ Conventions
   deleted under you.
 * Class names: `n...` for the Qt side (`nGenericPan`, `nPhysD`), `phys...` for nPhysImage (no Qt in nPhysImage).
   Plugin class = directory name = `.ui` class = python name of the pan.
+* Settings: always `nSettings` (`src/nSettings.h`), never `QSettings("neutrino","")` or `QSettings()`: one place
+  decides where they are (and `NEUTRINO_SETTINGS`).
 * Indentation: 4 spaces. Each file starts with the LGPL header.
 * Warnings: keep the Release build free of new warnings (QCustomPlot is vendored, its warnings are known).
 * Commits: a short message saying what changed and why; the history is the place for removed code, not comments.
