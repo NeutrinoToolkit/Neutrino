@@ -108,6 +108,8 @@ public:
 };
 
 
+struct ShotSource; // the files of a VISAR or of the SOP (Visar.cc)
+
 class Visar : public nGenericPan, private Ui::Visar {
     Q_OBJECT
     
@@ -138,6 +140,7 @@ private:
 
     bool computingWave=false; // our own replacePhys (deghost) must not ask for a new wave
     bool changingShot=false; // changeShot must not run inside itself (it removes the images being opened)
+    ShotSource shotSource(int k); // k<0: SOP
     bool calibrating=false; // sweepToImages: only the axes of the images change, not their values (no new wave)
     bool calibrationReady=false; // the images are calibrated only after the constructor (opening Visar changes nothing)
 
@@ -152,7 +155,7 @@ public slots:
     void removeVisar(unsigned int);
 
     void refreshGlob(int);
-    void getPhysFromNameSetCombo(QFileInfo, QComboBox*);
+    void setComboToPhys(QComboBox*, nPhysD*);
 
     void needWave(unsigned int);
     void imageChanged(nPhysD*);

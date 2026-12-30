@@ -174,9 +174,32 @@ Visar_2_051_shot.img
 ```
 
 the reference pattern is `Visar_2_(\d+)_ref.img` and the shot pattern `Visar_2_(\d+)_shot.img`: `(\d+)` matches
-the number of the shot ("one or more digits"). The button
-<img src="../../resources/icons/autoRefresh.png" width="16" /> next to the patterns guesses the directories and
-the patterns from the current images (it replaces the numbers of at least 2 digits).
+the number of the shot ("one or more digits"). The numbers are compared as integers: `001`, `01` and `1` are the
+same shot.
+
+The pattern can also contain directories (separated by `/`), below the directory given: the files can then be in
+one directory per shot, and the shot number can be in a directory. E.g. with
+
+```
+online-processing/run_0051_0100/run_0072/VISAR/VISAR_1w_DEWARPED_2829289621_reference.tiff
+online-processing/run_0051_0100/run_0072/VISAR/VISAR_1w_DEWARPED_2829289661_shot.tiff
+online-processing/run_0051_0100/run_0073/VISAR/...
+```
+
+the directory is `.../online-processing`, the reference pattern
+`^run_\d+_\d+/run_(\d+)/VISAR/VISAR_1w_DEWARPED_\d+_reference\.tiff$` and the shot one the same with `_shot`:
+`(\d+)` is the shot (only one group), `\d+` any number (here the group of runs and the train ids, which are not
+the same in the reference and in the shot).
+
+The button <img src="../../resources/icons/autoRefresh.png" width="16" /> next to the patterns writes the
+directories and the patterns from the current reference and shot: the shot number is the last number (2 digits or
+more) of both paths, the other numbers become `\d+`, and the directory is the first one above the shot number
+without digits in its name (above `run_0051_0100`, which changes too).
+
+Only the shots with a reference are listed. A shot with several files (e.g. 2 to 4 shots in the same run) appears
+once per file: `75 · 1`, `75 · 2`... (in the order of the names), with the reference of the shot. A file holding
+both the reference and the shot is opened once, and the images are chosen by their names in the file (those of
+the images chosen before).
 
 The combo of the toolbar then lists the shot numbers found for all the enabled VISARs and the SOP: choosing a number
 closes the current images, opens the reference and the shot of that number and filters them. The arrows go to the

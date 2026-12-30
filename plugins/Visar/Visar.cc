@@ -23,6 +23,7 @@
  *
  */
 #include "Visar.h"
+#include "VisarShots.h"
 #include <QScopedValueRollback>
 #include "nCustomPlots.h"
 #include "nPhysD.h"
@@ -216,78 +217,74 @@ void Visar::on_actionPrevious_triggered() {
     }
 }
 
-void Visar::changeShot(QString num) {
+// the reference and shot files of a VISAR (k>=0) or of the SOP (k<0): base directories, patterns, combos
+struct ShotSource {
+    QLineEdit *dirRef, *dirShot, *globRef, *globShot;
+    QComboBox *ref, *shot;
+    bool enabled;
+};
+
+ShotSource Visar::shotSource(int k) {
+    if (k<0) return {globDirRef, globDirShot, globRef, globShot, sopRef, sopShot, enableSOP->isChecked()};
+    Ui::VisarSettings *ui=visars[k]->settingsUi.get();
+    return {ui->globDirRef, ui->globDirShot, ui->globRef, ui->globShot, ui->refImage, ui->shotImage,
+            visars[k]->velocityUi->enableVisar->isChecked()};
+}
+
+// the shots of the list: those with a reference and a shot (runs without a reference are skipped), one entry for
+// each shot file if there are several
+void Visar::changeShot(QString label) {
     // not inside another one (it removes the images the first one is opening)
     if (changingShot) return;
+    qlonglong num; int index;
+    if (!VisarShots::parseLabel(label, num, index)) return;
     QScopedValueRollback<bool> rollback(changingShot, true);
+    std::vector<int> sources;
+    for (int k=0; k<(int)visars.size(); k++) sources.push_back(k);
+    sources.push_back(-1);
+    // the names of the images inside their files (e.g. /VISAR_2w/image[1] of an HDF5): the new ones are chosen by them
+    QMap<QComboBox*,QString> names;
     QSet<nPhysD*> old_phys;
-    for (unsigned int k=0; k< visars.size(); k++) {
-        old_phys << getPhysFromCombo(visars[k]->settingsUi->refImage) << getPhysFromCombo(visars[k]->settingsUi->shotImage) ;
-        old_phys << getPhysFromCombo(sopRef) << getPhysFromCombo(sopShot) ;
+    for (int k : sources) {
+        ShotSource src=shotSource(k);
+        for (QComboBox *c : {src.ref, src.shot}) {
+            if (nPhysD *phys=getPhysFromCombo(c)) {
+                names[c]=QString::fromStdString(phys->getName());
+                if (src.enabled) old_phys << phys;
+            }
+        }
     }
-    for(auto & phys : old_phys) {
+    for (auto &phys : old_phys) {
         nparent->removePhys(phys);
     }
 
-    for (unsigned int k=0; k< visars.size(); k++) {
-        if (visars[k]->velocityUi->enableVisar->isChecked()) {
-            QSet<QString> matchRef;
-            QSet<QString> matchShot;
-            QFileInfoList listref = QDir(visars[k]->settingsUi->globDirRef->text()).entryInfoList(QDir::Files);
-            foreach(QFileInfo finfo, listref) {
-                QString fname=finfo.fileName();
-                QRegularExpressionMatch my_match=QRegularExpression(visars[k]->settingsUi->globRef->text()).match(fname);
-                if (my_match.lastCapturedIndex()==1) {
-                    if (my_match.captured(1) == num) {
-                        getPhysFromNameSetCombo(finfo,visars[k]->settingsUi->refImage);
-                    }
-                }
+    QMap<QString,QList<nPhysD*>> opened; // a file holding both the reference and the shot is opened once
+    QStringList files;
+    for (int k : sources) {
+        ShotSource src=shotSource(k);
+        if (!src.enabled) continue;
+        const auto refs=VisarShots::find(src.dirRef->text(), src.globRef->text());
+        const auto shots=VisarShots::find(src.dirShot->text(), src.globShot->text());
+        if (!refs.contains(num) || !shots.contains(num)) continue;
+        const QStringList &s=shots[num];
+        const std::array<std::pair<QString,QComboBox*>,2> todo={{{refs[num].first(), src.ref}, {s[std::min<int>(index, s.size()-1)], src.shot}}};
+        for (int m=0; m<2; m++) {
+            const QString &file=todo[m].first;
+            if (!opened.contains(file)) {
+                opened[file]=nparent->fileOpen(file);
+                files << QFileInfo(file).fileName();
             }
-            QFileInfoList listshot = QDir(visars[k]->settingsUi->globDirShot->text()).entryInfoList(QDir::Files);
-            foreach(QFileInfo finfo, listshot) {
-                QString fname=finfo.fileName();
-                QRegularExpressionMatch my_match=QRegularExpression(visars[k]->settingsUi->globShot->text()).match(fname);
-                if (my_match.lastCapturedIndex()==1) {
-                    if (my_match.captured(1) == num) {
-                        getPhysFromNameSetCombo(finfo,visars[k]->settingsUi->shotImage);
-                    }
-                }
-            }
+            // the image of the same name as before, or the first (the second for the shot when both are in the file)
+            const QList<nPhysD*> &imgs=opened[file];
+            nPhysD *chosen=nullptr;
+            for (nPhysD *phys : imgs) if (QString::fromStdString(phys->getName())==names.value(todo[m].second)) chosen=phys;
+            if (!chosen && imgs.size()) chosen = (m==1 && todo[0].first==file && imgs.size()>1) ? imgs[1] : imgs[0];
+            setComboToPhys(todo[m].second, chosen);
         }
     }
     doWave();
-    // SOP
-    if (enableSOP->isChecked()) {
-        QSet<QString> matchRef;
-        QSet<QString> matchShot;
-        QFileInfoList listref = QDir(globDirRef->text()).entryInfoList(QDir::Files);
-        foreach(QFileInfo finfo, listref) {
-            QString fname=finfo.fileName();
-            QRegularExpressionMatch my_match;
-            my_match=QRegularExpression(globRef->text()).match(fname);
-            if (my_match.lastCapturedIndex()==1) {
-                if (my_match.captured(1) == num) {
-                    getPhysFromNameSetCombo(finfo,sopRef);
-                }
-            }
-        }
-        if (globDirShot->text() != globDirRef->text() || globShot->text() != globRef->text()) {
-            QFileInfoList listshot = QDir(globDirShot->text()).entryInfoList(QDir::Files);
-            foreach(QFileInfo finfo, listshot) {
-                QString fname=finfo.fileName();
-                QRegularExpressionMatch my_match;
-                my_match=QRegularExpression(globShot->text()).match(fname);
-                if (my_match.lastCapturedIndex()==1) {
-                    if (my_match.captured(1) == num) {
-                        getPhysFromNameSetCombo(finfo,sopShot);
-                    }
-                }
-            }
-        } else {
-            sopShot->setCurrentIndex(sopRef->currentIndex());
-        }
-        updatePlotSOP();
-    }
+    if (enableSOP->isChecked()) updatePlotSOP();
+    if (files.size()) statusbar->showMessage(tr("Shot %1: %2").arg(label, files.join(", ")), 10000);
 
     tabChanged(0);
     // (no QApplication::processEvents(): Next/Previous clicked meanwhile ran a changeShot inside this one)
@@ -297,137 +294,65 @@ void Visar::fillComboShot() {
     disconnect(comboShot, &QComboBox::currentTextChanged, this, &Visar::changeShot);
     QString oldvalue=comboShot->currentText();
 
-    QSet<QString> match;
-    for (unsigned int k=0; k< visars.size(); k++) {
-        if (visars[k]->velocityUi->enableVisar->isChecked() && (!visars[k]->settingsUi->globDirRef->text().isEmpty()) && (!visars[k]->settingsUi->globDirShot->text().isEmpty())) {
-            QSet<QString> matchRef;
-            QSet<QString> matchShot;
-            QFileInfoList listref = QDir(visars[k]->settingsUi->globDirRef->text()).entryInfoList(QDir::Files);
-            foreach(QFileInfo finfo, listref) {
-                QString fname=finfo.fileName();
-                QRegularExpressionMatch my_match;
-                my_match=QRegularExpression(visars[k]->settingsUi->globRef->text()).match(fname);
-                if (my_match.lastCapturedIndex()==1) {
-                    matchRef << my_match.captured(1);
-                }
-            }
-            QFileInfoList listshot = QDir(visars[k]->settingsUi->globDirShot->text()).entryInfoList(QDir::Files);
-            foreach(QFileInfo finfo, listshot) {
-                QString fname=finfo.fileName();
-                QRegularExpressionMatch my_match;
-                my_match=QRegularExpression(visars[k]->settingsUi->globShot->text()).match(fname);
-                if (my_match.lastCapturedIndex()==1) {
-                    matchShot << my_match.captured(1);
-                }
-            }
-            if (matchRef.size()==0 || matchShot.size()==0) {
-                statusbar->showMessage("Error: Visar "+QString::number(k+1)+" "+ QString::number(matchRef.size()) + " ref and " + QString::number(matchShot.size()) + " shot images");
-            }
-            matchRef.intersect(matchShot);
-            match+=matchRef;
+    std::map<std::pair<qlonglong,int>,QString> entries; // sorted by shot, then file
+    QStringList errors;
+    std::vector<int> sources;
+    for (int k=0; k<(int)visars.size(); k++) sources.push_back(k);
+    sources.push_back(-1);
+    for (int k : sources) {
+        ShotSource src=shotSource(k);
+        if (!src.enabled || src.dirRef->text().isEmpty() || src.dirShot->text().isEmpty()) continue;
+        const auto refs=VisarShots::find(src.dirRef->text(), src.globRef->text());
+        const auto shots=VisarShots::find(src.dirShot->text(), src.globShot->text());
+        const QString name = k<0 ? QString("SOP") : "VISAR "+QLocale().toString(k+1);
+        if (refs.isEmpty() || shots.isEmpty()) {
+            errors << tr("%1: %2 references and %3 shots").arg(name).arg(refs.size()).arg(shots.size());
         }
-    }
-    if (enableSOP->isChecked() && (!globDirRef->text().isEmpty()) && (!globDirShot->text().isEmpty())) {
-        QSet<QString> matchRef;
-        QSet<QString> matchShot;
-        QFileInfoList listref = QDir(globDirRef->text()).entryInfoList(QDir::Files);
-        foreach(QFileInfo finfo, listref) {
-            QString fname=finfo.fileName();
-            QRegularExpressionMatch my_match;
-            my_match=QRegularExpression(globRef->text()).match(fname);
-            if (my_match.lastCapturedIndex()==1) {
-                matchRef << my_match.captured(1);
-            }
+        for (auto it=shots.cbegin(); it!=shots.cend(); ++it) {
+            if (!refs.contains(it.key())) continue; // no reference: skipped
+            for (int i=0; i<it.value().size(); i++) entries[{it.key(), i}]=VisarShots::label(it.key(), i, it.value().size());
         }
-        QFileInfoList listshot = QDir(globDirShot->text()).entryInfoList(QDir::Files);
-        foreach(QFileInfo finfo, listshot) {
-            QString fname=finfo.fileName();
-            QRegularExpressionMatch my_match;
-            my_match=QRegularExpression(globShot->text()).match(fname);
-            if (my_match.lastCapturedIndex()==1) {
-                matchShot << my_match.captured(1);
-            }
-        }
-        if (matchRef.size()==0 || matchShot.size()==0) {
-            statusbar->showMessage("Error: SOP"+ QString::number(matchRef.size()) + " ref and " + QString::number(matchShot.size()) + " shot images");
-        }
-        matchRef.intersect(matchShot);
-        match+=matchRef;
     }
     comboShot->clear();
-
-    QStringList my_list;
-    for (auto &e : match) {
-        my_list << e;
-    }
-    my_list.sort();
-    for (auto &e: my_list) {
-        comboShot->addItem(e);
-        if (e==oldvalue) {
+    for (auto &[key, text] : entries) {
+        comboShot->addItem(text);
+        if (text==oldvalue) {
             comboShot->setCurrentText(oldvalue);
         }
     }
-    if(match.size()==0) {
-        comboShot->hide();
-    } else {
-        comboShot->show();
-    }
-    comboShot->setEnabled(match.size()!=0);
-    statusbar->showMessage("Found "+QString::number(my_list.size())+" images");
+    comboShot->setVisible(!entries.empty());
+    comboShot->setEnabled(!entries.empty());
+    statusbar->showMessage(errors.size() ? tr("Error: ")+errors.join("; ") : tr("Found %1 shots").arg(entries.size()));
     connect(comboShot, &QComboBox::currentTextChanged, this, &Visar::changeShot);
 }
 
-// (no QApplication::processEvents() around fileOpen: see changeShot)
-void Visar::getPhysFromNameSetCombo(QFileInfo finfo, QComboBox* combo) {
-    QList <nPhysD *> my_phys=nparent->fileOpen(finfo.absoluteFilePath());
-    if (my_phys.size()) {
-        for (int i=0; i<combo->count(); i++) {
-            nPhysD* phys= combo->itemData(i).value<nPhysD*>();
-            if (phys == my_phys[0]) {
-                combo->setCurrentIndex(i);
-                nparent->showPhys(phys);
-            }
+void Visar::setComboToPhys(QComboBox* combo, nPhysD *phys) {
+    if (!phys) return;
+    for (int i=0; i<combo->count(); i++) {
+        if (combo->itemData(i).value<nPhysD*>() == phys) {
+            combo->setCurrentIndex(i);
+            nparent->showPhys(phys);
         }
     }
 }
 
-QFileInfo getFileFromGlob(QFileInfoList list, QString my_glob, QString num) {
-    QFileInfo my_file;
-    foreach(QFileInfo finfo, list) {
-        QString fname=finfo.fileName();
-        QRegularExpressionMatch my_match=QRegularExpression(my_glob).match(fname);
-        if (my_match.lastCapturedIndex()==1) {
-            if (my_match.captured(1) == num) {
-                my_file=finfo;
-            }
-        }
-    }
-    return my_file;
-}
-
-
-// k<0 : SOP
+// k<0 : SOP. From the files of the reference and of the shot shown: the base directories and the patterns (the
+// shot number is the number both have, e.g. run_0072; the other numbers, e.g. the train ids, can be anything)
 void Visar::refreshGlob(int k) {
-    const QString mymatch("(\\d\\d+)"); // we look for at least 2 digits for the number
-    const QString myreplace("(\\d+)"); // but we replace for multiple digits
-    std::array<QComboBox*,2> combos={{sopRef,sopShot}};
-    std::array<QLineEdit*,2> dirs={{globDirRef,globDirShot}};
-    std::array<QLineEdit*,2> globs={{globRef,globShot}};
-    if (k>=0) {
-        if (k>=(int)visars.size()) return;
-        Ui::VisarSettings *ui=visars[k]->settingsUi.get();
-        combos={{ui->refImage,ui->shotImage}};
-        dirs={{ui->globDirRef,ui->globDirShot}};
-        globs={{ui->globRef,ui->globShot}};
+    if (k>=(int)visars.size()) return;
+    ShotSource src=shotSource(k);
+    nPhysD *ref=getPhysFromCombo(src.ref), *shot=getPhysFromCombo(src.shot);
+    const auto globs=VisarShots::makeGlobs(ref ? QString::fromStdString(ref->getFromName()) : QString(),
+                                           shot ? QString::fromStdString(shot->getFromName()) : QString());
+    const std::array<std::pair<QLineEdit*,QLineEdit*>,2> fields={{{src.dirRef, src.globRef}, {src.dirShot, src.globShot}}};
+    bool any=false;
+    for (int m=0; m<2; m++) {
+        if (globs[m].base.isEmpty()) continue;
+        fields[m].first->setText(globs[m].base);
+        fields[m].second->setText(globs[m].pattern);
+        any=true;
     }
-    for (unsigned int m=0; m<2; m++) {
-        nPhysD *img=getPhysFromCombo(combos[m]);
-        if (img) {
-            QFileInfo finfo(QString::fromStdString(img->getFromName()));
-            dirs[m]->setText(finfo.absoluteDir().path());
-            globs[m]->setText(finfo.fileName().replace(QRegularExpression(mymatch),myreplace));
-        }
-    }
+    if (!any) statusbar->showMessage(tr("No shot number in the names of the files"), 5000);
     fillComboShot();
 }
 
