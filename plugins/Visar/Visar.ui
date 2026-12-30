@@ -325,12 +325,18 @@
             </widget>
            </item>
            <item>
-            <widget class="QToolButton" name="sopToImage">
+            <widget class="QCheckBox" name="sopCalibrateImages">
              <property name="toolTip">
-              <string>The sweep, the time zero and the offset of the SOP as the time axis of its reference and shot images: the rulers, the mouse and the lineouts show the time</string>
+              <string>The reference and shot images of the SOP follow it: the sweep, the time zero and the offset as their time axis, the center and the magnification as their space axis, set again at each change of these values or of the images. The rulers, the mouse and the lineouts show the time and the space</string>
              </property>
              <property name="text">
-              <string>To image</string>
+              <string>Calibrate the images</string>
+             </property>
+             <property name="checked">
+              <bool>true</bool>
+             </property>
+             <property name="neutrinoSave" stdset="0">
+              <bool>true</bool>
              </property>
             </widget>
            </item>

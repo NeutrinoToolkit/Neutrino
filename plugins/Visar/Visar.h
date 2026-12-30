@@ -138,6 +138,8 @@ private:
 
     bool computingWave=false; // our own replacePhys (deghost) must not ask for a new wave
     bool changingShot=false; // changeShot must not run inside itself (it removes the images being opened)
+    bool calibrating=false; // sweepToImages: only the axes of the images change, not their values (no new wave)
+    bool calibrationReady=false; // the images are calibrated only after the constructor (opening Visar changes nothing)
 
 public slots:
 
@@ -198,12 +200,14 @@ public slots:
     void sweepChanged(unsigned int);
     void sweepChangedSOP();
 
-    // "To image": the sweep, time zero and offset of a VISAR (or of the SOP) as the time axis of its images
+    // "Calibrate the images": the sweep, time zero and offset of a VISAR (or of the SOP) as the time axis of its images,
+    // the center and magnification as their space axis; at each change of these values or of the images (if checked)
     void sweepToImage(unsigned int);
     void sweepToImageSOP();
+    void sweepToImagesAll();
     // void sweepToImages(const std::vector<double> &sweep, bool timeAlongY, double zero, double offset, std::vector<nPhysD*> imgs);
     void sweepToImages(const std::vector<double> &sweep, bool timeAlongY, double zero, double offset,
-                       double spaceCenter, double magnification, std::vector<nPhysD*> imgs);
+                       double spaceCenter, double magnification, std::vector<nPhysD*> imgs, bool quiet=false);
     
     void calculate_etalon();
     

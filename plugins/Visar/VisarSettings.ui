@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>741</width>
+    <width>869</width>
     <height>425</height>
    </rect>
   </property>
@@ -136,7 +136,7 @@
               <property name="title">
                <string>Reference and Shot</string>
               </property>
-              <layout class="QGridLayout" name="gridLayout" columnstretch="1,0,0,0,0">
+              <layout class="QGridLayout" name="gridLayout" columnstretch="1,1,0,0,0">
                <property name="leftMargin">
                 <number>2</number>
                </property>
@@ -168,7 +168,7 @@
                   <string>...</string>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../resources/icons/icons.qrc">
                    <normaloff>:/icons/rect.png</normaloff>:/icons/rect.png</iconset>
                  </property>
                 </widget>
@@ -250,7 +250,7 @@
                   <string>...</string>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../resources/icons/icons.qrc">
                    <normaloff>:/icons/autoRefresh.png</normaloff>:/icons/autoRefresh.png</iconset>
                  </property>
                 </widget>
@@ -295,7 +295,7 @@
                      <string>...</string>
                     </property>
                     <property name="icon">
-                     <iconset>
+                     <iconset resource="../../resources/icons/icons.qrc">
                       <normaloff>:/icons/region.png</normaloff>:/icons/region.png</iconset>
                     </property>
                     <property name="checkable">
@@ -691,12 +691,18 @@
           </widget>
          </item>
          <item>
-          <widget class="QToolButton" name="sweepToImage">
+          <widget class="QCheckBox" name="calibrateImages">
            <property name="toolTip">
-            <string>The sweep, the time zero and the offset (Velocity tab) as the time axis of the reference and shot images: the rulers, the mouse and the lineouts show the time</string>
+            <string>The reference and shot images follow this VISAR: the sweep, the time zero and the offset (Velocity tab) as their time axis, the center and the magnification as their space axis, set again at each change of these values or of the images. The rulers, the mouse and the lineouts show the time and the space</string>
            </property>
            <property name="text">
-            <string>To image</string>
+            <string>Calibrate the images</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+           <property name="neutrinoSave" stdset="0">
+            <bool>true</bool>
            </property>
           </widget>
          </item>

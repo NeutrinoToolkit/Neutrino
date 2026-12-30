@@ -599,6 +599,22 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
          </property>
         </widget>
        </item>
+       <item row="2" column="0" colspan="4">
+        <widget class="QCheckBox" name="calibrateImage">
+         <property name="toolTip">
+          <string>The image (and the reference) follow the scale: its axes in µm, set again at each change of the scale or of the image. The rulers, the mouse, the lineouts and the result show µm</string>
+         </property>
+         <property name="text">
+          <string>Calibrate the image (scale in µm)</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+         <property name="neutrinoSave" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
        <item row="1" column="1">
         <widget class="QDoubleSpinBox" name="imgRes_sb">
          <property name="sizePolicy">

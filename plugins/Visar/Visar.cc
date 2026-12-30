@@ -160,7 +160,17 @@ Visar::Visar(neutrino *parent) : nGenericPan(parent)
     connect(sopPlot, &nSOPPlot::mouseMove, this, &Visar::mouseAtPlot);
     connect(sopScale, &QLineEdit::editingFinished, this, &Visar::sweepChangedSOP);
     connect(sopScaleType, &QComboBox::currentIndexChanged, this, &Visar::sweepChangedSOP);
-    connect(sopToImage, &QAbstractButton::clicked, this, &Visar::sweepToImageSOP);
+    // the images of the SOP follow its calibration
+    connect(sopCalibrateImages, &QCheckBox::toggled, this, &Visar::sweepToImageSOP);
+    connect(sopScale, &QLineEdit::editingFinished, this, &Visar::sweepToImageSOP);
+    connect(sopScaleType, &QComboBox::currentIndexChanged, this, &Visar::sweepToImageSOP);
+    connect(sopOrigin, &QSpinBox::valueChanged, this, &Visar::sweepToImageSOP);
+    connect(sopTimeOffset, &QDoubleSpinBox::valueChanged, this, &Visar::sweepToImageSOP);
+    connect(sopDirection, &QComboBox::currentIndexChanged, this, &Visar::sweepToImageSOP);
+    connect(physOriginSpace, &QSpinBox::valueChanged, this, &Visar::sweepToImageSOP);
+    connect(magnification, &QDoubleSpinBox::valueChanged, this, &Visar::sweepToImageSOP);
+    connect(sopRef, &QComboBox::currentIndexChanged, this, &Visar::sweepToImageSOP);
+    connect(sopShot, &QComboBox::currentIndexChanged, this, &Visar::sweepToImageSOP);
 
     connect(comboShot, &QComboBox::currentTextChanged, this, &Visar::changeShot);
 
@@ -173,6 +183,7 @@ Visar::Visar(neutrino *parent) : nGenericPan(parent)
     loadDefaults();
     sweepChanged();
     calculate_etalon();
+    calibrationReady=true; // from now on the images follow the calibration (opening Visar changes nothing)
 }
 
 Visar::~Visar() {
@@ -574,7 +585,16 @@ void Visar::addVisar() {
 
     connect(ui_settings->physScale, &QLineEdit::editingFinished, c, sweepK);
     connect(ui_settings->physScaleType, &QComboBox::currentIndexChanged, c, sweepK);
-    connect(ui_settings->sweepToImage, &QAbstractButton::clicked, c, [this,c]() { sweepToImage(c->k); });
+    // the images of this VISAR follow its calibration
+    auto calibrateK = [this,c]() { sweepToImage(c->k); };
+    connect(ui_settings->calibrateImages, &QCheckBox::toggled, c, calibrateK);
+    connect(ui_settings->physScale, &QLineEdit::editingFinished, c, calibrateK);
+    connect(ui_settings->physScaleType, &QComboBox::currentIndexChanged, c, calibrateK);
+    connect(ui_settings->physOriginSpace, &QSpinBox::valueChanged, c, calibrateK);
+    connect(ui_settings->magnification, &QDoubleSpinBox::valueChanged, c, calibrateK);
+    connect(ui_settings->angle, &QDoubleSpinBox::valueChanged, c, calibrateK); // the direction of the time
+    connect(ui_settings->refImage, &QComboBox::currentIndexChanged, c, calibrateK);
+    connect(ui_settings->shotImage, &QComboBox::currentIndexChanged, c, calibrateK);
 
     connect(ui_settings->plotPhaseIntensity, &VisarPhasePlot::mouseMove, this, &Visar::mouseAtPlot);
 
@@ -606,6 +626,8 @@ void Visar::addVisar() {
     connect(ui_velocity->jump, &QSpinBox::valueChanged, this, &Visar::updatePlot);
     connect(ui_velocity->physOrigin, &QDoubleSpinBox::valueChanged, this, &Visar::updatePlot);
     connect(ui_velocity->offsetTime, &QDoubleSpinBox::valueChanged, this, &Visar::updatePlot);
+    connect(ui_velocity->physOrigin, &QDoubleSpinBox::valueChanged, c, calibrateK);
+    connect(ui_velocity->offsetTime, &QDoubleSpinBox::valueChanged, c, calibrateK);
     connect(ui_velocity->enableVisar, &QAbstractButton::released, this, &Visar::updatePlot);
     connect(ui_velocity->enableVisar, &QAbstractButton::released, this, &Visar::fillComboShot);
     connect(ui_velocity->plotR, &QAbstractButton::released, this, &Visar::updatePlot);
@@ -753,6 +775,7 @@ void Visar::loadSettings(QString my_settings) {
         sweepChanged();
         doWave();
         calculate_etalon();
+        sweepToImagesAll(); // the values were set one at a time: once more with all of them
         setObjectVisibility (currentBuffer);
     }
 }
@@ -830,19 +853,27 @@ bool Visar::parseSweep(QLineEdit *line, bool normalPoly, std::vector<double> &ve
 }
 
 void Visar::sweepToImage(unsigned int k) {
-    if (k>=visars.size()) return;
-    sweepChanged(k);
-    sweepToImages(visars[k]->sweepCoeff, direction(k)==0, visars[k]->velocityUi->physOrigin->value(),
+    if (!calibrationReady || k>=visars.size() || !visars[k]->settingsUi->calibrateImages->isChecked()) return;
+    std::vector<double> sweep;
+    if (!parseSweep(visars[k]->settingsUi->physScale, visars[k]->settingsUi->physScaleType->currentText() == "Normal", sweep)) return;
+    sweepToImages(sweep, direction(k)==0, visars[k]->velocityUi->physOrigin->value(),
                   visars[k]->velocityUi->offsetTime->value(),
                   visars[k]->settingsUi->physOriginSpace->value(), visars[k]->settingsUi->magnification->value(),
-                  {getPhysFromCombo(visars[k]->settingsUi->refImage), getPhysFromCombo(visars[k]->settingsUi->shotImage)});
+                  {getPhysFromCombo(visars[k]->settingsUi->refImage), getPhysFromCombo(visars[k]->settingsUi->shotImage)}, true);
 }
 
 void Visar::sweepToImageSOP() {
-    sweepChangedSOP();
-    sweepToImages(sweepCoeffSOP, sopDirection->currentIndex()==0, sopOrigin->value(), sopTimeOffset->value(),
+    if (!calibrationReady || !sopCalibrateImages->isChecked()) return;
+    std::vector<double> sweep;
+    if (!parseSweep(sopScale, sopScaleType->currentText() == "Normal", sweep)) return;
+    sweepToImages(sweep, sopDirection->currentIndex()==0, sopOrigin->value(), sopTimeOffset->value(),
                   physOriginSpace->value(), magnification->value(),
-                  {getPhysFromCombo(sopRef), getPhysFromCombo(sopShot)});
+                  {getPhysFromCombo(sopRef), getPhysFromCombo(sopShot)}, true);
+}
+
+void Visar::sweepToImagesAll() {
+    for (unsigned int k=0; k<visars.size(); k++) sweepToImage(k);
+    sweepToImageSOP();
 }
 
 // the time of Visar, T(p) - T(zero) + offset with T(p) = A1 p + A2 p^2 + ... (sweep: the normal coefficients), is the
@@ -851,21 +882,27 @@ void Visar::sweepToImageSOP() {
 // objects of Visar are relative to the origin of the image, they are moved back to keep their pixels.
 // The space, (p - center)*magnification, is the other axis: linear, origin center and scale magnification
 void Visar::sweepToImages(const std::vector<double> &sweep, bool timeAlongY, double zero, double offset,
-                          double spaceCenter, double magnification, std::vector<nPhysD*> imgs) {
+                          double spaceCenter, double magnification, std::vector<nPhysD*> imgs, bool quiet) {
     if (sweep.empty()) {
-        statusbar->showMessage(tr("No sweep time"),5000);
+        if (!quiet) statusbar->showMessage(tr("No sweep time"),5000);
         return;
     }
     if (magnification==0) {
-        statusbar->showMessage(tr("The magnification is 0"),5000);
+        if (!quiet) statusbar->showMessage(tr("The magnification is 0"),5000);
         return;
     }
+    // only the axes change: our imageChanged must not ask for a new wave
+    QScopedValueRollback<bool> rollback(calibrating, true);
     const phys_direction d = timeAlongY ? PHYS_Y : PHYS_X;
     std::map<nPhysD*,QPointF> moved; // the images whose origin moved, by how much
+    bool changed=false;
     QStringList done, refused;
     for (nPhysD *img : imgs) {
         if (!img || moved.count(img)) continue;
         const vec2f o0=img->get_origin();
+        // the calibration before, to tell the others only if it changed
+        const vec2f s0=img->get_scale();
+        const std::vector<double> px0=img->get_scale_poly(PHYS_X), py0=img->get_scale_poly(PHYS_Y);
         // the space first (it is not the time axis: the c0 below uses the origin along the time, unchanged)
         const phys_direction ds = timeAlongY ? PHYS_X : PHYS_Y;
         img->set_scale_poly(ds, {});
@@ -883,7 +920,11 @@ void Visar::sweepToImages(const std::vector<double> &sweep, bool timeAlongY, dou
         else refused << QString::fromStdString(img->getShortName());
         const vec2f o1=img->get_origin();
         moved[img]=QPointF(o1.x()-o0.x(), o1.y()-o0.y());
-        nparent->emitPhysChanged(img);
+        auto differ=[](const vec2f &a, const vec2f &b) { return a.x()!=b.x() || a.y()!=b.y(); };
+        if (differ(o1,o0) || differ(img->get_scale(),s0) || img->get_scale_poly(PHYS_X)!=px0 || img->get_scale_poly(PHYS_Y)!=py0) {
+            nparent->emitPhysChanged(img);
+            changed=true;
+        }
     }
     // the objects keep their pixels: their points are relative to the origin of the image they are used on
     // (getPoints: relative to the origin; setPoints, setRect and getRectF: in the scene)
@@ -904,7 +945,7 @@ void Visar::sweepToImages(const std::vector<double> &sweep, bool timeAlongY, dou
     if (moved.size()) nparent->emitBufferChanged(nparent->getCurrentBuffer());
     if (refused.size())
         statusbar->showMessage(tr("The sweep is not monotonic over %1: only the space set").arg(refused.join(", ")),5000);
-    else if (done.size())
+    else if (done.size() && changed)
         statusbar->showMessage(tr("Time and space axes set on %1").arg(done.join(", ")),5000);
 }
 
@@ -1425,7 +1466,7 @@ void Visar::needWave(unsigned int k) {
 }
 
 void Visar::imageChanged(nPhysD *phys) {
-    if (computingWave || !phys) return;
+    if (computingWave || calibrating || !phys) return;
     for (unsigned int k=0;k<visars.size();k++){
         if (phys==getPhysFromCombo(visars[k]->settingsUi->refImage) || phys==getPhysFromCombo(visars[k]->settingsUi->shotImage)) {
             needWave(k);

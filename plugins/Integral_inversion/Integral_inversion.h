@@ -64,7 +64,12 @@ private:
     std::vector<vec2i> cutAxis;     // the axis points of the last inversion
     bool cutHorizontal=true;        // horizontal axis: vertical cuts (columns)
 
+    bool calibrationReady=false; // the images are calibrated only after the constructor (opening the tool changes nothing)
+
 public slots:
+    // "Calibrate the image": the scale [µm/px] as the axes of the image (and of the reference), at each change
+    void calibrateImages();
+
     void physDel(nPhysD*);
     void sceneChanged();
     void refphase_checkbChanged(int);

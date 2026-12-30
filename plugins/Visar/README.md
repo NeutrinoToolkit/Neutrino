@@ -65,8 +65,12 @@ A<sub>1</sub> ... A<sub>n</sub> (separated by spaces or ;):
 
 One value is a linear sweep. A negative A<sub>1</sub> means a time going backwards with the pixel.
 
-**To image** sets the axes of the reference and shot images to those of Visar: the rulers, the mouse,
-Mouse_info and the lineouts then show its time and space.
+**Calibrate the images** (checked by default): the axes of the reference and shot images follow those of Visar, set
+again at each change of the sweep, the time zero, the offset, the center, the magnification, the angle of the
+fringes, or of the images (e.g. the next shot): the rulers, the mouse, Mouse_info and the lineouts then show its time
+and space, and so do the tools that use the scale of the image. Opening Visar changes nothing; loading its settings
+calibrates the images once. Uncheck it to keep the axes of the images as they are (e.g. calibrated otherwise, or an
+image shared by two VISARs with different sweeps: the last change wins).
 
 - The time (vertical or horizontal, from the angle of the fringes): the sweep, with the time zero and the offset of
   the **Velocity** tab, T(X) − T(zero) + offset. A non-linear sweep becomes the non-linear axis of the images (see
@@ -119,7 +123,7 @@ reference, along time:
 - **Time zero and delta t**: the pixel of the time zero and the delay, as for the VISARs.
 - **Center & magnification**: as for the VISARs.
 - **Sweep time** and direction: the sweep, as for the VISARs, and the direction of the time (**V**ertical or
-  **H**orizontal); **To image** sets it as the time axis of the SOP images, as for the VISARs.
+  **H**orizontal); **Calibrate the images**: the SOP images follow it, as for the VISARs.
 - **Refl.**: the reflectivity R of the temperature: **Zero** (no reflectivity: blackbody temperature), **Mean** of
   the VISARs at the same time, or a single VISAR.
 - **SOP calibration T0 A**: T<sub>0</sub> is the colour temperature of the light collected by the optics (the

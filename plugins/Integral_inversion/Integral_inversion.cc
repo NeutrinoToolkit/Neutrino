@@ -87,7 +87,41 @@ Integral_inversion::Integral_inversion(neutrino *nparent)
 //	invAlgo_cb->addItem("Abel-derived (experimental!)", QVariant::fromValue(30));
     
     refphase_checkbChanged(refphase_checkb->checkState());
+
+    // the images follow the scale (after show(): the saved values, then opening the tool changes nothing)
+    connect(calibrateImage, &QCheckBox::toggled, this, &Integral_inversion::calibrateImages);
+    connect(imgRes_sb, &QDoubleSpinBox::valueChanged, this, &Integral_inversion::calibrateImages);
+    connect(image, &QComboBox::currentIndexChanged, this, &Integral_inversion::calibrateImages);
+    connect(refphase_cb, &QComboBox::currentIndexChanged, this, &Integral_inversion::calibrateImages);
+    connect(refphase_checkb, &QCheckBox::toggled, this, &Integral_inversion::calibrateImages);
     show();
+    calibrationReady=true;
+}
+
+void Integral_inversion::calibrateImages() {
+    if (!calibrationReady || !calibrateImage->isChecked()) return;
+    const double s=imgRes_sb->value();
+    if (s<=0) return;
+    QSet<nPhysD*> imgs{getPhysFromCombo(image)};
+    if (refphase_checkb->isChecked()) imgs << getPhysFromCombo(refphase_cb);
+    QStringList done;
+    for (nPhysD *img : imgs) {
+        if (!img) continue;
+        const bool same = img->get_scale().x()==s && img->get_scale().y()==s && !img->has_scale_poly(PHYS_X) && !img->has_scale_poly(PHYS_Y)
+                && img->prop["unitsX"].get_str()=="µm" && img->prop["unitsY"].get_str()=="µm";
+        if (same) continue; // nothing to tell the others
+        img->set_scale_poly(PHYS_X, {});
+        img->set_scale_poly(PHYS_Y, {});
+        img->set_scale(s, s);
+        img->prop["unitsX"]="µm";
+        img->prop["unitsY"]="µm";
+        nparent->emitPhysChanged(img);
+        done << QString::fromStdString(img->getShortName());
+    }
+    if (done.size()) {
+        nparent->emitBufferChanged(nparent->getCurrentBuffer()); // the rulers
+        statusBar()->showMessage(tr("Scale %1 µm/px set on %2").arg(QLocale().toString(s)).arg(done.join(", ")), 5000);
+    }
 }
 
 void Integral_inversion::physDel(nPhysD* buf) {
@@ -256,6 +290,8 @@ void Integral_inversion::invert() {
             statusBar()->showMessage("Inversion stopped");
         } else if (my_abel_params.oimage) {
             nPhysD inv_image(my_abel_params.oimage->copy());
+            // the units of the axes of the input (the inversion keeps its scale; the physics may set them, e.g. protons)
+            for (const char *key : {"unitsX","unitsY"}) if (my_phys->prop.have(key)) inv_image.prop[key]=my_phys->prop[key];
             cutInput=iimage; // what was inverted, for the Plot tab
             cutAxis=inv_axis;
             cutHorizontal=isHorizontal;

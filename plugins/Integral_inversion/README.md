@@ -57,6 +57,10 @@ Inversion Algorithm
   the shorter side the result is 0.
 - **Probe** [nm]: wavelength of the probe beam (Neutral and Plasma).
 - **Scale** [µm/px]: size of the pixel in the object plane (all the physics).
+- **Calibrate the image** (checked by default): the image (and the reference, if used) take this scale, in µm on
+  both axes, at each change of the scale or of the image chosen; the rulers, the mouse, the lineouts, the Plot tab
+  and the result then show µm. Opening the tool changes nothing. Uncheck it to keep the axes of the images as they
+  are (e.g. calibrated otherwise: the scale used by the physics is still this one).
 
 Physics
 -------
