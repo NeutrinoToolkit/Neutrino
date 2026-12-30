@@ -457,6 +457,17 @@ bool isHdf5(const std::string &fname) {
     return H5Fis_hdf5(fname.c_str()) > 0;
 }
 
+bool hasImage(const std::string &fname, const std::string &path) {
+    QuietErrors quiet;
+    if (H5Fis_hdf5(fname.c_str()) <= 0) return false;
+    Handle file(H5Fopen(fname.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT), H5Fclose);
+    if (!file.valid() || H5Lexists(file, path.c_str(), H5P_DEFAULT) <= 0) return false;
+    Handle ds(H5Dopen2(file, path.c_str(), H5P_DEFAULT), H5Dclose);
+    if (!ds.valid()) return false;
+    Handle space(H5Dget_space(ds), H5Sclose);
+    return space.valid() && H5Sget_simple_extent_ndims(space) == 2;
+}
+
 bool scanFile(const std::string &fname, Node &root, std::string &error) {
     QuietErrors quiet;
     Handle file = openFile(fname, error);

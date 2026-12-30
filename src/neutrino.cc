@@ -1001,11 +1001,18 @@ QList <nPhysD *> neutrino::fileOpen(QString fname, QString opener) {
                     }
                 }
                 imagelist=imagelistold;
-            } else if (const auto plugs=nPanPlug::forFile(fname); opener.isEmpty() && !plugs.empty()) {
-                // not an image for neutrino: a plugin registered the extension
+            } else if (const auto plugs=nPanPlug::forFile(fname); !plugs.empty()) {
+                // not an image for neutrino: the plugin that registered the extension
                 openWithPlugin(my_neu, plugs.front(), fname);
+            } else if (std::vector<std::string> known=physFormat::phys_image_open_formats();
+                       std::find(known.begin(), known.end(), suffix.toStdString())!=known.end() || suffix.startsWith("tif") ||
+                       QImageReader::supportedImageFormats().contains(suffix.toLatin1())) {
+                // a known format that could not be read: say it (the raw reader is only for unknown files)
+                my_neu->statusbar->showMessage(tr("Cannot read %1").arg(QFileInfo(fname).fileName()), 10000);
+                qWarning().noquote() << tr("Cannot read %1").arg(fname);
             } else if (suffix!="neus") {
-                nOpenRAW *openRAW=(nOpenRAW *)getPan("OpenRaw");
+                // unknown: the raw reader, as a last resort
+                nOpenRAW *openRAW=(nOpenRAW *)my_neu->getPan("nOpenRAW"); // one for all the raw files
                 if (!openRAW) {
                     openRAW = new nOpenRAW(my_neu);
                 }

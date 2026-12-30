@@ -23,6 +23,9 @@
  *
  */
 #include "nPhysFormats.h"
+#ifdef HAVE_LIBHDF5
+#include "nPhysHdf5.h"
+#endif
 #include <memory>
 #include "NaNStream.h"
 #include "bidimvec.h"
@@ -2235,6 +2238,16 @@ std::vector <physD> physFormat::phys_open(std::string fname, bool separate_rgb) 
 
     if (ext=="txt") {
         retPhys.push_back(physDouble_txt(fname.c_str()));
+#ifdef HAVE_LIBHDF5
+    } else if (ext=="h5" || ext=="hdf5") {
+        // the image written by neutrino (the dataset "neutrino"), nothing for other HDF5 files
+        physD image;
+        std::string error;
+        if (nHdf5::hasImage(fname, "neutrino")) {
+            if (!nHdf5::readImage(fname, "neutrino", image, error)) throw phys_fileerror(error);
+            retPhys.push_back(std::move(image));
+        }
+#endif
     } else if (ext.substr(0,3)=="tif"|| ext=="gel") {
         retPhys=physFormat::phys_open_tiff(fname, separate_rgb);
     } else if (ext=="spe") {
@@ -2342,6 +2355,11 @@ bool physFormat::phys_can_open(std::string fname) {
         fits_clear_errmsg();
         return found;
     }
+#endif
+#ifdef HAVE_LIBHDF5
+    // an HDF5 file is an image for neutrino if written by it (the dataset "neutrino"); the others are trees of data
+    // (the plugin OpenHDF5 shows them)
+    if (ext == "h5" || ext == "hdf5") return nHdf5::hasImage(fname, "neutrino");
 #endif
     if (ext.substr(0,3) == "tif") ext = "tif";
     const std::vector<std::string> formats = phys_image_open_formats();

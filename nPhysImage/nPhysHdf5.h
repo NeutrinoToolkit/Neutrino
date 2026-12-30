@@ -89,6 +89,9 @@ struct Node {
 // true if the content of a file is HDF5, whatever its extension
 bool isHdf5(const std::string &fname);
 
+// true if the file is HDF5 with a 2D image at path (e.g. "neutrino", the dataset of the files written by neutrino)
+bool hasImage(const std::string &fname, const std::string &path);
+
 // the tree of a file; false (and error) if the file cannot be opened
 bool scanFile(const std::string &fname, Node &root, std::string &error);
 
