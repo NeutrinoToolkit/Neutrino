@@ -55,8 +55,12 @@ Windows: `neutrino.Window`
 * `w.addPhys(array, name)`, `w.addShowPhys(array, name)` add a 2D array (copied, as float64) and return the `Image`
 * `w.currentBuffer()` the pixels of the shown image (a numpy copy), `w.currentImage()` the shown `Image`,
   `w.images()` all of them
-* `w.fileOpen(filename)` returns the list of the `Image`s of the file, `w.fileSave(...)`. A file that Neutrino
-  cannot read is given to the plugin that can (e.g. `.h5` to `OpenHdf5`); `w.fileOpen(filename, "MUSE")` chooses it
+* `w.fileOpen(filename)` returns the list of the `Image`s of the file. A file that Neutrino
+  cannot read is given to the plugin that can (e.g. `.h5` to `OpenHdf5`, which shows its tree: the list is then
+  empty); `w.fileOpen(filename, "MUSE")` chooses it
+* `w.fileSave(img, filename)` saves an `Image`, the format from the extension (`.fits`, `.tif`, `.txt`, `.neu`,
+  `.hdf`; `.png`, `.jpg`... save the picture, not the values: see Save Image in the help of Neutrino), or a session
+  with `.neus`
 * `w.openPan(name)` opens a tool (`neutrino.plugins()` the names; `ValueError` for an unknown name), `w.getPan(name)` (`None` if it is not open), `w.pans()`,
   `w.newPan("name")` an empty tool with that name (its title, `w.getPan("name")`), for PySide widgets: see
   `Pan` below
@@ -131,6 +135,41 @@ interferometry.button("actionDoWavelet")
 The tools are opened with the values of their `.ui` and the script sets only those that differ, so it does not
 depend on the saved settings. Only the user's actions are written: what a tool or a file does by itself (filling
 other fields, opening tools) is done again by the replayed commands.
+
+A series of shots
+-----------------
+
+The same analysis on many files, without windows on the screen (`QT_QPA_PLATFORM=offscreen`): a pan computes on
+the image shown, and `fileOpen` shows the image it opens.
+
+```python
+import glob, os
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from PySide6.QtWidgets import QApplication
+import neutrino
+
+app = QApplication([])
+w = neutrino.Window()
+w.setProperty("panWithoutSavedValues", True)   # the values of the .ui, not those saved by the application
+spot = w.openPan("FocalSpot")
+spot.set("check_dsb", 50)                      # the contour at 50% (names: Show widget names)
+spot.set("blur_radius_sb", 0)                  # no blur: the FWHM of the image itself
+with open("spots.txt", "w") as out:
+    out.write("# file\tFWHM major\tEncircled radius 50%\n")
+    for fname in sorted(glob.glob("/data/focus_*.tif")):
+        img, = w.fileOpen(fname)
+        r = spot.results()
+        out.write(f"{fname}\t{r['FWHM major']}\t{r['Encircled radius 50%']}\n")
+        img.close()
+w.close()
+```
+
+The easiest way to find the calls of a longer chain (e.g. Interferometry then Integral inversion) is to do it once
+in the application with File → Python recorder, then to put the recorded lines in the loop.
+
+The module uses the preferences of the application (the values of the tools, the recent files...): a pan opened
+by a script starts with the values last used in the application, unless `panWithoutSavedValues` is set as above,
+and what the script changes is kept for the next sessions of the application.
 
 From PyShell
 ------------

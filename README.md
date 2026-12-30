@@ -79,20 +79,21 @@ Neutrino includes:
   MUSE cubes, camera acquisition. Each one has its help (the Help button of its toolbar)
 * scripting in python (see above): a script can open images, set and run the pans and read their results
 
-Build
------
+Build and contribute
+--------------------
 
-Needs CMake >= 3.18, a C++17 compiler and:
+Needs CMake >= 3.18, a C++17 compiler, git and:
 
-* Qt 6 (Widgets, Svg, PrintSupport, Network, Multimedia)
-* FFTW 3, GSL, libtiff, libjpeg, zlib, OpenMP
-* optional: HDF4, HDF5, CFITSIO, pandoc (the help of the pans)
+* Qt 6 (Widgets, Svg, PrintSupport, Network, Multimedia, MultimediaWidgets)
+* FFTW 3 (with `fftw3_threads`), GSL, libtiff, libjpeg, zlib, OpenMP
+* optional: HDF4, HDF5, CFITSIO, pandoc (the help pages), python3 + rsvg-convert (the dark icons)
 
 ```
-mkdir build && cd build
-cmake ..
-make -j8            # make package: the .dmg, .deb, .rpm or installer
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j8     # then build/src/Neutrino (Linux) or build/src/Neutrino.app (macOS)
 ```
 
-The CI ([`main.yml`](.github/workflows/main.yml)) has the packages and commands for each system, and the build of the
-python wheels ([python/README.md](python/README.md)).
+[CONTRIBUTING.md](CONTRIBUTING.md) has the packages for each system, the packaging (`make package`, the macOS
+bundle, the Windows cross-compilation), the layout and architecture of the code, how to write a plugin, the python
+module, the tests, how the versions and the releases (GitHub prereleases, PyPI) are made, and the conventions.
+The CI ([`main.yml`](.github/workflows/main.yml)) is the reference for the commands of each system.

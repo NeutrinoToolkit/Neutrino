@@ -9,20 +9,64 @@ containing a text. <img src="../icons/help.png" width="16" /> at the right of th
 In the shortcuts, Ctrl is ⌘ on macOS. All of them are on the page [Keyboard shortcuts](help/keyboard_shortcuts.html)
 (Ctrl+K), made from the menus of the window.
 
+A first analysis
+----------------
+
+1. **File → Open** the reference and the shot (or drag them on the window).
+2. Give the image its world units: **Image → Set origin** and the scale in **Mouse info** (or **Find peaks** on a
+   grid, a ruler or a calibration spectrum), see *World coordinates* below.
+3. Draw the region of interest (**Image → Paths**) and open the tool from the menu **Analysis** (the table *Which
+   tool* below), e.g. **Interferometry** then **Integral inversion**, or **Visar**. The tools make new images (the
+   results) and plots.
+4. Keep the results: **Save Image** for an image with its values, the
+   <img src="../icons/saveTxt.png" width="16" /> and <img src="../icons/saveClipboard.png" width="16" /> buttons of
+   a tool for its curves and numbers (text, with the parameters in the header for some tools), **Save Session** to
+   come back later, **File → Python recorder** or **Image → Copy as Python** to do it again on the next shot.
+
 Images
 ------
 
-- **File → Open** (Ctrl+O), or drag the files on the window: the images of the usual formats (tif, png, jpg...),
-  of the scientific ones (fits, hdf, the Fuji image plate scanners `.inf`, SPE, SIF, PCO...) and the sessions
-  (`.neus`). **Open RAW**
-  (Ctrl+Shift+O) reads a file of raw numbers, given the size and the type.
-- **Save Image** (Ctrl+S) saves the image with its values (tif, fits, hdf5...). **Export** (Ctrl+E) saves what is
-  seen (the colours); **Export all** (Ctrl+Shift+E) all the images.
-- **Save Session** (Ctrl+Shift+S): all the images, the objects and the open tools in one `.neus` file, opened again
-  as it was.
+- **File → Open** (Ctrl+O), or drag the files on the window. Neutrino reads:
+  - tif (8, 16, 32 bit, float, multi-page), fits (the 2D images), txt (columns of numbers separated by spaces or
+    tabs; `#` comments), HDF4 (`.hdf`), the sessions (`.neus`) and Neutrino binaries (`.neu`), and `.gz` of
+    these;
+  - camera and scanner files: Fuji image plates (`.inf` with its `.img`, converted to PSL), Princeton SPE, Andor
+    SIF, PCO `.b16` and `.pcoraw`, Hamamatsu `.img`, `.imd`/`.imi`, Shimadzu `.dat`;
+  - the usual picture formats (png, jpg, bmp...): grey levels, or the three colours as three images with
+    **Separate RGB images** in the preferences.
+
+  Some files are opened by a tool, which registers their extension: **HDF5** (`.h5`, `.hdf5`, `.nxs`, and the
+  `.hdf` that are HDF5) by the window **OpenHdf5**, which shows the tree of the file to choose the datasets; the
+  FITS **cubes** by **MUSE**. When both Neutrino and a tool can read a file, a dialog asks which one to use. A file
+  that nobody can read goes to **Open RAW** (Ctrl+Shift+O), which reads raw numbers given the size, the type and the
+  header to skip.
+- **File → Open Glob** opens all the files matching a pattern (e.g. `*.tif`, several separated by `;`) in a
+  folder and its subfolders; **Open Recent**, and **Reopen saved** (Ctrl+Shift+R) opens again the file of the shown
+  image. **Monitor** (menu File) lists a folder and opens the new files as soon as they are written (e.g. during
+  the shots).
+- **Save Image** (Ctrl+S) saves the shown image; the extension chooses the format:
+
+  | extension | values | scale, origin, name |
+  |---|---|---|
+  | `.fits` | double, lossless | scale and origin |
+  | `.tif` | 32-bit float | scale (and the non-linear axes), not the origin |
+  | `.neu` | double (Neutrino binary, as in the sessions) | all, with the properties |
+  | `.hdf` | HDF4 | scale and origin |
+  | `.txt` | text, a row per line, tab separated | none |
+  | `.png`, `.jpg`... | **the picture (the colours), not the values** | none |
+
+  For HDF5 use **Save** in the toolbar of **OpenHdf5** (dataset `/neutrino`, with the scale and the origin as
+  attributes). A name without extension saves a session. Prefer `.txt` to `.dat` for text: a `.dat` is read back as
+  a Shimadzu file. **Save numbered images** saves all the images as `name0`, `name1`... in the chosen format.
+- **Export** (Ctrl+E) saves what is seen (the colours, with the rulers and the colorbar; pdf and svg are vectorial),
+  **Export all** (Ctrl+Shift+E) all the images, **Export all original name** each one with the name of its file.
+- **Save Session** (Ctrl+Shift+S): all the images, the objects and the open tools with their values in one `.neus`
+  file, opened again as it was. The images made by the tools are saved too, unless **Do not save dynamical images**
+  is checked in the preferences.
 - A window holds several images: **Image → Buffers** (Ctrl+Up, Ctrl+Down) goes through them, Ctrl+D closes the one
   shown. The list of the images (and their scale, origin, names) is
-  <img src="../../plugins/Image_list/info.png" width="16" /> **Image list** (Alt+I).
+  <img src="../../plugins/Image_list/info.png" width="16" /> **Image list** (Alt+I); **Properties** (menu Image,
+  Shift+P) shows the metadata read from the file and those added by the tools.
 - **File → New** (Ctrl+N) opens another window.
 
 View
@@ -89,6 +133,45 @@ when it changes. **Window → Open by name** (Ctrl+X) opens one by its name. At 
 - <img src="../icons/gearPy.png" width="16" />: **Help** (their page of this help, F1), **Copy as Python** (the commands that set the values of the window),
   **Show widget names** (their names for Python), a screenshot of the window.
 
+Most tools that make images have **erase previous**: checked, the new results replace those of the previous run;
+unchecked, they are added (e.g. to compare two settings). The long calculations (e.g. the wavelets) show their
+progress in the status bar of the tool, with a **Stop** button.
+
+Which tool
+----------
+
+The menu where each tool is, if it is not **Analysis**, is written after it; those with a page in this help are in
+the list on the left.
+
+| to... | tool |
+|---|---|
+| read the position, the value, distances and angles; set the scale and the units | **Mouse info** (Ctrl+Alt+M) |
+| calibrate the axes from a grid, a ruler or a spectrum | **Find peaks** |
+| plot a profile along a row, a column or both | **Lineout** → **Lineout H** (H), **Lineout V** (V), **Lineout H V** |
+| plot a profile along any line | a line (**Image → Paths**), the plot in its window (double click) |
+| average a rectangle along x and y (with the mean and the standard deviation) | **Lineout** → **Box lineout** |
+| compare the same line on several images | **Lineout** → **Compare lines** |
+| the phase of an interferogram (shot and reference), then the density | **Interferometry**, then **Integral inversion** |
+| the phase of a single interferogram | **Wavelet** |
+| velocity, reflectivity and temperature from VISAR and SOP streaks | **Visar** (before: **Ghost fringes** if a window gives ghost fringes) |
+| the size and the energy of a focal spot | **FocalSpot** |
+| contour lines at a level | **Contours** |
+| Fourier transforms and filters | **Spectral analysis** |
+| arithmetic between images, blur, median, log, crop, resize... | **Math operations** |
+| any formula of the pixels and of the images | **Function** |
+| ratio shot/reference (reflectivity, transmission) | **Reflectivity** |
+| rotate by any angle | **Rotate** (90˚ and flips: **Image → Transform**) |
+| align two images by points (translation, rotation, scale, shear) | **Affine transformation** |
+| keep or replace the inside of a region | **RegionPath** |
+| mask the pixels above or below a cutoff value | **Cutoff mask** |
+| fill a region from the pixels around it (e.g. a defect) | **Interpolate path** |
+| cut several image plates out of a scan, with the fading correction | **XRD** |
+| the datasets of an HDF5 file | **OpenHdf5** |
+| a spectral cube (FITS) | **MUSE** |
+| the colour table and its range | **Colorscale** (menu Image) |
+| a magnified view around the mouse | **ZoomWin** (menu Image, Ctrl+Alt+Z) |
+| images from a camera, a folder that fills during the shots | **Camera**, **Monitor** (menu File) |
+
 Preferences
 -----------
 
@@ -99,6 +182,14 @@ Preferences
 - **Global font**: the font of the image (rulers, colorbar) and of the plots of the tools.
 - **Panels font**: the font and size of the tools (and of the Python recorder), applied at once to those open and
   to those opened later.
+- **Open new window**: each file opened in a new window. **Separate RGB images**: the colour pictures as three
+  images (red, green, blue) instead of the grey levels.
+- **New images defaults**: when **Enable** is checked, each file opened afterwards is changed as set there (rotation,
+  crop, flips, origin, scale, subtraction and multiplication, median, blur, colours) before it is shown. Practical
+  for a series of shots of the same detector, but the values read are then not those of the file: uncheck it when it
+  is not needed (it is kept from one time to the next).
+- **Force use of dot decimal separator**: the numbers written and read with a dot whatever the language of the
+  system (the text files exported for other programs).
 
 Python
 ------
@@ -114,5 +205,8 @@ names**, or **Copy as Python** for all the values of a tool).
   itself is replayed by the commands (e.g. the tools of a `.neus` are taken with `w.getPan(...)`).
 - **Image → Copy as Python**: the script that makes the shown image again from its history: the files it comes
   from, then the tools that made it with their values and their commands, in the order they ran.
+
+For a series of shots: the **Shot number change** of **Visar**, **File → Open Glob**, the **Monitor**, or a
+script recorded once and run in a loop over the files (an example on the page [Python](PythonREADME.html)).
 
 The full description is on the page [Python](PythonREADME.html).

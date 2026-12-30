@@ -22,8 +22,10 @@ Settings
     the background was rectified and summed over the whole image: with noise, the energy fractions were too low
     (e.g. 30% instead of 50%). Its two values are on the line **Old method**.
 - **Contour**: the level of the contour in % of the peak above the background (50%: the FWHM contour).
-- **Blur** [px]: gaussian blur of the image used for the maximum, the contour and the FWHM (0: none), against the
-  noise. The energies, the moments and the radial profile use the image itself.
+- **Blur** [px]: σ of the gaussian blur of the image used for the maximum, the contour and the FWHM (0: none),
+  against the noise. The energies, the moments and the radial profile use the image itself. The blur widens the
+  spot: for a gaussian spot of standard deviation σ the FWHM is that of √(σ² + blur²) (e.g. 8% more for σ = 5 px
+  and a blur of 2 px): keep it small compared to the spot, or 0 on a clean image.
 
 The contour is drawn on the image (a closed line).
 
