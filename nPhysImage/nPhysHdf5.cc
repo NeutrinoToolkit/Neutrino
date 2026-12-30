@@ -105,14 +105,18 @@ std::string objectKey(hid_t obj) {
 #endif
 }
 
-void readStrings(hid_t aid, hid_t type, hid_t space, hssize_t n, std::vector<std::string> &strings) {
+// the strings of an attribute, or of a dataset (isDataset)
+void readStrings(hid_t aid, hid_t type, hid_t space, hssize_t n, std::vector<std::string> &strings, bool isDataset=false) {
     if (n <= 0) return;
+    auto read=[aid, isDataset](hid_t mem, void *buf) {
+        return isDataset ? H5Dread(aid, mem, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf) : H5Aread(aid, mem, buf);
+    };
     if (H5Tis_variable_str(type) > 0) {
         Handle mem(H5Tcopy(H5T_C_S1), H5Tclose);
         H5Tset_size(mem, H5T_VARIABLE);
         H5Tset_cset(mem, H5Tget_cset(type));
         std::vector<char *> buf(n, nullptr);
-        if (H5Aread(aid, mem, buf.data()) >= 0) {
+        if (read(mem, buf.data()) >= 0) {
             for (auto p : buf) strings.push_back(p ? std::string(p) : std::string());
 #if H5_VERSION_GE(1,12,0)
             H5Treclaim(mem, space, H5P_DEFAULT, buf.data());
@@ -125,7 +129,7 @@ void readStrings(hid_t aid, hid_t type, hid_t space, hssize_t n, std::vector<std
         if (size == 0) return;
         std::vector<char> buf(n * size + 1, 0);
         Handle mem(H5Tcopy(type), H5Tclose);
-        if (H5Aread(aid, mem, buf.data()) >= 0) {
+        if (read(mem, buf.data()) >= 0) {
             bool spacePad = (H5Tget_strpad(type) == H5T_STR_SPACEPAD);
             for (hssize_t i = 0; i < n; i++) {
                 std::string str(buf.data() + i * size, size);
@@ -308,11 +312,6 @@ bool openDataset(const std::string &fname, const std::string &path, Dataset &ds,
     return true;
 }
 
-std::string lastName(const std::string &path) {
-    size_t pos = path.find_last_of('/');
-    return pos == std::string::npos ? path : path.substr(pos + 1);
-}
-
 // an attribute as a property of the image: a number (int or double), two numbers as a vector, a string; longer
 // lists as text. Attributes named as the properties neutrino uses itself get the prefix hdf5_
 void setProperty(const Attribute &attr, physD &image) {
@@ -361,9 +360,15 @@ void applyAttributes(Dataset &ds, const std::string &path, physD &image) {
     }
 }
 
+// the short name (the combos, the image list): the path of the dataset in the file, without the first / (e.g.
+// VISAR_1w/image[0]: the groups tell /VISAR_1w/image from /VISAR_2w/image)
+std::string shortPath(const std::string &name) {
+    return name.size()>1 && name[0]=='/' ? name.substr(1) : name;
+}
+
 void setNames(physD &image, const std::string &fname, const std::string &name) {
     image.setName(name);
-    image.setShortName(lastName(name));
+    image.setShortName(shortPath(name));
     image.setFromName(fname);
     image.setType(PHYS_FILE);
 }
@@ -388,8 +393,12 @@ bool readFrameOpen(Dataset &ds, const std::string &fname, const std::string &pat
     }
     setNames(image, fname, path + "[" + std::to_string(frame) + "]");
     applyAttributes(ds, path, image);
-    // the saved names are the ones of the dataset: keep the frame
-    image.setShortName(lastName(path) + "[" + std::to_string(frame) + "]");
+    // the saved names are the ones of the dataset: keep the frame, and its label if the file has one (the dataset
+    // type of the group, e.g. "reference", "shot")
+    std::string shortName = shortPath(path) + "[" + std::to_string(frame) + "]";
+    const auto labels = frameLabels(fname, path);
+    if (frame < labels.size() && !labels[frame].empty()) shortName += " " + labels[frame];
+    image.setShortName(shortName);
     return true;
 }
 
@@ -555,7 +564,7 @@ bool readFramesMean(const std::string &fname, const std::string &path, physD &im
     }
     setNames(image, fname, path + "[mean]");
     applyAttributes(ds, path, image);
-    image.setShortName(lastName(path) + "[mean]");
+    image.setShortName(shortPath(path) + "[mean]");
     return true;
 }
 
@@ -657,6 +666,29 @@ bool writeImage(const physD &cimage, const std::string &fname, const std::string
         return false;
     }
     return true;
+}
+
+bool readStringDataset(const std::string &fname, const std::string &path, std::vector<std::string> &strings, std::string &error) {
+    strings.clear();
+    Dataset ds;
+    if (!openDataset(fname, path, ds, error)) return false;
+    if (H5Tget_class(ds.type) != H5T_STRING) {
+        error = path + " is not a dataset of strings";
+        return false;
+    }
+    readStrings(ds.did, ds.type, ds.space, H5Sget_simple_extent_npoints(ds.space), strings, true);
+    return true;
+}
+
+std::vector<std::string> frameLabels(const std::string &fname, const std::string &path) {
+    std::vector<std::string> labels;
+    const size_t slash = path.rfind('/');
+    if (slash == std::string::npos) return labels;
+    std::string error;
+    Dataset ds;
+    if (!openDataset(fname, path, ds, error) || ds.dims.size() != 3) return labels;
+    if (!readStringDataset(fname, path.substr(0, slash + 1) + "type", labels, error) || labels.size() != ds.dims[0]) labels.clear();
+    return labels;
 }
 
 // "path", "path[n]" or "path[mean]"

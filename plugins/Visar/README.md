@@ -205,7 +205,11 @@ HDF5 files (e.g. `VISAR_p013356_r0072.h5`, with `/VISAR_1w/image` frame 0 the re
 choose the reference and the shot once in the HDF5 browser (File → OpenHdf5: open the two frames), then
 <img src="../../resources/icons/autoRefresh.png" width="16" /> gives the pattern
 `^run_\d+_\d+/run_\d+/VISAR/VISAR_p\d+_r(\d+)\.h5$`; at each shot the images of the same names
-(`/VISAR_1w/image[0]` and `[1]`) are read from the file of that shot, without the browser.
+(`/VISAR_1w/image[0]` and `[1]`) are read from the file of that shot, without the browser. If the group of the
+images has a dataset `type` with one label per frame (e.g. `/VISAR_1w/type`: `"reference", "shot"`), the frame is
+the one with the label of the frame chosen before, wherever it is in the file of the shot (a shot without it is an
+error in the status bar); the train ids (`/VISAR_1w/trainId`) are shown in the status bar. The short name of such
+a frame has its label: `VISAR_1w/image[0] reference`.
 
 The combo of the toolbar then lists the shot numbers found for all the enabled VISARs and the SOP: choosing a number
 closes the current images, opens the reference and the shot of that number and filters them. The arrows go to the

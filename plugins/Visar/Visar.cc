@@ -244,13 +244,14 @@ void Visar::changeShot(QString label) {
     for (int k=0; k<(int)visars.size(); k++) sources.push_back(k);
     sources.push_back(-1);
     // the names of the images inside their files (e.g. /VISAR_2w/image[1] of an HDF5): the new ones are chosen by them
-    QMap<QComboBox*,QString> names;
+    QMap<QComboBox*,QString> names, fromNames;
     QSet<nPhysD*> old_phys;
     for (int k : sources) {
         ShotSource src=shotSource(k);
         for (QComboBox *c : {src.ref, src.shot}) {
             if (nPhysD *phys=getPhysFromCombo(c)) {
                 names[c]=QString::fromStdString(phys->getName());
+                fromNames[c]=QString::fromStdString(phys->getFromName());
                 if (src.enabled) old_phys << phys;
             }
         }
@@ -279,9 +280,34 @@ void Visar::changeShot(QString label) {
                     errors << tr("%1: choose once the images in the HDF5 file (File → OpenHdf5)").arg(QFileInfo(file).fileName());
                     continue;
                 }
+                // a frame of a dataset with labels (e.g. /VISAR_1w/type: "reference", "shot"): the frame with the label
+                // of the one chosen before, wherever it is in this file
+                std::string name=want.toStdString();
+                const std::string fname=QFile::encodeName(file).toStdString();
+                QString trainId;
+                const QRegularExpressionMatch frame=QRegularExpression("^(.*)\\[(\\d+)\\]$").match(want);
+                if (frame.hasMatch()) {
+                    const std::string path=frame.captured(1).toStdString();
+                    size_t n=frame.captured(2).toULongLong();
+                    const auto before=nHdf5::frameLabels(QFile::encodeName(fromNames.value(todo[m].second)).toStdString(), path);
+                    if (n<before.size()) {
+                        const auto now=nHdf5::frameLabels(fname, path);
+                        const auto it=std::find(now.begin(), now.end(), before[n]);
+                        if (it==now.end()) {
+                            errors << tr("%1: no frame \"%2\" in %3").arg(QFileInfo(file).fileName(), QString::fromStdString(before[n]), frame.captured(1));
+                            continue;
+                        }
+                        n=it-now.begin();
+                        name=path+"["+std::to_string(n)+"]";
+                    }
+                    // the train id of the frame (the dataset trainId of the same group), for the status bar
+                    std::vector<double> ids; size_t columns; std::string err;
+                    if (nHdf5::readTable(fname, path.substr(0, path.rfind('/')+1)+"trainId", ids, columns, err) && n<ids.size())
+                        trainId=QString::number((qulonglong)ids[n]);
+                }
                 physD image;
                 std::string error;
-                if (!nHdf5::readNamed(QFile::encodeName(file).toStdString(), want.toStdString(), image, error)) {
+                if (!nHdf5::readNamed(fname, name, image, error)) {
                     errors << QString::fromStdString(error);
                     continue;
                 }
@@ -289,6 +315,7 @@ void Visar::changeShot(QString label) {
                 nPhysD *phys=new nPhysD(std::move(image));
                 nparent->addPhys(phys);
                 if (!files.contains(QFileInfo(file).fileName())) files << QFileInfo(file).fileName();
+                if (trainId.size()) files << (m==0 ? tr("reference %1") : tr("shot %1")).arg(trainId);
                 setComboToPhys(todo[m].second, phys);
                 continue;
             }

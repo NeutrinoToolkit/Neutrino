@@ -104,6 +104,13 @@ bool readFramesMean(const std::string &fname, const std::string &path, physD &im
 // [few][many] datasets that isTable takes as columns are transposed (the long size along the rows)
 bool readTable(const std::string &fname, const std::string &path, std::vector<double> &data, size_t &columns, std::string &error);
 
+// the strings of a dataset (fixed or variable length), e.g. /VISAR_1w/type: "reference", "shot"
+bool readStringDataset(const std::string &fname, const std::string &path, std::vector<std::string> &strings, std::string &error);
+
+// the labels of the frames of a 3D dataset [n][h][w]: the n strings of the dataset "type" of the same group (e.g.
+// /VISAR_1w/image and /VISAR_1w/type: "reference", "shot"); empty if there is none (or not one per frame)
+std::vector<std::string> frameLabels(const std::string &fname, const std::string &path);
+
 // the image named as the images read here are (their name, Name): "path" (readImage), "path[n]" (readFrame) or
 // "path[mean]" (readFramesMean), e.g. "/VISAR_1w/image[1]"
 bool readNamed(const std::string &fname, const std::string &name, physD &image, std::string &error);
