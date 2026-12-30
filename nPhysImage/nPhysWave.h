@@ -122,11 +122,25 @@ struct abel_params_str {
 	
 	phys_progress iter;
 	phys_progress *iter_ptr;
+
+    // uncertainty (the inversion is linear: f = M F on each side, the noise is propagated exactly)
+    bool uncertainty=false;
+    double noise_sigma=0;   // σ of the noise of the input per pixel (in the units of the input as inverted)
+    double noise_blur=0;    // σ [px] of the gaussian blur applied to the input: its noise is correlated
+    std::unique_ptr<physD> sigma_image; // propagated σ of the result (NaN where not inverted)
+    std::unique_ptr<physD> asym_image;  // |f− − f+|/2 of the two sides at the same distance (not symmetric)
 };
 typedef struct abel_params_str abel_params;
 
 // main inversion function
 void phys_invert_abel(abel_params &);
+
+// the matrix of the 1D inversion of a profile of n samples (the first on the axis): out = M in, row-major M[i*n+j]
+std::vector<double> phys_abel_matrix(size_t n, inversion_algo algo);
+
+// σ of the noise of an image along the profiles of an axis (the parts of the profiles beyond the object): the
+// outer fraction of each profile, from the differences of neighbouring pixels (a smooth background cancels)
+double phys_abel_border_noise(physD &image, const std::vector<vec2i> &axis, phys_direction dir, double fraction=0.1);
 
 // inline inversion maths
 inline void phys_invert_abel_1D(std::vector<double> &ivec, std::vector<double> &ovec)

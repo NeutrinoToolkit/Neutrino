@@ -49,6 +49,7 @@ public:
 
     QPointer<nLine> axis;
     nPhysD *invertedPhys;
+    nPhysD *sigmaPhys=nullptr;      // the uncertainty of the result (Uncertainty)
 private:
     physWave::abel_params my_abel_params;
     // an inversion is running (runThread handles the events: the axis moves meanwhile) / another one is wanted
@@ -58,6 +59,8 @@ private:
     // the Plot tab: a cut perpendicular to the axis of the last inversion, through the input as inverted (after
     // reference, blur and multiplication) and through the result (after the physics and the cutoff)
     physD cutInput, cutOutput;
+    // the uncertainty in the units of the result: total, its parts, and half the difference of the two sides
+    physD cutSigma, cutSigmaNoise, cutSigmaAxis, cutAsym;
     std::vector<vec2i> cutAxis;     // the axis points of the last inversion
     bool cutHorizontal=true;        // horizontal axis: vertical cuts (columns)
 

@@ -621,16 +621,25 @@ physWave::phys_apply_inversion_protons(physD &invimage, double energy, double re
 
 //! General function for Abel inversion
 // inversion of the two profiles of one axis point (each starts on the axis and goes to the image border, padded
-// with its last value); symmetric: the average of the two sides over the length both have, written on both sides
-template <class F>
+// with its last value); symmetric: the average of the two sides over the length both have, written on both sides.
+// With a noise table (uncertainty): the propagated σ in sigma_image and, not symmetric, |f− − f+|/2 in asym_image
+template <class F, class N>
 static void phys_invert_abel_point(physWave::abel_params &params, size_t ii, enum phys_direction sym_idx, enum phys_direction inv_idx,
-                                   std::vector<double> &neg_buffer, std::vector<double> &pos_buffer, std::vector<double> &out_buffer, F invert_1D)
+                                   std::vector<double> &neg_buffer, std::vector<double> &pos_buffer, std::vector<double> &out_buffer, F invert_1D,
+                                   const N *noise=nullptr)
 {
     size_t integral_size = neg_buffer.size();
     unsigned int axe_point[2] = { (unsigned int) params.iaxis[ii].x(), (unsigned int) params.iaxis[ii].y() };
 
     size_t neg_len = params.iimage->get_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &neg_buffer[0], integral_size, PHYS_NEG);
     size_t pos_len = params.iimage->get_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &pos_buffer[0], integral_size, PHYS_POS);
+
+    std::vector<double> sig;
+    auto writeSigma=[&](size_t len, double factor, phys_way way) {
+        sig.resize(integral_size);
+        for (size_t j=0; j<integral_size; j++) sig[j]=sqrt(std::max(0.0, factor*noise->var(j, len)));
+        params.sigma_image->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &sig[0], integral_size, way);
+    };
 
     if (params.symmetric) {
         size_t len = std::min(neg_len, pos_len);
@@ -641,6 +650,13 @@ static void phys_invert_abel_point(physWave::abel_params &params, size_t ii, enu
         invert_1D(neg_buffer, out_buffer);
         params.oimage->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &out_buffer[0], integral_size, PHYS_NEG);
         params.oimage->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &out_buffer[0], integral_size, PHYS_POS);
+        if (noise) { // the average of the two sides: ½ (var + covariance of the sides)
+            sig.resize(integral_size);
+            for (size_t j=0; j<integral_size; j++)
+                sig[j]=sqrt(std::max(0.0, 0.5*(noise->var(j, len)+noise->var_in*noise->crossSides(j, len, j, len))));
+            params.sigma_image->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &sig[0], integral_size, PHYS_NEG);
+            params.sigma_image->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &sig[0], integral_size, PHYS_POS);
+        }
         return;
     }
 
@@ -649,6 +665,8 @@ static void phys_invert_abel_point(physWave::abel_params &params, size_t ii, enu
     invert_1D(neg_buffer, out_buffer);
     double axis_val = 0.5*out_buffer[0];
     params.oimage->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &out_buffer[0], integral_size, PHYS_NEG);
+    std::vector<double> neg_out;
+    if (noise) neg_out=out_buffer;
 
     for (size_t j=pos_len; j<integral_size; j++)
         pos_buffer[j] = pos_buffer[pos_len-1];	// boundary normalization
@@ -658,6 +676,20 @@ static void phys_invert_abel_point(physWave::abel_params &params, size_t ii, enu
 
     // set on axis value
     params.oimage->set(params.iaxis[ii].x(), params.iaxis[ii].y(), axis_val);
+
+    if (noise) {
+        writeSigma(neg_len, 1.0, PHYS_NEG);
+        writeSigma(pos_len, 1.0, PHYS_POS);
+        // on the axis the average of the two sides
+        params.sigma_image->set(params.iaxis[ii].x(), params.iaxis[ii].y(),
+                                0.5*sqrt(std::max(0.0, noise->var(0, neg_len)+noise->var(0, pos_len)+2*noise->var_in*noise->crossSides(0, neg_len, 0, pos_len))));
+        // the two sides at the same distance, where both are measured
+        const size_t both=std::min(neg_len, pos_len);
+        std::vector<double> asym(integral_size, std::numeric_limits<double>::quiet_NaN());
+        for (size_t j=0; j<both; j++) asym[j]=0.5*std::abs(neg_out[j]-out_buffer[j]);
+        params.asym_image->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &asym[0], integral_size, PHYS_NEG);
+        params.asym_image->set_Tvector(inv_idx, axe_point[sym_idx], axe_point[inv_idx], &asym[0], integral_size, PHYS_POS);
+    }
 }
 
 // Hankel-Fourier Abel inversion: f(r) = 1/(2π) ∫_0^∞ F̂(q) J0(q r) q dq, with F̂(q) = 2 ∫_0^∞ F(y) cos(q y) dy
@@ -694,6 +726,38 @@ struct abelHF_table {
         fftw_free(out);
     }
     ~abelHF_table() { if (plan) fftw_destroy_plan(plan); }
+
+    // the matrix of invert (n x n, row-major): out_j = sum_k lut[j,k] spec_k, spec = REDFT00(buf), buf = in padded
+    // with in[n-1]. REDFT00: spec_k = sum_i w_i buf_i cos(pi i k/(m-1)), w = 1 at the ends, 2 inside. So the
+    // coefficient of buf_i is w_i sum_k r_k cos(pi i k/(m-1)) with r_k = lut[j,k] (r_0 = 0): from the REDFT00 of r,
+    // h_i = r_0 + (-1)^i r_{m-1} + 2 sum_{0<k<m-1} r_k cos(...), sum_k r_k cos(...) = (h_i + r_0 + (-1)^i r_{m-1})/2.
+    // The padding adds the coefficients of buf_i, i >= n-1, to in[n-1]
+    std::vector<double> matrix() const {
+        std::vector<double> M(n*n, 0.0);
+        if (n<2) return M;
+#pragma omp parallel
+        {
+            double *r = fftw_alloc_real(m), *hh = fftw_alloc_real(m);
+#pragma omp for
+            for (size_t j=0; j<n; j++) {
+                r[0]=0;
+                for (size_t k=1; k<m; k++) r[k]=lut[j*m+k];
+                const double r0=r[0], rl=r[m-1];
+                fftw_execute_r2r(plan, r, hh);
+                double tail=0;
+                for (size_t i=0; i<m; i++) {
+                    const double sign=(i%2) ? -1.0 : 1.0;
+                    const double w=(i==0 || i==m-1) ? 1.0 : 2.0;
+                    const double c=w*0.5*(hh[i]+r0+sign*rl);
+                    if (i<n-1) M[j*n+i]=c; else tail+=c;
+                }
+                M[j*n+n-1]=tail;
+            }
+            fftw_free(r);
+            fftw_free(hh);
+        }
+        return M;
+    }
     abelHF_table(const abelHF_table&) = delete;
     abelHF_table& operator=(const abelHF_table&) = delete;
 
@@ -713,7 +777,137 @@ struct abelHF_table {
         }
     }
 };
+// the matrix of phys_invert_abel_1D (n x n, row-major): f(R) = -1/pi sum_x (F[x+1]-F[x]) c_{R,x}, x >= R,
+// c_{R,x} = log(a_{x+1}/a_x); the axis (4 f(1) - f(2))/3
+std::vector<double> abel_plain_matrix(size_t n) {
+    std::vector<double> M(n*n, 0.0);
+#pragma omp parallel for
+    for (size_t R=1; R<n; R++) {
+        double a_prev=R;
+        for (size_t x=R; x+1<n; x++) {
+            const double a_next=(x+1.0)+sqrt(pow(x+1.0,2)-pow(R,2));
+            const double c=log(a_next/a_prev)/M_PI;
+            M[R*n+x+1]-=c;
+            M[R*n+x]+=c;
+            a_prev=a_next;
+        }
+    }
+    for (size_t j=0; j<n; j++) {
+        if (n>2) M[j]=(4.*M[n+j]-M[2*n+j])/3.;
+        else if (n>1) M[j]=M[n+j];
+    }
+    return M;
+}
+
+// the variance of the inverted profile for the noise of the input: white noise of σ per pixel, or blurred by a
+// gaussian of σ_b (separable): its covariance along the profile is σ² c ρ(d), with g the normalised gaussian,
+// c = sum g² (the other direction) and ρ(d) = sum_y g(y) g(y+d). A side of measured length len is padded with its
+// last value (the same noise): with L = len-1, a_j = M_ij (j < L), a_L = S_i(L) = sum_{j>=L} M_ij and
+// var_i = σ² c (V_i(L) + 2 a_L sum_{d>=1} M_i,L-d ρ(d) + a_L² ρ(0)), V_i(L) = sum_{j,k<L} M_ij M_ik ρ(j-k), built
+// incrementally in L (ρ is short): O(n² w) once, O(w) for each pixel of a profile
+// The two sides of an axis point share the axis pixel and, blurred, their noise is correlated near the axis: sample
+// j of one side and k of the other are j+k apart. The covariance of the results of the two sides is
+// var_in sum_{j+k<=w} a_j a'_k ρ(j+k) (E, for sides longer than the blur), used for the symmetric average
+// (covariance of the averaged samples ½(C(j-k)+C(j+k))) and for the axis value (the average of the two sides)
+struct abel_noise_table {
+    size_t N=0;
+    std::vector<double> M, S, V, rho, E;
+    double var_in=0;
+
+    abel_noise_table(std::vector<double> &&matrix, size_t n, double sigma, double blur) : N(n), M(std::move(matrix)) {
+        if (blur>0.05) {
+            const int W=(int)std::ceil(4*blur);
+            std::vector<double> g(2*W+1);
+            double sum=0;
+            for (int x=-W; x<=W; x++) sum+=(g[x+W]=exp(-0.5*x*x/(blur*blur)));
+            double c=0;
+            for (auto &v : g) { v/=sum; c+=v*v; }
+            rho.assign(2*W+1, 0.0);
+            for (int d=0; d<=2*W; d++)
+                for (int y=0; y+d<=2*W; y++) rho[d]+=g[y]*g[y+d];
+            var_in=sigma*sigma*c;
+        } else {
+            rho={1.0};
+            var_in=sigma*sigma;
+        }
+        const size_t w=rho.size()-1;
+        S.assign(N*N, 0.0);
+        V.assign(N*N, 0.0);
+#pragma omp parallel for
+        for (size_t i=0; i<N; i++) {
+            const double *m=&M[i*N];
+            double acc=0;
+            for (size_t k=N; k-- > 0; ) { acc+=m[k]; S[i*N+k]=acc; }
+            double v=0;
+            for (size_t L=0; L<N; L++) {
+                V[i*N+L]=v; // sum over j,k < L
+                double cross=0;
+                for (size_t d=1; d<=w && d<=L; d++) cross+=m[L-d]*rho[d];
+                v+=2*m[L]*cross+m[L]*m[L]*rho[0];
+            }
+        }
+        E.assign(N, 0.0);
+        for (size_t i=0; i<N; i++) E[i]=crossSides(i, N, i, N, true);
+    }
+
+    // a_j of row i for a side of measured length len: M_ij before the last sample, the padding folded on it
+    double coef(size_t i, size_t len, size_t j) const {
+        const size_t L=std::min(len,N)-1;
+        return j<L ? M[i*N+j] : (j==L ? S[i*N+L] : 0.0);
+    }
+
+    // covariance (without var_in) of sample i of one side (length len) and sample k of the other (length len2)
+    double crossSides(size_t i, size_t len, size_t k, size_t len2, bool build=false) const {
+        const size_t w=rho.size()-1;
+        if (!build && i==k && len>w+1 && len2>w+1) return E[i];
+        double sum=0;
+        for (size_t s=0; s<=w; s++) {
+            for (size_t j=0; j<=s; j++) sum+=coef(i,len,j)*coef(k,len2,s-j)*rho[s];
+        }
+        return sum;
+    }
+
+    // variance of sample i of the inverted side of measured length len (len >= 1)
+    double var(size_t i, size_t len) const {
+        const size_t L=std::min(len,N)-1;
+        const double *m=&M[i*N];
+        const double a=S[i*N+L];
+        double cross=0;
+        for (size_t d=1; d<rho.size() && d<=L; d++) cross+=m[L-d]*rho[d];
+        return var_in*(V[i*N+L]+2*a*cross+a*a*rho[0]);
+    }
+};
+
 } // namespace
+
+std::vector<double> physWave::phys_abel_matrix(size_t n, inversion_algo algo) {
+    if (algo==ABEL_HF) {
+        const abelHF_table table(n);
+        return table.matrix();
+    }
+    return abel_plain_matrix(n);
+}
+
+double physWave::phys_abel_border_noise(physD &image, const std::vector<vec2i> &axis, phys_direction dir, double fraction) {
+    const phys_direction sym_idx = dir==PHYS_Y ? PHYS_Y : PHYS_X;
+    const phys_direction inv_idx = dir==PHYS_Y ? PHYS_X : PHYS_Y;
+    const size_t size=image.getSizeByIndex(inv_idx);
+    std::vector<double> buf(size);
+    double sum=0;
+    size_t count=0;
+    for (auto &p : axis) {
+        unsigned int axe[2]={(unsigned int)p.x(), (unsigned int)p.y()};
+        for (phys_way way : {PHYS_NEG, PHYS_POS}) {
+            const size_t len=image.get_Tvector(inv_idx, axe[sym_idx], axe[inv_idx], &buf[0], size, way);
+            const size_t k=std::min(len, std::max<size_t>(5, size_t(fraction*len)));
+            for (size_t j=len-k; j+1<len; j++) {
+                const double d=buf[j+1]-buf[j];
+                if (std::isfinite(d)) { sum+=d*d; count++; }
+            }
+        }
+    }
+    return count ? sqrt(0.5*sum/count) : 0.0;
+}
 
 void physWave::phys_invert_abel(abel_params &params)
 {
@@ -743,6 +937,26 @@ void physWave::phys_invert_abel(abel_params &params)
 
     size_t integral_size = params.iimage->getSizeByIndex(inv_idx);
 
+    params.sigma_image.reset();
+    params.asym_image.reset();
+    // the noise table: n² doubles three times (S, V and M), limited to profiles of 4096 samples (400 MB)
+    const bool uncertainty = params.uncertainty && integral_size>=2 && integral_size<=4096;
+    if (uncertainty) {
+        const double nan=std::numeric_limits<double>::quiet_NaN();
+        params.sigma_image = std::make_unique<physD>(params.iimage->getW(), params.iimage->getH(), nan, "sigma");
+        params.sigma_image->set_origin(params.iimage->get_origin());
+        params.sigma_image->set_scale(params.iimage->get_scale());
+        if (!params.symmetric) {
+            params.asym_image = std::make_unique<physD>(params.iimage->getW(), params.iimage->getH(), nan, "asymmetry");
+            params.asym_image->set_origin(params.iimage->get_origin());
+            params.asym_image->set_scale(params.iimage->get_scale());
+        }
+    }
+    std::unique_ptr<abel_noise_table> noise;
+    if (uncertainty) {
+        noise = std::make_unique<abel_noise_table>(phys_abel_matrix(integral_size, params.ialgo), integral_size, params.noise_sigma, params.noise_blur);
+    }
+
     *params.iter_ptr = 0;
     // 2. switch on algo
 
@@ -753,7 +967,8 @@ void physWave::phys_invert_abel(abel_params &params)
             if (phys_progress_step(*params.iter_ptr)) {
                 std::vector<double> neg_buffer(integral_size), pos_buffer(integral_size), out_buffer(integral_size);
                 phys_invert_abel_point(params, ii, sym_idx, inv_idx, neg_buffer, pos_buffer, out_buffer,
-                                       [](std::vector<double> &in, std::vector<double> &out) { phys_invert_abel_1D(in, out); });
+                                       [](std::vector<double> &in, std::vector<double> &out) { phys_invert_abel_1D(in, out); },
+                                       noise.get());
             }
         }
 
@@ -778,7 +993,7 @@ void physWave::phys_invert_abel(abel_params &params)
                     phys_invert_abel_point(params, ii, sym_idx, inv_idx, neg_buffer, pos_buffer, out_buffer,
                                            [&](std::vector<double> &in, std::vector<double> &out) {
                                                table.invert(in, out, buf, spec);
-                                           });
+                                           }, noise.get());
                 }
             }
 
@@ -794,6 +1009,8 @@ void physWave::phys_invert_abel(abel_params &params)
     }
 
     params.oimage->TscanBrightness();
+    if (params.sigma_image) params.sigma_image->TscanBrightness();
+    if (params.asym_image) params.asym_image->TscanBrightness();
 
     DEBUG(params.iter_ptr->load());
 }

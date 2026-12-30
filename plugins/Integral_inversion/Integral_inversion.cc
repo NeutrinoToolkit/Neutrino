@@ -59,6 +59,24 @@ Integral_inversion::Integral_inversion(neutrino *nparent)
     cutPlot->addGraph(cutPlot->xAxis, cutPlot->yAxis2);
     cutPlot->graph(1)->setName(tr("Inverted"));
     cutPlot->graph(1)->setPen(QPen(cutPlot->yAxis2->labelColor()));
+    // the uncertainty: the band result ± σ (graphs 2 and 3, filled between them), its parts and the asymmetry
+    QColor bandColor=cutPlot->yAxis2->labelColor();
+    bandColor.setAlpha(50);
+    for (int k=0; k<2; k++) {
+        cutPlot->addGraph(cutPlot->xAxis, cutPlot->yAxis2);
+        cutPlot->graph(2+k)->setPen(QPen(bandColor));
+        cutPlot->graph(2+k)->setName(k==0 ? tr("Inverted + σ") : tr("Inverted - σ"));
+    }
+    cutPlot->graph(2)->setBrush(QBrush(bandColor));
+    cutPlot->graph(2)->setChannelFillGraph(cutPlot->graph(3));
+    const std::array<std::pair<QString,Qt::PenStyle>,3> parts={{{tr("σ noise"),Qt::DashLine}, {tr("σ axis ±1 px"),Qt::DashDotLine}, {tr("|left - right|/2"),Qt::DotLine}}};
+    for (size_t k=0; k<parts.size(); k++) {
+        cutPlot->addGraph(cutPlot->xAxis, cutPlot->yAxis2);
+        QPen pen(k==2 ? QColor(Qt::darkGreen) : cutPlot->yAxis2->labelColor());
+        pen.setStyle(parts[k].second);
+        cutPlot->graph(4+k)->setPen(pen);
+        cutPlot->graph(4+k)->setName(parts[k].first);
+    }
     cutPlot->yAxis->setLabel(tr("Input"));
     cutPlot->yAxis2->setLabel(tr("Inverted"));
     connect(cutPosition, &QSpinBox::valueChanged, this, &Integral_inversion::updateCut);
@@ -75,6 +93,9 @@ Integral_inversion::Integral_inversion(neutrino *nparent)
 void Integral_inversion::physDel(nPhysD* buf) {
     if (buf==invertedPhys) {
         invertedPhys=nullptr;
+    }
+    if (buf==sigmaPhys) {
+        sigmaPhys=nullptr;
     }
 }
 
@@ -159,6 +180,13 @@ void Integral_inversion::invert() {
         // iimage.setFromName(iimage.getName()); (the long name is not a file: the copy keeps the file of the source)
         // iimage.setName("inverted"); (the history of the result is set at the end)
 
+        // the noise of the input (after the reference, before the blur), for the uncertainty
+        const bool uncertainty=uncertaintyBox->isChecked();
+        double sigmaIn=sigmaInput->value();
+        if (uncertainty && sigmaSource->currentIndex()==1) {
+            sigmaIn=physWave::phys_abel_border_noise(iimage, inv_axis, isHorizontal ? PHYS_X : PHYS_Y);
+        }
+
         if (blurRadius_sb->value()>0) {	// blur (0: off)
             physMath::phys_fast_gaussian_blur(iimage, blurRadius_sb->value());
         }
@@ -191,8 +219,32 @@ void Integral_inversion::invert() {
 
         my_abel_params.iimage= &iimage;
         my_abel_params.oimage.reset(); // never show the result of a previous run
+        my_abel_params.uncertainty=uncertainty;
+        my_abel_params.noise_sigma=sigmaIn*std::abs(multiplyFactor->value()); // the multiplication is linear
+        my_abel_params.noise_blur=blurRadius_sb->value();
 
         runThread(&my_abel_params, phys_invert_abel_transl, "Abel inversion..." , inv_axis.size());
+
+        // the error of the axis position: the inversions with the axis moved by ±1 px across it
+        std::unique_ptr<physD> sigmaRaw=std::move(my_abel_params.sigma_image), asymRaw=std::move(my_abel_params.asym_image);
+        std::unique_ptr<physD> mainResult=std::move(my_abel_params.oimage);
+        std::vector<std::unique_ptr<physD>> shifted;
+        if (uncertainty && axisShift->isChecked() && mainResult && nThread.n_iter!=-1) {
+            my_abel_params.uncertainty=false;
+            for (int shift : {1, -1}) {
+                std::vector<vec2i> moved=inv_axis;
+                for (auto &p : moved) {
+                    if (isHorizontal) p=vec2i(p.x(), std::clamp<int>(p.y()+shift, 0, my_phys->getH()-1));
+                    else p=vec2i(std::clamp<int>(p.x()+shift, 0, my_phys->getW()-1), p.y());
+                }
+                my_abel_params.iaxis=moved;
+                runThread(&my_abel_params, phys_invert_abel_transl, tr("Axis %1 px...").arg(shift>0 ? "+1" : "-1"), inv_axis.size());
+                if (nThread.n_iter==-1 || !my_abel_params.oimage) break;
+                shifted.push_back(std::move(my_abel_params.oimage));
+            }
+            my_abel_params.iaxis=inv_axis;
+        }
+        my_abel_params.oimage=std::move(mainResult);
 
 		
 
@@ -204,33 +256,63 @@ void Integral_inversion::invert() {
             statusBar()->showMessage("Inversion stopped");
         } else if (my_abel_params.oimage) {
             nPhysD inv_image(my_abel_params.oimage->copy());
-        cutInput=iimage; // what was inverted, for the Plot tab
-        cutAxis=inv_axis;
-        cutHorizontal=isHorizontal;
+            cutInput=iimage; // what was inverted, for the Plot tab
+            cutAxis=inv_axis;
+            cutHorizontal=isHorizontal;
 
-            if (phaseFringes_checkb->isChecked() && (physTabs->currentIndex()==1 || physTabs->currentIndex()==2)) {
-                physMath::phys_multiply(inv_image, 2*M_PI); // fringes -> radians
+            // fringes -> radians and the physics (gas is not linear: the uncertainties go through it as f±σ)
+            auto convert=[&](physD &img) {
+                if (phaseFringes_checkb->isChecked() && (physTabs->currentIndex()==1 || physTabs->currentIndex()==2)) {
+                    physMath::phys_multiply(img, 2*M_PI); // fringes -> radians
+                }
+                switch (physTabs->currentIndex()) {
+                case 1:
+                    physWave::phys_apply_inversion_gas(img, probeLambda_sb->value()*1e-9, imgRes_sb->value()*1e-6, locale().toDouble(molarRefr_le->text()));
+                    break;
+                case 2:
+                    physWave::phys_apply_inversion_plasma(img, probeLambda_sb->value()*1e-9, imgRes_sb->value()*1e-6);
+                    break;
+                case 3:
+                    physWave::phys_apply_inversion_protons(img, energy->value()*1e6, imgRes_sb->value()*1e-6, distance->value()*1e-2, magnificaton->value());
+                    break;
+                default:
+                    break;
+                }
+            };
+            // |convert(f + d) - convert(f - d)| / 2: the uncertainty d of f in the units of the result
+            auto convertDelta=[&](const physD &f, const physD &d) {
+                physD plus(f), minus(f);
+                for (size_t k=0; k<f.getSurf(); k++) { plus.set(k, f.point(k)+d.point(k)); minus.set(k, f.point(k)-d.point(k)); }
+                convert(plus);
+                convert(minus);
+                physD out(f.getW(), f.getH(), 0.0, "sigma");
+                for (size_t k=0; k<f.getSurf(); k++) out.set(k, 0.5*std::abs(plus.point(k)-minus.point(k)));
+                out.set_origin(plus.get_origin());
+                out.set_scale(plus.get_scale());
+                out.prop=plus.prop;
+                return out;
+            };
+
+            cutSigmaNoise=physD(); cutSigmaAxis=physD(); cutAsym=physD();
+            physD sigmaTotal;
+            if (sigmaRaw) {
+                cutSigmaNoise=convertDelta(inv_image, *sigmaRaw);
+                sigmaTotal=cutSigmaNoise;
+                if (asymRaw) cutAsym=convertDelta(inv_image, *asymRaw);
+                if (shifted.size()==2) {
+                    physD plus(*shifted[0]), minus(*shifted[1]);
+                    convert(plus);
+                    convert(minus);
+                    cutSigmaAxis=cutSigmaNoise;
+                    for (size_t k=0; k<plus.getSurf(); k++) {
+                        const double sa=0.5*std::abs(plus.point(k)-minus.point(k));
+                        cutSigmaAxis.set(k, sa);
+                        sigmaTotal.set(k, std::hypot(cutSigmaNoise.point(k), sa));
+                    }
+                }
             }
 
-            switch (physTabs->currentIndex()) {
-            case 0:
-                DEBUG("Inversions: no physics applied");
-                break;
-            case 1:
-                physWave::phys_apply_inversion_gas(inv_image, probeLambda_sb->value()*1e-9, imgRes_sb->value()*1e-6, locale().toDouble(molarRefr_le->text()));
-                break;
-            case 2:
-                DEBUG("Inversions: applying plasma physics");
-                physWave::phys_apply_inversion_plasma(inv_image, probeLambda_sb->value()*1e-9, imgRes_sb->value()*1e-6);
-                break;
-            case 3: {
-                DEBUG("Inversions: applying proton  physics");
-                physWave::phys_apply_inversion_protons(inv_image, energy->value()*1e6, imgRes_sb->value()*1e-6, distance->value()*1e-2, magnificaton->value());
-                break;
-            }
-            default:
-                break;
-            }
+            convert(inv_image);
 
             bool ok1,ok2;
             double mini=locale().toDouble(minCut->text(),&ok1);
@@ -252,16 +334,32 @@ void Integral_inversion::invert() {
                  {"min",minCut->text().toStdString()}, {"max",maxCut->text().toStdString()}});
             inv_image.setShortName(invAlgo_cb->currentText().toUtf8().constData());
             cutOutput=inv_image;
-            updateCut();
+            cutSigma=sigmaTotal;
             nPhysD *invert = new nPhysD(inv_image);
             // never replace one of the inputs (the previous result chosen as image or reference)
             if (invertedPhys==my_phys || (refphase_checkb->isChecked() && invertedPhys==getPhysFromCombo(refphase_cb))) invertedPhys=nullptr;
+            if (sigmaPhys==my_phys || (refphase_checkb->isChecked() && sigmaPhys==getPhysFromCombo(refphase_cb))) sigmaPhys=nullptr;
             if (erasePrevious->isChecked()) {
                 invertedPhys=replacePhys(invert,invertedPhys);
 			} else {
                 invertedPhys=invert;
                 addPhys(invert);
 			}
+            // the uncertainty as an image next to the result
+            if (sigmaTotal.getSurf()) {
+                sigmaTotal.setFinalHistory("inversion_sigma", {*invertedPhys},
+                    {{"sigma_input",sigmaIn}, {"source",sigmaSource->currentText().toStdString()}, {"axis_1px",axisShift->isChecked() ? "true" : "false"}});
+                sigmaTotal.setShortName(std::string("σ ")+invAlgo_cb->currentText().toStdString());
+                nPhysD *sig=new nPhysD(sigmaTotal);
+                if (erasePrevious->isChecked() && sigmaPhys) {
+                    sigmaPhys=replacePhys(sig,sigmaPhys);
+                } else {
+                    sigmaPhys=sig;
+                    addPhys(sig);
+                }
+                statusBar()->showMessage(tr("σ of the input: ")+QLocale().toString(sigmaIn)+(shifted.size()==2 ? tr(", axis ±1 px") : QString()));
+            }
+            updateCut();
         } else {
             statusBar()->showMessage("Problem in inversion");
         }
@@ -300,8 +398,7 @@ void Integral_inversion::mouseCut(QPointF p) {
 
 void Integral_inversion::updateCut() {
     if (cutAxis.empty() || cutInput.getSurf()==0 || cutOutput.getW()!=cutInput.getW() || cutOutput.getH()!=cutInput.getH()) {
-        cutPlot->graph(0)->data()->clear();
-        cutPlot->graph(1)->data()->clear();
+        for (int g=0; g<cutPlot->graphCount(); g++) cutPlot->graph(g)->data()->clear();
         cutPlot->replot();
         return;
     }
@@ -327,6 +424,28 @@ void Integral_inversion::updateCut() {
     }
     cutPlot->graph(0)->setData(r, in, true);
     cutPlot->graph(1)->setData(r, out, true);
+    // the uncertainty (if computed with this result)
+    auto column=[&](const physD &img, QVector<double> &v) {
+        if (img.getW()!=cutInput.getW() || img.getH()!=cutInput.getH()) return false;
+        v.resize(n);
+        for (int i=0; i<n; i++) v[i]=img.point(cutHorizontal ? centre.x() : i, cutHorizontal ? i : centre.y());
+        return true;
+    };
+    QVector<double> sig, part;
+    if (column(cutSigma, sig)) {
+        QVector<double> up(n), down(n);
+        for (int i=0; i<n; i++) { up[i]=out[i]+sig[i]; down[i]=out[i]-sig[i]; }
+        cutPlot->graph(2)->setData(r, up, true);
+        cutPlot->graph(3)->setData(r, down, true);
+    } else {
+        cutPlot->graph(2)->data()->clear();
+        cutPlot->graph(3)->data()->clear();
+    }
+    const std::array<const physD*,3> parts={&cutSigmaNoise, &cutSigmaAxis, &cutAsym};
+    for (size_t k=0; k<parts.size(); k++) {
+        if (column(*parts[k], part)) cutPlot->graph(4+k)->setData(r, part, true);
+        else cutPlot->graph(4+k)->data()->clear();
+    }
     const std::string units=cutOutput.prop.have("unitsCB") ? cutOutput.prop["unitsCB"].get_str() : std::string();
     cutPlot->yAxis2->setLabel(physTabs->tabText(physTabs->currentIndex())+(units.empty() ? QString() : " ["+QString::fromStdString(units)+"]"));
     cutPlot->xAxis->setLabel(tr("distance from the axis")+QString(" (")+(cutHorizontal ? "x = " : "y = ")+QString::number(cutHorizontal ? centre.x() : centre.y())+")");

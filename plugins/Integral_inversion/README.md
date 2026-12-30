@@ -92,6 +92,38 @@ Output
 
 During the calculation the progress is shown in the status bar of the pan, with a **Stop** button.
 
+Uncertainty
+-----------
+
+With **Uncertainty** checked, an image **σ** is made next to the result (replaced with it by **Erase previous**),
+in the units of the result. It combines in quadrature:
+
+- **the noise of the input**, propagated exactly. Both inversions are linear: on each side of the axis the result
+  is f = M F, with M the matrix of the inversion of a profile (including the padding beyond the border of the
+  image). For a noise of σ per pixel, var f_i = σ² Σ_j M_ij². With **Blur** the noise is correlated (gaussian of the
+  same radius) and its covariance is used. With **Symmetric**, the correlation of the two sides near the axis is
+  also used (they share the axis pixel). The σ of the input, per pixel, after the reference and before the blur,
+  in the units of the image:
+  - **Manual σ**: given, e.g. the phase noise measured in a region without object, or from Interferometry;
+  - **σ from the border**: measured on the outer 10% of each profile, from the differences of neighbouring pixels
+    (a smooth background cancels). The object must not reach the border of the image. The value used is written in
+    the status bar.
+
+  The multiplication, the fringes→radians conversion and the physics are applied to the σ too. Gas is not linear:
+  σ goes through it as (N(f+σ) − N(f−σ))/2.
+- **the position of the axis** (**Axis ±1 px**): two more inversions with the axis moved by +1 and −1 px across it,
+  half their difference. It is large where the profile changes fast and where the object is not symmetric about
+  the axis. Each inversion takes the time of the main one.
+
+The Min/Max cut is not applied to σ. The noise is strongly amplified near the axis (the derivative of the profile
+and the 1/√(y²−r²) of the kernel): σ grows towards r = 0. Near the border of the image (within about three blur
+radii) the blur mirrors the image, and σ is slightly underestimated there. The systematic errors of the parameters
+(wavelength, resolution, molar refractivity) are not included.
+
+Not symmetric, the two sides are inverted separately: half their difference at the same distance, |f₋ − f₊|/2,
+is an independent check, shown in the Plot tab. If it is much larger than σ, the axis is not on the symmetry axis or
+the object is not cylindrical.
+
 Plot
 ----
 
@@ -100,6 +132,8 @@ for a vertical one), through the axis point at **Cut at** (pixels of the image a
 
 - in red (left scale) the **input**: the image as inverted, after the reference, the blur and the multiplication;
 - in blue (right scale) the **inverted** profile: the result after the physics and the Min/Max cut, with its units.
+- with **Uncertainty**: the band ±σ around the inverted profile, its two parts (σ noise, dashed; σ axis ±1 px,
+  dash-dot) and the half difference of the two sides (green, dotted).
 
 The horizontal scale is the distance from the axis, in the units of the image scale (px if the scale is 1); the
 label gives the position of the cut. With **Follow the mouse** the cut moves with the mouse on the image (only

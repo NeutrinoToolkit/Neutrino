@@ -280,6 +280,97 @@ K[H2]=2.01e-6, K[He]=5.23e-7, K[Ar]=4.2e-6
       </widget>
      </widget>
     </item>
+    <item row="4" column="0" colspan="3">
+     <widget class="QGroupBox" name="uncertaintyBox">
+      <property name="toolTip">
+       <string>Propagates the noise of the input through the inversion (exact: the inversion is linear), adds the error of the axis position (inversions with the axis moved by ±1 px) and shows the difference of the two sides</string>
+      </property>
+      <property name="title">
+       <string>Uncertainty</string>
+      </property>
+      <property name="checkable">
+       <bool>true</bool>
+      </property>
+      <property name="checked">
+       <bool>false</bool>
+      </property>
+      <property name="neutrinoSave" stdset="0">
+       <bool>true</bool>
+      </property>
+      <layout class="QGridLayout" name="uncertaintyLayout">
+       <property name="leftMargin">
+        <number>4</number>
+       </property>
+       <property name="topMargin">
+        <number>2</number>
+       </property>
+       <property name="rightMargin">
+        <number>4</number>
+       </property>
+       <property name="bottomMargin">
+        <number>2</number>
+       </property>
+       <item row="0" column="0">
+        <widget class="QComboBox" name="sigmaSource">
+         <property name="toolTip">
+          <string>σ of the noise of the input per pixel: given, or measured on the outer part of the profiles (where there is no object)</string>
+         </property>
+         <property name="neutrinoSave" stdset="0">
+          <bool>true</bool>
+         </property>
+         <item>
+          <property name="text">
+           <string>Manual σ</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>σ from the border</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QDoubleSpinBox" name="sigmaInput">
+         <property name="toolTip">
+          <string>σ of the noise per pixel of the image to invert (after the reference, before the blur), in its units</string>
+         </property>
+         <property name="decimals">
+          <number>5</number>
+         </property>
+         <property name="maximum">
+          <double>1000000.000000000000000</double>
+         </property>
+         <property name="singleStep">
+          <double>0.010000000000000</double>
+         </property>
+         <property name="value">
+          <double>0.050000000000000</double>
+         </property>
+         <property name="neutrinoSave" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="2">
+        <widget class="QCheckBox" name="axisShift">
+         <property name="toolTip">
+          <string>Error of the axis position: two more inversions with the axis moved by +1 and -1 px, half their difference</string>
+         </property>
+         <property name="text">
+          <string>Axis ±1 px</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+         <property name="neutrinoSave" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
     <item row="5" column="0">
      <widget class="QPushButton" name="doInversionB">
       <property name="text">
